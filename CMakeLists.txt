@@ -7,6 +7,7 @@ add_executable(app
     src/main.c
 	src/glad.c
 	src/arena.c
+	src/renderer.c
 )
 
 target_include_directories(app PRIVATE include)
