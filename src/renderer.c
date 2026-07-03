@@ -1,22 +1,18 @@
 #include <glad/glad.h>
+#include <cglm/cglm.h>
 
 #include "renderer.h"
 #include "arena.h"
 #include "base.h"
 
 
-const char *vertexShaderSource = "#version 330 core\n"
-    "layout (location = 0) in vec2 aPos;\n"
-    "void main()\n"
-    "{\n"
-    "   gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);\n"
-    "}\0";
-const char *fragmentShaderSource = "#version 330 core\n"
-    "out vec4 FragColor;\n"
-    "void main()\n"
-    "{\n"
-    "   FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
-    "}\n\0";
+const char *vertexShaderSource =
+#include "shader/rect.vert"
+;
+
+const char *fragmentShaderSource =
+#include "shader/rect.frag"
+;
 
 float vertices[] = 
 {
@@ -28,8 +24,7 @@ float vertices[] =
 	1.0f, 1.0f
 };
 
-
-renderContext* renderContext_create(memArena* arena)
+renderContext* renderContext_create(memArena* arena, uint32 width, uint32 height)
 {
 	renderContext* ctx = memArena_push(arena, sizeof(renderContext));
 	
@@ -51,7 +46,7 @@ renderContext* renderContext_create(memArena* arena)
 	glBindVertexArray(0);
 
 	ctx->vao = VAO;	
-
+	
 	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader,1,&vertexShaderSource,NULL);
 	glCompileShader(vertexShader);
@@ -67,17 +62,49 @@ renderContext* renderContext_create(memArena* arena)
 
 	ctx->shader = shaderProgram;
 
-	glad_glDeleteShader(vertexShader);
-	glad_glDeleteShader(fragmentShader);
+	glDeleteShader(vertexShader);
+	glDeleteShader(fragmentShader);
+	
+	renderContext_resize(ctx,width,height);
+
 
 	return ctx;
 }
 
+void renderContext_resize(renderContext* context, uint32 width, uint32 height)
+{
+	glViewport(0,0,width,height);
+
+	mat4 projection;
+	glm_ortho(0.0f, (float) width, (float) height, 0.0f, -1.0f, 1.0f, projection);	
+
+	glUseProgram(context->shader);
+	int32 uProjectionLocation = glGetUniformLocation(context->shader,"u_projection");	
+	glUniformMatrix4fv(uProjectionLocation, 1, GL_FALSE, (float*) projection);	
+	glUseProgram(0);
+
+}
 
 
 void drawRect(renderContext* context, int16 x, int16 y, int16 w, int16 h)
 {
+	mat4 scale;
+	mat4 translation;
+
+	glm_mat4_identity(scale);
+	glm_scale(scale, (vec3) {w, h, 1});
+
+	glm_mat4_identity(translation);
+	glm_translate(translation, (vec3) {x,y,0});
+
+	mat4 model;
+	glm_mul(translation,scale, model);
+
 	glUseProgram(context->shader);
+	
+	int32 uModelLocation = glGetUniformLocation(context->shader,"u_model");	
+	glUniformMatrix4fv(uModelLocation, 1, GL_FALSE, (float*) model);
+
 	glBindVertexArray(context->vao);
 	
 	glDrawArrays(GL_TRIANGLES,0,6);

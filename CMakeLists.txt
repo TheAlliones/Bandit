@@ -13,5 +13,6 @@ add_executable(app
 target_include_directories(app PRIVATE include)
 
 find_package(glfw3 REQUIRED)
+find_package(cglm CONFIG REQUIRED)
 
-target_link_libraries(app glfw)
+target_link_libraries(app glfw cglm::cglm)

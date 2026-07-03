@@ -1,0 +1,8 @@
+"#version 330 core																				\n"
+"																								\n"
+"out vec4 FragColor;																			\n"
+"void main()																					\n"
+"{																								\n"
+"   FragColor = vec4(0.2, 0.5, 0.0, 1.0);														\n"
+"}																								\n"
+"\0"

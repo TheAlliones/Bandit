@@ -10,7 +10,10 @@ typedef struct renderContext
 	uint32 shader;
 } renderContext;
 
-renderContext* renderContext_create(memArena* arena);
+renderContext* renderContext_create(memArena* arena, uint32 width, uint32 height);
+
+void renderContext_resize(renderContext* context, uint32 width, uint32 height);
+
 
 void drawRect(renderContext* context, int16 x, int16 y, int16 w, int16 h);
 
