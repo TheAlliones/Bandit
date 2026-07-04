@@ -1,5 +1,6 @@
 #include <glad/glad.h>
 #include <cglm/cglm.h>
+#include <stdio.h>
 
 #include "renderer.h"
 #include "arena.h"
@@ -47,18 +48,35 @@ renderContext* renderContext_create(memArena* arena, uint32 width, uint32 height
 
 	ctx->vao = VAO;	
 	
+	int32 success;
+
 	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	glShaderSource(vertexShader,1,&vertexShaderSource,NULL);
 	glCompileShader(vertexShader);
+	glGetShaderiv(vertexShader,GL_COMPILE_STATUS,&success);
+	if(!success)
+	{
+		printf("Failed To Compile Vertex Shader!\n");
+	}
 
 	uint32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 	glShaderSource(fragmentShader,1,&fragmentShaderSource,NULL);
-	glCompileShader(fragmentShader);
-	
+	glCompileShader(fragmentShader);	
+	glGetShaderiv(fragmentShader,GL_COMPILE_STATUS,&success);
+	if(!success)
+	{
+		printf("Failed To Compile Fragement Shader!\n");
+	}
+
 	uint32 shaderProgram = glCreateProgram();
-	glad_glAttachShader(shaderProgram,vertexShader);
-	glad_glAttachShader(shaderProgram,fragmentShader);
-	glad_glLinkProgram(shaderProgram);
+	glAttachShader(shaderProgram,vertexShader);
+	glAttachShader(shaderProgram,fragmentShader);
+	glLinkProgram(shaderProgram);
+	glGetShaderiv(fragmentShader,GL_LINK_STATUS,&success);
+	if(!success)
+	{
+		printf("Failed To Link Shader Program!\n");
+	}	
 
 	ctx->shader = shaderProgram;
 
