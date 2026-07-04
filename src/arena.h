@@ -4,18 +4,18 @@
 #include "base.h"
 
 
-typedef struct memArena
+typedef struct MemArena
 {
 	uint64 capacity;
 	uint64 pos;
-}memArena;
+}MemArena;
 
 
-memArena* memArena_create(int64 capacity);
-void memArena_destory(memArena* arena);
+MemArena* MemArena_create(int64 capacity);
+void MemArena_destory(MemArena* arena);
 
-void* memArena_push(memArena* arena, uint64 size);
-void memArena_clear(memArena* arena);
+void* MemArena_push(MemArena* arena, uint64 size);
+void MemArena_clear(MemArena* arena);
 
 
 #endif/* ARENA_H */

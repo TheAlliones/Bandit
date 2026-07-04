@@ -3,22 +3,22 @@
 #include <stdlib.h>
 
 
-memArena* memArena_create(int64 capacity)
+MemArena* MemArena_create(int64 capacity)
 {
-	memArena* arena = malloc(capacity);
+	MemArena* arena = malloc(capacity);
 
 	arena->capacity = capacity;
-	arena->pos = sizeof(memArena);
+	arena->pos = sizeof(MemArena);
 
 	return arena;
 }
 
-void memArena_destory(memArena* arena)
+void MemArena_destory(MemArena* arena)
 {
 	free(arena);
 }
 
-void* memArena_push(memArena* arena, uint64 size)
+void* MemArena_push(MemArena* arena, uint64 size)
 {
 	uint64 newPos = arena->pos + size;
 	
@@ -32,9 +32,9 @@ void* memArena_push(memArena* arena, uint64 size)
 	return res;
 }
 
-void memArena_clear(memArena* arena)
+void memArena_clear(MemArena* arena)
 {
-	arena->pos = sizeof(memArena);
+	arena->pos = sizeof(MemArena);
 }
 
 

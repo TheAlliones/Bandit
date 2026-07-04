@@ -12,8 +12,8 @@
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 {
-	renderContext* ctx = glfwGetWindowUserPointer(window);
-	renderContext_resize(ctx,width,height);
+	RenderContext* ctx = glfwGetWindowUserPointer(window);
+	RenderContext_resize(ctx,width,height);
 }
 
 int main()
@@ -47,11 +47,11 @@ int main()
 		return -1;
 	}
 
-	memArena* permArena = memArena_create(MiB(64));
+	MemArena* permArena = MemArena_create(MiB(64));
 	
 	vec4 clearColor = {0.2f,0.2f,0.2f,1.0f};
 	
-	renderContext* renderContext = renderContext_create(permArena, width, height);
+	RenderContext* renderContext = RenderContext_create(permArena, width, height);
 	
 	glfwSetWindowUserPointer(window, renderContext);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
@@ -62,13 +62,13 @@ int main()
 		glClear(GL_COLOR_BUFFER_BIT);
 
 
-		drawRect(renderContext, 100, 100, 200, 200);
+		drawRect(renderContext, 50, 50, 100, 100);
 		
 		glfwPollEvents();
 		glfwSwapBuffers(window);
 	}
 
-	memArena_destory(permArena);
+	MemArena_destory(permArena);
 	
 	glfwDestroyWindow(window);
 	glfwTerminate();

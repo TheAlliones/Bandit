@@ -25,29 +25,59 @@ float vertices[] =
 	1.0f, 1.0f
 };
 
-renderContext* renderContext_create(memArena* arena, uint32 width, uint32 height)
+float translations[] = 
 {
-	renderContext* ctx = memArena_push(arena, sizeof(renderContext));
+	0.0f, 0.0f,
+	2.0f, 0.0f,
+	4.0f, 0.0f,
+	0.0f, 2.0f,
+	2.0f, 2.0f,
+	4.0f, 2.0f,
+	0.0f, 4.0f,
+	2.0f, 4.0f,
+	4.0f, 4.0f,
+
+};
+
+RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height)
+{
+	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext));
 	
+	//Mesh
+
 	uint32 VAO;
 	uint32 VBO;
+	uint32 MBO;
 
 	glGenVertexArrays(1,&VAO);		
 	glGenBuffers(1,&VBO);
-
+	glGenBuffers(1,&MBO);
+	
+	// Bind VAO
 	glBindVertexArray(VAO);
 	
+	// Bind VBO
 	glBindBuffer(GL_ARRAY_BUFFER,VBO);
 	glBufferData(GL_ARRAY_BUFFER,sizeof(vertices),vertices,GL_STATIC_DRAW);
 	glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,2*sizeof(float),(void*)0);
 	glEnableVertexAttribArray(0);
-
-	glBindBuffer(GL_ARRAY_BUFFER,0);
 	
+	//Bind MBO
+	glBindBuffer(GL_ARRAY_BUFFER,MBO);
+	glBufferData(GL_ARRAY_BUFFER,sizeof(translations),translations,GL_STATIC_DRAW);
+	glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,2*sizeof(float),(void*)0);
+	glEnableVertexAttribArray(1);
+	glVertexAttribDivisor(1,1);
+
+	// Unbind VAO
 	glBindVertexArray(0);
 
-	ctx->vao = VAO;	
-	
+	ctx->mesh.vao = VAO;
+	ctx->mesh.vbo = VBO;
+	ctx->mesh.mbo = MBO;
+
+
+	// Shader 
 	int32 success;
 
 	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
@@ -83,13 +113,12 @@ renderContext* renderContext_create(memArena* arena, uint32 width, uint32 height
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 	
-	renderContext_resize(ctx,width,height);
-
+	RenderContext_resize(ctx,width,height);
 
 	return ctx;
 }
 
-void renderContext_resize(renderContext* context, uint32 width, uint32 height)
+void RenderContext_resize(RenderContext* context, uint32 width, uint32 height)
 {
 	glViewport(0,0,width,height);
 
@@ -104,7 +133,7 @@ void renderContext_resize(renderContext* context, uint32 width, uint32 height)
 }
 
 
-void drawRect(renderContext* context, int16 x, int16 y, int16 w, int16 h)
+void drawRect(RenderContext* context, int16 x, int16 y, int16 w, int16 h)
 {
 	mat4 scale;
 	mat4 translation;
@@ -123,9 +152,9 @@ void drawRect(renderContext* context, int16 x, int16 y, int16 w, int16 h)
 	int32 uModelLocation = glGetUniformLocation(context->shader,"u_model");	
 	glUniformMatrix4fv(uModelLocation, 1, GL_FALSE, (float*) model);
 
-	glBindVertexArray(context->vao);
+	glBindVertexArray(context->mesh.vao);
 	
-	glDrawArrays(GL_TRIANGLES,0,6);
+	glDrawArraysInstanced(GL_TRIANGLES,0,6,9);
 	
 }
 
