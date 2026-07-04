@@ -13,6 +13,11 @@ typedef uint16_t  uint16;
 typedef uint32_t  uint32;
 typedef uint64_t  uint64;
 
+typedef uint32    bool32;
+
+
+#define false 0
+#define true 1
 
 #define KiB(n) ((uint64)(n) << 10)
 #define MiB(n) ((uint64)(n) << 20)

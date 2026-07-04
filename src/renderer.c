@@ -1,10 +1,11 @@
 #include <glad/glad.h>
-#include <cglm/cglm.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "renderer.h"
 #include "arena.h"
 #include "base.h"
+#include "mesh.h"
 
 
 const char *vertexShaderSource =
@@ -15,67 +16,27 @@ const char *fragmentShaderSource =
 #include "shader/rect.frag"
 ;
 
-float vertices[] = 
+void RenderQueue_init(MemArena* arena, RenderQueue* queue, uint32 capacity)
 {
-	0.0f, 0.0f,
-	1.0f, 0.0f,
-	0.0f, 1.0f,
-	0.0f, 1.0f,
-	1.0f, 0.0f,
-	1.0f, 1.0f
-};
+	queue->instances = MemArena_push(arena, sizeof(RenderInstance) * capacity);
 
-float translations[] = 
-{
-	0.0f, 0.0f,
-	2.0f, 0.0f,
-	4.0f, 0.0f,
-	0.0f, 2.0f,
-	2.0f, 2.0f,
-	4.0f, 2.0f,
-	0.0f, 4.0f,
-	2.0f, 4.0f,
-	4.0f, 4.0f,
+	queue->capacity = capacity;
+	queue->size = 0;
+	queue->lastSize = 0;
+	queue->changed = false;
+	
+}
 
-};
 
 RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height)
 {
 	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext));
 	
+	//Queue
+	RenderQueue_init(arena, &ctx->queue, 64);
+
 	//Mesh
-
-	uint32 VAO;
-	uint32 VBO;
-	uint32 MBO;
-
-	glGenVertexArrays(1,&VAO);		
-	glGenBuffers(1,&VBO);
-	glGenBuffers(1,&MBO);
-	
-	// Bind VAO
-	glBindVertexArray(VAO);
-	
-	// Bind VBO
-	glBindBuffer(GL_ARRAY_BUFFER,VBO);
-	glBufferData(GL_ARRAY_BUFFER,sizeof(vertices),vertices,GL_STATIC_DRAW);
-	glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,2*sizeof(float),(void*)0);
-	glEnableVertexAttribArray(0);
-	
-	//Bind MBO
-	glBindBuffer(GL_ARRAY_BUFFER,MBO);
-	glBufferData(GL_ARRAY_BUFFER,sizeof(translations),translations,GL_STATIC_DRAW);
-	glVertexAttribPointer(1,2,GL_FLOAT,GL_FALSE,2*sizeof(float),(void*)0);
-	glEnableVertexAttribArray(1);
-	glVertexAttribDivisor(1,1);
-
-	// Unbind VAO
-	glBindVertexArray(0);
-
-	ctx->mesh.vao = VAO;
-	ctx->mesh.vbo = VBO;
-	ctx->mesh.mbo = MBO;
-
+	ctx->mesh = Mesh_createQuad(arena, ctx->queue.capacity);
 
 	// Shader 
 	int32 success;
@@ -86,7 +47,11 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	glGetShaderiv(vertexShader,GL_COMPILE_STATUS,&success);
 	if(!success)
 	{
+		char message[1024];
+		glGetShaderInfoLog(vertexShader,1024,NULL,message);
 		printf("Failed To Compile Vertex Shader!\n");
+		printf("%s\n",message);
+
 	}
 
 	uint32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
@@ -95,7 +60,10 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	glGetShaderiv(fragmentShader,GL_COMPILE_STATUS,&success);
 	if(!success)
 	{
+		char message[1024];
+		glGetShaderInfoLog(fragmentShader,1024,NULL,message);
 		printf("Failed To Compile Fragement Shader!\n");
+		printf("%s\n",message);
 	}
 
 	uint32 shaderProgram = glCreateProgram();
@@ -132,29 +100,47 @@ void RenderContext_resize(RenderContext* context, uint32 width, uint32 height)
 
 }
 
-
-void drawRect(RenderContext* context, int16 x, int16 y, int16 w, int16 h)
+void RenderContext_beginDraw(RenderContext* context)
 {
-	mat4 scale;
-	mat4 translation;
+	context->queue.size = 0;
+	context->queue.changed = false;
+}
 
-	glm_mat4_identity(scale);
-	glm_scale(scale, (vec3) {w, h, 1});
-
-	glm_mat4_identity(translation);
-	glm_translate(translation, (vec3) {x,y,0});
-
-	mat4 model;
-	glm_mul(translation,scale, model);
+void RenderContext_endDraw(RenderContext* context)
+{
+	if(context->queue.changed
+	|| context->queue.size != context->queue.lastSize)
+	{
+		Mesh_bindInstances(context->mesh,
+							context->queue.capacity,
+							(float*) context->queue.instances);
+	}
 
 	glUseProgram(context->shader);
+	Mesh_drawInstances(context->mesh, context->queue.size);
 	
-	int32 uModelLocation = glGetUniformLocation(context->shader,"u_model");	
-	glUniformMatrix4fv(uModelLocation, 1, GL_FALSE, (float*) model);
+	context->queue.lastSize = context->queue.size;
 
-	glBindVertexArray(context->mesh.vao);
-	
-	glDrawArraysInstanced(GL_TRIANGLES,0,6,9);
+}
+
+void RenderContext_drawRect(RenderContext* context, vec2 pos, vec2 scale)
+{
+	if(context->queue.size >= context->queue.capacity) return;
+
+	RenderInstance* instance = &context->queue.instances[context->queue.size];
+
+	if(!glm_vec2_eqv_eps(pos, instance->translation))
+	{
+		glm_vec2_copy(pos, instance->translation);
+		context->queue.changed = true;
+	}
+
+	if(!glm_vec2_eqv_eps(scale, instance->scale))
+	{
+		glm_vec2_copy(scale, instance->scale);
+		context->queue.changed = true;
+	}
+	context->queue.size++;
 	
 }
 
