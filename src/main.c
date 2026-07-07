@@ -16,7 +16,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 	RenderContext_resize(ctx,width,height);
 }
 
-int main()
+int main(void)
 {
 	if(!glfwInit())
 	{
@@ -57,20 +57,24 @@ int main()
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
 	while(!glfwWindowShouldClose(window))
-	{	
+	{
+		if(glfwGetKey(window,GLFW_KEY_ESCAPE) == GLFW_PRESS)
+		{
+			glfwSetWindowShouldClose(window, GLFW_TRUE);
+		}
 		glClearColor(clearColor[0],clearColor[1],clearColor[2],clearColor[3]);
 		glClear(GL_COLOR_BUFFER_BIT);
 		
 		RenderContext_beginDraw(renderContext);
 
-		RenderContext_drawRect(renderContext,(vec2){100, 100},(vec2) {200, 300});
-		RenderContext_drawRect(renderContext,(vec2){530, 150},(vec2) {170, 130});
-		RenderContext_drawRect(renderContext,(vec2){30, 540},(vec2){500, 60});
+		RenderContext_drawRectEx(renderContext,(vec2){100, 100},(vec2) {200, 400},0.0f,(vec3){0.5f,0.4f,0.1f});
+ 		RenderContext_drawRectEx(renderContext,(vec2){530, 150},(vec2) {250, 250},0.0,(vec3){0.5f,0.2f,0.5f});
+		RenderContext_drawRectEx(renderContext,(vec2){30, 540},(vec2){500, 60},0.0f,(vec3){0.0f,0.0f,1.0f});
 		
 		int state = glfwGetKey(window, GLFW_KEY_E);
 		if (state == GLFW_PRESS)
 		{
-			RenderContext_drawRect(renderContext, (vec2){100, 100},(vec2){600, 400});
+			RenderContext_drawRectEx(renderContext, (vec2){100, 100},(vec2){600, 400},PI/4,(vec4){0.2f,0.7f,0.32f});
 		}
 
 
@@ -79,12 +83,12 @@ int main()
 		glfwPollEvents();
 		glfwSwapBuffers(window);
 	}
+	RenderContext_delete(renderContext);
 
-	MemArena_destroy(permArena);
-	
 	glfwDestroyWindow(window);
 	glfwTerminate();
 
+	MemArena_destroy(permArena);
 	return 0;
 }
 

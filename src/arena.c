@@ -1,7 +1,7 @@
 #include "arena.h"
-#include "base.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #define ALIGN(n) (((n) + sizeof(void*) - 1) & ~(sizeof(void*) - 1))
 
@@ -20,7 +20,7 @@ void MemArena_destroy(MemArena* arena)
 	free(arena);
 }
 
-void* MemArena_push(MemArena* arena, size_t size)
+void* MemArena_push(MemArena* arena, size_t size, bool32 zeroOut)
 {
 	size_t alignedSize = ALIGN(size); 
 	size_t newPos = arena->pos + alignedSize;
@@ -32,6 +32,11 @@ void* MemArena_push(MemArena* arena, size_t size)
 
 	void* result = ((uint8*) arena) + arena->pos;
 	
+	if(zeroOut)
+	{
+		memset(result, 0, size);
+	}
+
 	arena->pos = newPos;
 
 	return result;

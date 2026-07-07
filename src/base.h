@@ -19,6 +19,9 @@ typedef uint32    bool32;
 #define false 0
 #define true 1
 
+#define EPSILON 0.0000001
+#define PI 3.14159265359f
+
 #define KiB(n) ((uint64)(n) << 10)
 #define MiB(n) ((uint64)(n) << 20)
 #define GiB(n) ((uint64)(n) << 30)

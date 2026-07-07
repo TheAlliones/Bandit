@@ -10,6 +10,12 @@ add_executable(app
 	src/renderer.c
 )
 
+if(MSVC)
+  target_compile_options(app PRIVATE /W4 /WX)
+else()
+  target_compile_options(app PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 target_include_directories(app PRIVATE include)
 
 find_package(glfw3 REQUIRED)

@@ -18,7 +18,7 @@ const char *fragmentShaderSource =
 
 void RenderQueue_init(MemArena* arena, RenderQueue* queue, uint32 capacity)
 {
-	queue->instances = MemArena_push(arena, sizeof(RenderInstance) * capacity);
+	queue->instances = MemArena_push(arena, sizeof(RenderInstance) * capacity,true);
 
 	queue->capacity = capacity;
 	queue->size = 0;
@@ -30,7 +30,7 @@ void RenderQueue_init(MemArena* arena, RenderQueue* queue, uint32 capacity)
 
 RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height)
 {
-	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext));
+	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext),true);
 	
 	//Queue
 	RenderQueue_init(arena, &ctx->queue, 64);
@@ -70,7 +70,7 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	glAttachShader(shaderProgram,vertexShader);
 	glAttachShader(shaderProgram,fragmentShader);
 	glLinkProgram(shaderProgram);
-	glGetShaderiv(fragmentShader,GL_LINK_STATUS,&success);
+	glGetShaderiv(shaderProgram,GL_LINK_STATUS,&success);
 	if(!success)
 	{
 		printf("Failed To Link Shader Program!\n");
@@ -84,6 +84,12 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	RenderContext_resize(ctx,width,height);
 
 	return ctx;
+}
+
+void RenderContext_delete(RenderContext* context)
+{
+	Mesh_delete(context->mesh);
+	glDeleteProgram(context->shader);
 }
 
 void RenderContext_resize(RenderContext* context, uint32 width, uint32 height)
@@ -113,7 +119,7 @@ void RenderContext_endDraw(RenderContext* context)
 	{
 		Mesh_bindInstances(context->mesh,
 							context->queue.capacity,
-							(float*) context->queue.instances);
+							context->queue.instances);
 	}
 
 	glUseProgram(context->shader);
@@ -123,7 +129,7 @@ void RenderContext_endDraw(RenderContext* context)
 
 }
 
-void RenderContext_drawRect(RenderContext* context, vec2 pos, vec2 scale)
+void RenderContext_drawRectEx(RenderContext* context, vec2 pos, vec2 scale, float rotation, vec3 color)
 {
 	if(context->queue.size >= context->queue.capacity) return;
 
@@ -131,13 +137,29 @@ void RenderContext_drawRect(RenderContext* context, vec2 pos, vec2 scale)
 
 	if(!glm_vec2_eqv_eps(pos, instance->translation))
 	{
-		glm_vec2_copy(pos, instance->translation);
+		instance->translation[0] = pos[0];	
+		instance->translation[1] = pos[1];
 		context->queue.changed = true;
 	}
 
 	if(!glm_vec2_eqv_eps(scale, instance->scale))
 	{
-		glm_vec2_copy(scale, instance->scale);
+ 		instance->scale[0] = scale[0];	
+		instance->scale[1] = scale[1];
+
+		context->queue.changed = true;
+	}
+
+	if(!glm_vec3_eqv_eps(color, instance->color))
+	{
+		instance->color[0] = color[0];	
+		instance->color[1] = color[1];
+		instance->color[2] = color[2];	
+		context->queue.changed = true;
+	}
+	if(fabsf(rotation-instance->rotation) > EPSILON)
+	{
+		instance->rotation = rotation;
 		context->queue.changed = true;
 	}
 	context->queue.size++;
