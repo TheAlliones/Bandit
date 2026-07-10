@@ -3,24 +3,20 @@ R"GLSL(
 
 in vec2 v_pos;
 in vec3 v_color;
-in float v_aspect;
+in vec2 v_scale;
+in float v_roundness;
 
 out vec4 FragColor;
 
 void main()
 {
-		
-	float r = 0.5;
-	vec2 v = vec2(1-r,1-r*v_aspect);
 	vec2 pos = abs(v_pos);
+	vec2 target = vec2(v_scale.x - v_roundness, v_scale.y - v_roundness);
+	float d = length(pos-target);
 	
-	if(pos.x > v.x && pos.y > v.y)
-	{
-		vec2 d = pos-v;
-		d.y /= v_aspect;
-		if(length(d) > r) discard;
-	}
-
 	FragColor = vec4(v_color,1.0);
+
+	if(pos.x >= target.x && pos.y >= target.y && d > v_roundness) discard;
+
 }
 )GLSL"

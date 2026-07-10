@@ -13,7 +13,7 @@ add_executable(app
 if(MSVC)
   target_compile_options(app PRIVATE /W4 /WX)
 else()
-  target_compile_options(app PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(app PRIVATE -Wall -Wextra)
 endif()
 
 target_include_directories(app PRIVATE include)

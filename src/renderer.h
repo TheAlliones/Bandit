@@ -11,10 +11,10 @@ typedef struct Mesh Mesh;
 
 typedef struct RenderInstance
 {
-	vec2 translation;
-	vec2 scale;
-	vec3 color;
-	float rotation;
+	uint16 translation[2];
+	uint16 scale[2];
+	uint8 color[3];
+	uint16 roundness;
 } RenderInstance;
 
 typedef struct RenderQueue
@@ -42,6 +42,7 @@ void RenderContext_resize(RenderContext* context, uint32 width, uint32 height);
 void RenderContext_beginDraw(RenderContext* context);
 void RenderContext_endDraw(RenderContext* context);
 
-void RenderContext_drawRectEx(RenderContext* context, vec2 pos, vec2 scale,float rotation, vec3 color);
+void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roudness, uint8 color[3]);
+#define RenderContext_drawCircle(context,x,y,scale,color) RenderContext_drawRectEx((context),(x),(y),(scale),(scale),(scale)/2,color)
 
 #endif/* RENDERER_H */

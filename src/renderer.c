@@ -5,6 +5,8 @@
 #include "renderer.h"
 #include "arena.h"
 #include "base.h"
+
+#define MESH_IMPLEMENTATION
 #include "mesh.h"
 
 
@@ -120,6 +122,7 @@ void RenderContext_endDraw(RenderContext* context)
 		Mesh_bindInstances(context->mesh,
 							context->queue.capacity,
 							context->queue.instances);
+		printf("Rebind MBO\n");
 	}
 
 	glUseProgram(context->shader);
@@ -129,37 +132,36 @@ void RenderContext_endDraw(RenderContext* context)
 
 }
 
-void RenderContext_drawRectEx(RenderContext* context, vec2 pos, vec2 scale, float rotation, vec3 color)
+void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, uint8 color[3])
 {
 	if(context->queue.size >= context->queue.capacity) return;
 
 	RenderInstance* instance = &context->queue.instances[context->queue.size];
-
-	if(!glm_vec2_eqv_eps(pos, instance->translation))
+	
+	if(instance->translation[0] != x || instance->translation[1] != y)
 	{
-		instance->translation[0] = pos[0];	
-		instance->translation[1] = pos[1];
+		instance->translation[0] = x;	
+		instance->translation[1] = y;
+		context->queue.changed = true;
+	}
+	if(instance->scale[0] != w || instance->scale[1] != h)
+	{
+		instance->scale[0] = w;	
+		instance->scale[1] = h;
 		context->queue.changed = true;
 	}
 
-	if(!glm_vec2_eqv_eps(scale, instance->scale))
-	{
- 		instance->scale[0] = scale[0];	
-		instance->scale[1] = scale[1];
 
-		context->queue.changed = true;
-	}
-
-	if(!glm_vec3_eqv_eps(color, instance->color))
+	if(instance->color[0] != color[0] || instance->color[1] != color[1] || instance->color[2] != color[2])
 	{
 		instance->color[0] = color[0];	
 		instance->color[1] = color[1];
 		instance->color[2] = color[2];	
 		context->queue.changed = true;
 	}
-	if(fabsf(rotation-instance->rotation) > EPSILON)
+	if(instance->roundness != roundness)
 	{
-		instance->rotation = rotation;
+		instance->roundness = roundness;
 		context->queue.changed = true;
 	}
 	context->queue.size++;

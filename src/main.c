@@ -56,6 +56,11 @@ int main(void)
 	glfwSetWindowUserPointer(window, renderContext);
 	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
+	uint8 purple[3]  = {160,  90, 220};	
+	uint8 cyan[3]    = { 50, 200, 220};
+	uint8 gold[3]    = {240, 190,  50};
+	uint8 pink[3]    = {230,  80, 160};
+
 	while(!glfwWindowShouldClose(window))
 	{
 		if(glfwGetKey(window,GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -67,14 +72,14 @@ int main(void)
 		
 		RenderContext_beginDraw(renderContext);
 
-		RenderContext_drawRectEx(renderContext,(vec2){100, 100},(vec2) {200, 400},0.0f,(vec3){0.5f,0.4f,0.1f});
- 		RenderContext_drawRectEx(renderContext,(vec2){530, 150},(vec2) {250, 250},0.0,(vec3){0.5f,0.2f,0.5f});
-		RenderContext_drawRectEx(renderContext,(vec2){30, 540},(vec2){500, 60},0.0f,(vec3){0.0f,0.0f,1.0f});
+		RenderContext_drawRectEx(renderContext, 100, 60, 200, 400, 50, purple);
+ 		RenderContext_drawCircle(renderContext, 530, 150, 300, cyan);
+		RenderContext_drawRectEx(renderContext, 30, 480, 500, 120, 30, pink);
 		
 		int state = glfwGetKey(window, GLFW_KEY_E);
 		if (state == GLFW_PRESS)
 		{
-			RenderContext_drawRectEx(renderContext, (vec2){100, 100},(vec2){600, 400},PI/4,(vec4){0.2f,0.7f,0.32f});
+			RenderContext_drawRectEx(renderContext, 100, 100, 600, 400, 0, gold);
 		}
 
 
