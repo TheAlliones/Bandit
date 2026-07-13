@@ -88,7 +88,7 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	return ctx;
 }
 
-void RenderContext_delete(RenderContext* context)
+void RenderContext_destroy(RenderContext* context)
 {
 	Mesh_delete(context->mesh);
 	glDeleteProgram(context->shader);
@@ -122,7 +122,7 @@ void RenderContext_endDraw(RenderContext* context)
 		Mesh_bindInstances(context->mesh,
 							context->queue.capacity,
 							context->queue.instances);
-		printf("Rebind MBO\n");
+		//printf("Rebind MBO\n");
 	}
 
 	glUseProgram(context->shader);
@@ -132,7 +132,24 @@ void RenderContext_endDraw(RenderContext* context)
 
 }
 
-void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, uint8 color[3])
+void RenderContext_setClearColor(RenderContext* context, Color color)
+{
+	(void) context;
+	float clearColor[3];
+	clearColor[0] = color[0] / 255.0f;
+	clearColor[1] = color[1] / 255.0f;
+	clearColor[2] = color[2] / 255.0f;
+
+	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1);
+}
+
+void RenderContext_clearWindow(RenderContext* context)
+{
+	(void) context;
+	glClear(GL_COLOR_BUFFER_BIT);
+}
+
+void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, Color color)
 {
 	if(context->queue.size >= context->queue.capacity) return;
 

@@ -8,6 +8,7 @@ add_executable(app
 	src/glad.c
 	src/arena.c
 	src/renderer.c
+	src/window.c
 )
 
 if(MSVC)
