@@ -1,0 +1,73 @@
+Bandit: 2D Drawing and Window Management
+Rogue: UI for Bandit
+	-> Dagger : UI extensions for Rogue
+	
+	
+Bandit:
+	Create Window -> 
+	RenderLayer -> Render Context pro Layer
+	
+	
+	
+void* wnd1_init_rouge()
+{
+	
+}
+
+void wnd1_update_rouge()
+{
+
+}
+
+
+void wnd1_render_rouge(bnd_RenderContext rctx, void* lData, void* iData)
+{
+	rgu_Rogue* rgu = (rgu_Rogue*) iData;
+	rgu_begin(rctx);
+
+	rgu_split_begin(RGU_VERTICAL);
+	
+	if(rgu_button("Buttne"))
+	{
+		printf("Buttne");
+	}
+
+	rgu_split_make();
+
+	
+	rgu_split_end();
+
+
+	rgu_end();
+}
+
+
+void main()
+{
+
+	bnd_Layer_Description rogueDesc = 
+	{
+		.data = NULL;
+		.init = wnd1_init_rouge,
+		.update = wnd1_update_rouge,
+		.render = wnd1_render_rouge,
+	}
+
+
+	bdn_Window_Description wndDesc1 = 
+	{
+		.width = 800,
+		.height = 600,
+		.name = "Design Doc",
+		.fps = 60,
+		.layerCount = 1,
+		.layers = {rogueDesc},
+	}
+
+	bnd_Window wnd1 = bnd_Window_create(wndDesc1);
+	bnd_Window wnd2 = bnd_Window_create(wndDesc1);
+
+	wnd1.run();
+	wnd2.run();
+
+}
