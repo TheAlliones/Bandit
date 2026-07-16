@@ -34,8 +34,11 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 {
 	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext),true);
 	
+	ctx->width = width;
+	ctx->height = height;
+
 	//Queue
-	RenderQueue_init(arena, &ctx->queue, 64);
+	RenderQueue_init(arena, &ctx->queue, 256);
 
 	//Mesh
 	ctx->mesh = Mesh_createQuad(arena, ctx->queue.capacity);
@@ -96,6 +99,9 @@ void RenderContext_destroy(RenderContext* context)
 
 void RenderContext_resize(RenderContext* context, uint32 width, uint32 height)
 {
+	context->width = width;
+	context->height = height;
+
 	glViewport(0,0,width,height);
 
 	mat4 projection;
@@ -116,6 +122,7 @@ void RenderContext_beginDraw(RenderContext* context)
 
 void RenderContext_endDraw(RenderContext* context)
 {
+	glClear(GL_COLOR_BUFFER_BIT);
 	if(context->queue.changed
 	|| context->queue.size != context->queue.lastSize)
 	{
@@ -141,12 +148,6 @@ void RenderContext_setClearColor(RenderContext* context, Color color)
 	clearColor[2] = color[2] / 255.0f;
 
 	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1);
-}
-
-void RenderContext_clearWindow(RenderContext* context)
-{
-	(void) context;
-	glClear(GL_COLOR_BUFFER_BIT);
 }
 
 void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, Color color)

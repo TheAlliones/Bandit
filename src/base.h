@@ -15,6 +15,8 @@ typedef uint64_t  uint64;
 
 typedef uint32    bool32;
 
+typedef uint8 Color[3];
+
 
 #define false 0
 #define true 1

@@ -2,6 +2,7 @@
 #include "arena.h"
 #include "window.h"
 #include "renderer.h"
+#include "rogue/rogue.h"
 #include "keys.h"
 
 Color clear   = { 51,  51,  51};
@@ -25,8 +26,6 @@ void update(Window* window)
 
 void render(Window* window)
 {
-	RenderContext_clearWindow(window->renderContext);
-
 	RenderContext_beginDraw(window->renderContext);
 
 	RenderContext_drawRectEx(window->renderContext, 100, 60, 200, 400, 50, purple);
@@ -42,6 +41,20 @@ void render(Window* window)
 	RenderContext_endDraw(window->renderContext);
 }
 
+void renderRogue(Window* window)
+{
+	RenderContext_beginDraw(window->renderContext);
+
+	rogue_begin();
+
+	rogue_panel(purple);
+	rogue_panel(purple);
+
+	rogue_end(window->renderContext);
+
+	RenderContext_endDraw(window->renderContext);
+}
+
 
 int main(void)
 {
@@ -52,7 +65,7 @@ int main(void)
 	
 	Window* window = Window_create(permArena, 800, 600, "Bandit");
 
-	Window_run(window, init, update, render);
+	Window_run(window, init, update, renderRogue);
 	
 	Window_destroy(window);
 	
