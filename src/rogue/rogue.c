@@ -13,6 +13,10 @@ rogue_Node* _Node_Create()
 {
 	rogue_Node* node = malloc(sizeof(rogue_Node));
 	node->childrenCount = 0;
+	for(uint32 c = 0; c < ROGUE_MAX_CHILDREN; ++c)
+	{
+		node->children[c] = NULL;
+	}
 	node->data = NULL;
 	return node;
 }
@@ -45,7 +49,7 @@ void _Node_DrawRoot(rogue_Node* node, uint32 pW, uint32 pH)
 
 	for(uint32 c = 0; c < node->childrenCount; ++c)
 	{
-		uint32 w =  pW - (xPtr-startX) / (node->childrenCount-c);
+		uint32 w =  (pW-xPtr+startX)/ (node->childrenCount-c);
 		_Node_Draw(node->children[c], w, pH);
 	}
 }
@@ -82,7 +86,6 @@ void _Node_DrawPanel(rogue_Node* node, uint32 pW, uint32 pH)
 	RenderContext_drawRectEx(renderContext, xPtr, yPtr, pW, pH, 0, secondaryColor);
 	RenderContext_drawRectEx(renderContext, xPtr+5, yPtr+5, pW-10, pH-10, 5, primaryColor);
 	xPtr += pW;
-	yPtr += pH;
 }
 
 void _Node_Draw(rogue_Node* node, uint32 pW, uint32 pH)
@@ -133,7 +136,9 @@ void rogue_panel(Color color)
 		current->children[current->childrenCount] = _Node_CreatePanel(color);
 		current->childrenCount++;
 		return;
-	}
+	}	
+
+	current->childrenCount++;
 	_Node_UpdatePanel(child, color);
 }
 
