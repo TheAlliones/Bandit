@@ -4,7 +4,7 @@
 #include "base.h"
 
 typedef struct MemArena MemArena;
-typedef struct  GLFWwindow GLFWwindow;
+typedef struct GLFWwindow GLFWwindow;
 typedef struct RenderContext RenderContext;
 
 typedef struct Window

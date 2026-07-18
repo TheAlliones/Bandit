@@ -47,10 +47,28 @@ void renderRogue(Window* window)
 
 	rogue_begin();
 
-	rogue_panel(purple);
-	rogue_panel(purple);
+
+
+	rogue_VPanel_begin();
+
+	rogue_Rect();
+	rogue_Rect();
+
+	rogue_VPanel_end();
+
+	rogue_VPanel_begin();
+
+	rogue_Rect();
+	rogue_Rect();
+	rogue_Rect();
+
+	rogue_VPanel_end();
+
+
 
 	rogue_end(window->renderContext);
+	
+	//RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/4, gold);
 
 	RenderContext_endDraw(window->renderContext);
 }

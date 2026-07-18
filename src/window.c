@@ -9,6 +9,8 @@
 void _framebufferSizeCallback(GLFWwindow* glfwWindow, int width, int height)
 {
 	Window* window = (Window*)glfwGetWindowUserPointer(glfwWindow);
+	window->width = width;
+	window->height = height;
 	RenderContext_resize(window->renderContext,width,height);
 }
 

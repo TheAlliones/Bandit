@@ -1,47 +1,37 @@
 #ifndef ROGUE_H
 #define ROGUE_H
 
-#include "../base.h"
-
-#define ROGUE_MAX_CHILDREN 8
-
-#define primaryColor (Color) {160,  90, 220}	
-#define secondaryColor (Color) { 50, 200, 220}
-
 typedef struct RenderContext RenderContext;
+
+#ifndef ROGUE_MAX_CHILDREN
+#define ROGUE_MAX_CHILDREN 8	
+#endif /* ROGUE_MAX_CHILDREN */
+
+
+
+#ifndef ROGUE_PRIMARY_COLOR
+#define ROGUE_PRIMARY_COLOR (Color) {160,  90, 220}	
+#endif /* ROGUE_PRIMARY_COLOR */
+
+#ifndef ROGUE_SECONDARY_COLOR
+#define ROGUE_SECONDARY_COLOR (Color) { 50, 200, 220}
+#endif /* ROGUE_SECONDARY_COLOR */
+
+#ifndef ROGUE_BORDER_COLOR
+#define ROGUE_BORDER_COLOR (Color) { 30, 50, 145}
+#endif /* ROGUE_BORDER_COLOR */
+
 
 void rogue_begin();
 void rogue_end(RenderContext* renderContext);
 
+void rogue_Rect();
 
-void rogue_panel(Color color);
+void rogue_HPanel_begin();
+void rogue_HPanel_end();
 
-
-typedef enum rogue_NODETYPE
-{
-	ROOT = 0,
-	PANEL,
-	SPLIT,
-} rogue_NODETYPE;
-
-typedef struct rogue_Node rogue_Node;
-typedef struct rogue_Node
-{
-	rogue_NODETYPE type;
-	rogue_Node* children[ROGUE_MAX_CHILDREN];
-	uint32 childrenCount;
-	void* data;
-} rogue_Node;
-
-typedef struct rogue_Panel
-{
-	Color color;
-} rogue_Panel;
-
-typedef struct rogue_Split
-{
-	float devider;
-} rogue_Split;
+void rogue_VPanel_begin();
+void rogue_VPanel_end();
 
 
 #endif /* ROGUE_H */
