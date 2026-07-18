@@ -13,16 +13,18 @@ typedef struct Window
 	uint32 height;
 	GLFWwindow* glfwWindow;
 	RenderContext* renderContext;
+	int32 mouseX;
+	int32 mouseY;
 }Window;
 
 typedef void (*InitPtr)(Window*);
 typedef void (*UpdatePtr)(Window*);
-typedef void (*RenderPtr)(Window*);
+typedef bool32 (*RenderPtr)(Window*);
 
 bool32 GLFW_init();
 void GLFW_terminate();
 
-Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* name);
+Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* name, bool32 decorated);
 void Window_destroy(Window* window);
 
 void Window_close(Window* window);
@@ -30,4 +32,5 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 
 bool32 Window_isKeyDown(Window* window, int32 key);
 
+bool32 Window_isMouseButtonDown(Window* window, int32 button);
 #endif /* WINDOW_H */

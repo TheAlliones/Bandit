@@ -29,5 +29,9 @@ typedef uint8 Color[3];
 #define MiB(n) ((uint64)(n) << 20)
 #define GiB(n) ((uint64)(n) << 30)
 
+#define MAX(a,b) (((a) > (b)) ? (a) : (b))
+#define MIN(a,b) (((a) < (b)) ? (a) : (b))
+
+#define SQR(a) ((a)*(a))
 
 #endif /* BASE	*/

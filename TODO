@@ -1,2 +1,9 @@
-- Dynamic vs Static Draw Queue
 - Fps / Tps
+- Application Crashes 50% in Release
+- Text Rendering
+- Dynamic vs Static Draw Queue
+- Rogue:
+  - Widets HashCodes
+  - Persisten Data Storage
+  - Prevent Diffrent Widgets From "Stealing" Activations
+  - Return Value

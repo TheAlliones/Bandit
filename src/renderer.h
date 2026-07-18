@@ -43,9 +43,9 @@ void RenderContext_destroy(RenderContext* context);
 void RenderContext_resize(RenderContext* context, uint32 width, uint32 height);
 
 void RenderContext_beginDraw(RenderContext* context);
-void RenderContext_endDraw(RenderContext* context);
+bool32 RenderContext_endDraw(RenderContext* context);
 
-void RenderContext_setClearColor(RenderContext* context, Color color);  
+void RenderContext_setClearColor(RenderContext* context, Color color);
 
 void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roudness, Color color);
 #define RenderContext_drawCircle(context,x,y,scale,color) RenderContext_drawRectEx((context),(x-(scale)/2),(y-(scale)/2),(scale),(scale),(scale)/2,color)

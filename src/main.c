@@ -24,53 +24,39 @@ void update(Window* window)
 	}
 }
 
-void render(Window* window)
+bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
-
-	RenderContext_drawRectEx(window->renderContext, 100, 60, 200, 400, 50, purple);
-	RenderContext_drawCircle(window->renderContext, 530, 150, 300, cyan);
-	RenderContext_drawRectEx(window->renderContext, 30, 480, 500, 120, 30, pink);
 	
-	if (Window_isKeyDown(window,KEY_E))
+	rogue_begin(window);
+
+
+	rogue_VPanel_begin();
+
+	rogue_Slider();
+	rogue_Slider();
+	rogue_Slider();
+	rogue_Rect();
+
+	rogue_VPanel_end();
+
+	rogue_VPanel_begin();
+
+	rogue_Rect();
+	rogue_Rect();
+	rogue_Rect();
+
+	rogue_VPanel_end();
+
+
+	rogue_end();
+
+	if(Window_isKeyDown(window, KEY_E))
 	{
-		RenderContext_drawRectEx(window->renderContext, 100, 100, 600, 400, 0, gold);
+		RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/4, gold);
 	}
 
-
-	RenderContext_endDraw(window->renderContext);
-}
-
-void renderRogue(Window* window)
-{
-	RenderContext_beginDraw(window->renderContext);
-
-	rogue_begin();
-
-
-
-	rogue_VPanel_begin();
-
-	rogue_Rect();
-	rogue_Rect();
-
-	rogue_VPanel_end();
-
-	rogue_VPanel_begin();
-
-	rogue_Rect();
-	rogue_Rect();
-	rogue_Rect();
-
-	rogue_VPanel_end();
-
-
-
-	rogue_end(window->renderContext);
-	
-	//RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/4, gold);
-
-	RenderContext_endDraw(window->renderContext);
+	return RenderContext_endDraw(window->renderContext);
 }
 
 
@@ -81,9 +67,9 @@ int main(void)
 	
 	GLFW_init();
 	
-	Window* window = Window_create(permArena, 800, 600, "Bandit");
+	Window* window = Window_create(permArena, 800, 600, "Bandit",true);
 
-	Window_run(window, init, update, renderRogue);
+	Window_run(window, init, update, render);
 	
 	Window_destroy(window);
 	

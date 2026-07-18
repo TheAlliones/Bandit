@@ -6,6 +6,16 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+
+#define _Window_UpdateMousePosition(window) do{\
+		double mouseX,mouseY;\
+		glfwGetCursorPos((window->glfwWindow), &mouseX, &mouseY);\
+		(window)->mouseX = mouseX;\
+		(window)->mouseY = mouseY;\
+	}while(0);\
+
+
+
 void _framebufferSizeCallback(GLFWwindow* glfwWindow, int width, int height)
 {
 	Window* window = (Window*)glfwGetWindowUserPointer(glfwWindow);
@@ -30,7 +40,7 @@ void GLFW_terminate()
 	glfwTerminate();
 }
 
-Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* name)
+Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* name, bool32 decorated)
 {
 	Window* window = MemArena_push(arena, sizeof(Window), false);
 	window->width = width;
@@ -38,6 +48,7 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 	
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_DECORATED, decorated);
 
 	window->glfwWindow = glfwCreateWindow(width, height,name,NULL,NULL);
 	if(!window)
@@ -82,12 +93,18 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 	initFunc(window);
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
-		updateFunc(window);
-		renderFunc(window);
 		glfwPollEvents();
-		glfwSwapBuffers(glfwWindow);
+		_Window_UpdateMousePosition(window);
+	
+		updateFunc(window);
+		if(renderFunc(window))
+		{
+			glfwSwapBuffers(glfwWindow);
+		}
+
 	}
 }
+
 
 
 bool32 Window_isKeyDown(Window* window, int32 key)
@@ -97,8 +114,10 @@ bool32 Window_isKeyDown(Window* window, int32 key)
 
 
 
-
-
+bool32 Window_isMouseButtonDown(Window* window, int32 button)
+{
+	return glfwGetMouseButton(window->glfwWindow,button) == GLFW_PRESS;
+}
 
 
 

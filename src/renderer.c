@@ -10,6 +10,8 @@
 #include "mesh.h"
 
 
+#define QUEUE_CHANGED(queue) ((queue).changed|| (queue).size != (queue).lastSize)
+
 const char *vertexShaderSource =
 #include "shader/rect.vert"
 ;
@@ -120,23 +122,23 @@ void RenderContext_beginDraw(RenderContext* context)
 	context->queue.changed = false;
 }
 
-void RenderContext_endDraw(RenderContext* context)
+bool32 RenderContext_endDraw(RenderContext* context)
 {
+	if(!QUEUE_CHANGED(context->queue)) return false;
+	
 	glClear(GL_COLOR_BUFFER_BIT);
-	if(context->queue.changed
-	|| context->queue.size != context->queue.lastSize)
-	{
-		Mesh_bindInstances(context->mesh,
-							context->queue.capacity,
-							context->queue.instances);
-		//printf("Rebind MBO\n");
-	}
+	
+	Mesh_bindInstances(context->mesh,
+						context->queue.capacity,
+						context->queue.instances);
+
 
 	glUseProgram(context->shader);
 	Mesh_drawInstances(context->mesh, context->queue.size);
-	
+
 	context->queue.lastSize = context->queue.size;
 
+	return true;
 }
 
 void RenderContext_setClearColor(RenderContext* context, Color color)
@@ -147,7 +149,7 @@ void RenderContext_setClearColor(RenderContext* context, Color color)
 	clearColor[1] = color[1] / 255.0f;
 	clearColor[2] = color[2] / 255.0f;
 
-	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1);
+	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1.0f);
 }
 
 void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, Color color)
