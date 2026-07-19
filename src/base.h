@@ -3,6 +3,9 @@
 
 #include <stdint.h>
 
+
+#define DEBUG_PRINT printf("Debug at line %d in file %s\n",__LINE__,__FILE__); 
+
 typedef int8_t      int8;
 typedef int16_t    int16;
 typedef int32_t    int32;

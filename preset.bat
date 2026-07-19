@@ -1,3 +1,3 @@
 @echo off
 rmdir /s /q "target"
-cmake --preset default
+cmake --preset debug

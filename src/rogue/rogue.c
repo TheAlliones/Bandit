@@ -17,6 +17,7 @@
 
 
 ROGUE_NODETYPES(
+		NONE,
 		RECT,
 		HPANEL,
 		VPANEL,
@@ -48,17 +49,18 @@ typedef struct rogue_Node
 
 
 
-rogue_Node* root;
-rogue_Node* current;
+rogue_Node* root = NULL;
+rogue_Node* current = NULL;
 
-Window* window;
-uint32 xPtr;
-uint32 yPtr;
+Window* window = NULL;
+uint32 xPtr = 0;
+uint32 yPtr = 0;
 
 rogue_Node* _Node_create()
 {
 	rogue_Node* node = malloc(sizeof(rogue_Node));
-	
+	node->type = NONE;
+	node->drawFunc = NULL;
 	node->childrenCount = 0;
 	node->parent = NULL;
 	for(uint32 c = 0; c < ROGUE_MAX_CHILDREN; ++c)
@@ -156,7 +158,7 @@ void _Node_VPanel_draw(rogue_Node* node, uint32* width, uint32* height)
 	{
 		uint32 childWidth = availableWidth;
 		uint32 childHeight = availableHeight / (node->childrenCount-c);
-
+		
 		DRAW_NODE(node->children[c], &childWidth, &childHeight);
 
 		availableHeight -= childHeight;
@@ -184,10 +186,9 @@ void _Node_VPanel_update(rogue_Node* node)
 void _Node_Slider_draw(rogue_Node* node, uint32* width, uint32* height)
 {
 
-
 	uint32 widgetHeight = MIN(MIN(*height,*width/10),50);
 	uint32 scale = widgetHeight/8;
-	
+
 	uint32 knobRadius = scale*3;
 	
 	uint32 barWidth = *width-2*knobRadius;
@@ -198,14 +199,14 @@ void _Node_Slider_draw(rogue_Node* node, uint32* width, uint32* height)
 	uint32 knobX = barX + barWidth * node->d1.f;
 	uint32 knobY = barY + scale;
 	
-	if(Window_isMouseButtonDown(window,MOUSE_BUTTON_LEFT))
+	if(Window_isMouseButtonPressed(window,MOUSE_BUTTON_LEFT))
 	{		
-		uint32 ds = SQR(window->mouseX-knobX)+SQR(window->mouseY-knobY);
+		uint32 ds = SQR(Window_getMouseX(window)-knobX)+SQR(Window_getMouseY(window)-knobY);
 		node->d2.b[0] = MAX(ds <= knobRadius*knobRadius,node->d2.b[0]);
 	}
-	else node->d2.b[0] = false;
+	if(Window_isMouseButtonUp(window,MOUSE_BUTTON_LEFT)) node->d2.b[0] = false;
 
-	if(node->d2.b[0]) node->d1.f = MIN(MAX(window->mouseX-(int32)barX,0)/(float)barWidth,1.0f);
+	if(node->d2.b[0]) node->d1.f = MIN(MAX(Window_getMouseX(window)-(int32)barX,0)/(float)barWidth,1.0f);
 
 	RenderContext_drawRectEx(window->renderContext, barX, barY, barWidth, barHeight, scale, ROGUE_BORDER_COLOR);
 	RenderContext_drawCircle(window->renderContext, knobX, knobY, knobRadius*2, ROGUE_HIGHLIGHT_COLOR);
@@ -241,7 +242,6 @@ void rogue_end()
 	
 	xPtr = 0;
 	yPtr = 0;
-
 
 	uint32 width = window->width;
 	uint32 height = window->height;

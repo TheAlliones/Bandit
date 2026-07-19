@@ -1,3 +1,6 @@
+#ifndef KEYS_H
+#define KEYS_H
+
 #define KEY_SPACE              32
 #define KEY_APOSTROPHE         39 
 #define KEY_COMMA              44  
@@ -120,16 +123,10 @@
 #define KEY_MENU               348
 
 
-#define MOUSE_BUTTON_1         0
-#define MOUSE_BUTTON_2         1
-#define MOUSE_BUTTON_3         2
-#define MOUSE_BUTTON_4         3
-#define MOUSE_BUTTON_5         4
-#define MOUSE_BUTTON_6         5
-#define MOUSE_BUTTON_7         6
-#define MOUSE_BUTTON_8         7
+
+#define MOUSE_BUTTON_LEFT	 0
+#define MOUSE_BUTTON_RIGHT   1
+#define MOUSE_BUTTON_MIDDLE  2
 
 
-#define MOUSE_BUTTON_LEFT	 MOUSE_BUTTON_1
-#define MOUSE_BUTTON_RIGHT   MOUSE_BUTTON_2
-#define MOUSE_BUTTON_MIDDLE  MOUSE_BUTTON_3
+#endif /* KEYS_H */

@@ -62,7 +62,6 @@ bool32 render(Window* window)
 
 int main(void)
 {
-
 	MemArena* permArena = MemArena_create(MiB(64));
 	
 	GLFW_init();

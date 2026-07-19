@@ -7,14 +7,26 @@
 #include <GLFW/glfw3.h>
 
 
-#define _Window_UpdateMousePosition(window) do{\
-		double mouseX,mouseY;\
-		glfwGetCursorPos((window->glfwWindow), &mouseX, &mouseY);\
-		(window)->mouseX = mouseX;\
-		(window)->mouseY = mouseY;\
-	}while(0);\
+void _WindowInput_Update(GLFWwindow* glfwWindow, WindowInput* input)
+{
+	double mouseX,mouseY;
+	glfwGetCursorPos((glfwWindow), &mouseX, &mouseY);
+	input->mouseX = mouseX;
+	input->mouseY = mouseY;
 
-
+	for(int32 mb = 0; mb < 3; mb++)
+	{
+		bool32 pressed = glfwGetMouseButton(glfwWindow, mb) == GLFW_PRESS;
+		ButtonState* state = &input->mouseButtons[mb]; 
+		switch(*state)
+		{
+			case BUTTON_UP: *state = pressed ? BUTTON_PRESSED : BUTTON_UP; break; 
+			case BUTTON_PRESSED: *state = pressed ? BUTTON_DOWN : BUTTON_RELEASED; break; 
+			case BUTTON_DOWN: *state = pressed ? BUTTON_DOWN : BUTTON_RELEASED; break; 
+			case BUTTON_RELEASED: *state = pressed ? BUTTON_PRESSED : BUTTON_UP; break; 
+		}
+	}
+}
 
 void _framebufferSizeCallback(GLFWwindow* glfwWindow, int width, int height)
 {
@@ -45,6 +57,7 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 	Window* window = MemArena_push(arena, sizeof(Window), false);
 	window->width = width;
 	window->height = height;
+	window->input = (WindowInput) {0};
 	
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
@@ -90,18 +103,20 @@ void Window_close(Window* window)
 void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPtr renderFunc)
 {
 	GLFWwindow* glfwWindow = window->glfwWindow;
+	WindowInput* windowInput = &window->input;
 	initFunc(window);
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
 		glfwPollEvents();
-		_Window_UpdateMousePosition(window);
-	
+
+		_WindowInput_Update(glfwWindow, windowInput);	
+		
 		updateFunc(window);
+
 		if(renderFunc(window))
 		{
 			glfwSwapBuffers(glfwWindow);
 		}
-
 	}
 }
 
@@ -111,13 +126,3 @@ bool32 Window_isKeyDown(Window* window, int32 key)
 {
 	return glfwGetKey(window->glfwWindow, key) == GLFW_PRESS;
 }
-
-
-
-bool32 Window_isMouseButtonDown(Window* window, int32 button)
-{
-	return glfwGetMouseButton(window->glfwWindow,button) == GLFW_PRESS;
-}
-
-
-
