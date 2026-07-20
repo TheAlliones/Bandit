@@ -11,6 +11,7 @@ Color cyan    = { 50, 200, 220};
 Color gold    = {240, 190,  50};
 Color pink    = {230,  80, 160};
 
+
 void init(Window* window)
 {
 	RenderContext_setClearColor(window->renderContext, clear);
@@ -66,7 +67,7 @@ int main(void)
 	
 	GLFW_init();
 	
-	Window* window = Window_create(permArena, 800, 600, "Bandit",true);
+	Window* window = Window_create(permArena, 800, 600, "Bandit", true);
 
 	Window_run(window, init, update, render);
 	

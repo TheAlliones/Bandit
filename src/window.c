@@ -105,18 +105,15 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 	GLFWwindow* glfwWindow = window->glfwWindow;
 	WindowInput* windowInput = &window->input;
 	initFunc(window);
+
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
-		glfwPollEvents();
-
-		_WindowInput_Update(glfwWindow, windowInput);	
+		glfwWaitEvents();
 		
+		_WindowInput_Update(glfwWindow, windowInput);	
 		updateFunc(window);
 
-		if(renderFunc(window))
-		{
-			glfwSwapBuffers(glfwWindow);
-		}
+		if(renderFunc(window)) glfwSwapBuffers(glfwWindow);
 	}
 }
 

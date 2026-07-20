@@ -209,7 +209,7 @@ void _Node_Slider_draw(rogue_Node* node, uint32* width, uint32* height)
 	if(node->d2.b[0]) node->d1.f = MIN(MAX(Window_getMouseX(window)-(int32)barX,0)/(float)barWidth,1.0f);
 
 	RenderContext_drawRectEx(window->renderContext, barX, barY, barWidth, barHeight, scale, ROGUE_BORDER_COLOR);
-	RenderContext_drawCircle(window->renderContext, knobX, knobY, knobRadius*2, ROGUE_HIGHLIGHT_COLOR);
+	RenderContext_drawCircle(window->renderContext, knobX, knobY, knobRadius, ROGUE_HIGHLIGHT_COLOR);
 
 	*height = widgetHeight;
 }
