@@ -11,8 +11,39 @@
 	{ __VA_ARGS__}\
 	rogue_NodeType\
 
-#define NEXT_CHILD(n) ((n)->children[(n)->childrenCount])
-#define CURRENT_CHILD(n) ((n)->children[(n)->childrenCount-1])
+#define NEXT_CHILD() do{\
+	if(!currentChild)\
+	{\
+		currentChild = _Node_create();\
+		current->firstChild = currentChild;\
+		current->lastChild = currentChild;\
+	}\
+	else if(!currentChild->next)\
+	{\
+		rogue_Node* n = _Node_create();\
+		currentChild->next = n;\
+		current->lastChild = n;\
+		currentChild = n;\
+	}\
+	else if(current->childrenCount > 0)\
+	{\
+		currentChild = currentChild->next;\
+	}\
+	currentChild->parent = current;\
+	current->childrenCount++;\
+}while(0)\
+
+#define MAKE_CURRENT() do{\
+	current = currentChild;\
+	currentChild = current->firstChild;\
+	current->childrenCount = 0;\
+}while(0)\
+
+#define MAKE_PARENT() do{\
+	current = current->parent;\
+	currentChild = current->lastChild;\
+}while(0)\
+
 #define DRAW_NODE(n,w,h) do {n->drawFunc(n,w,h);}while(0)
 
 
@@ -41,7 +72,9 @@ typedef struct rogue_Node
 	rogue_NodeType type;
 	DrawFuncPtr drawFunc;
 	rogue_Node* parent;
-	rogue_Node* children[ROGUE_MAX_CHILDREN];
+	rogue_Node* firstChild;
+	rogue_Node* lastChild;
+	rogue_Node* next;
 	uint32 childrenCount;
 	rogue_Data d1;
 	rogue_Data d2;
@@ -51,6 +84,7 @@ typedef struct rogue_Node
 
 rogue_Node* root = NULL;
 rogue_Node* current = NULL;
+rogue_Node* currentChild = NULL;
 
 Window* window = NULL;
 uint32 xPtr = 0;
@@ -63,10 +97,9 @@ rogue_Node* _Node_create()
 	node->drawFunc = NULL;
 	node->childrenCount = 0;
 	node->parent = NULL;
-	for(uint32 c = 0; c < ROGUE_MAX_CHILDREN; ++c)
-	{
-		node->children[c] = NULL;
-	}
+	node->firstChild = NULL;
+	node->lastChild = NULL;
+	node->next = NULL;
 	node->d1 = (rogue_Data) {0};
 	node->d2 = (rogue_Data) {0};
 
@@ -109,12 +142,16 @@ void _Node_HPanel_draw(rogue_Node* node, uint32* width, uint32* height)
 	xPtr = sXPtr + outerPadding;
 	yPtr = sYPtr + outerPadding;
 	
+	rogue_Node* child = node->firstChild;
+
 	for(uint32 c = 0; c < node->childrenCount; ++c)
 	{
 		uint32 childWidth = availableWidth / (node->childrenCount-c);
 		uint32 childHeight = availableHeight;
 
-		DRAW_NODE(node->children[c], &childWidth, &childHeight);
+		DRAW_NODE(child, &childWidth, &childHeight);
+
+		child = child->next;
 
 		availableWidth -= childWidth;
 
@@ -129,7 +166,6 @@ void _Node_HPanel_draw(rogue_Node* node, uint32* width, uint32* height)
 
 void _Node_HPanel_update(rogue_Node* node)
 {
-	node->childrenCount = 0;
 	if(node->type == HPANEL) return;
 
 	node->type = HPANEL;
@@ -154,12 +190,16 @@ void _Node_VPanel_draw(rogue_Node* node, uint32* width, uint32* height)
 	xPtr = sXPtr + outerPadding;
 	yPtr = sYPtr + outerPadding;
 
+	rogue_Node* child = node->firstChild;
+
 	for(uint32 c = 0; c < node->childrenCount; ++c)
 	{
 		uint32 childWidth = availableWidth;
 		uint32 childHeight = availableHeight / (node->childrenCount-c);
 		
-		DRAW_NODE(node->children[c], &childWidth, &childHeight);
+		DRAW_NODE(child, &childWidth, &childHeight);
+
+		child = child->next;
 
 		availableHeight -= childHeight;
 		
@@ -174,7 +214,6 @@ void _Node_VPanel_draw(rogue_Node* node, uint32* width, uint32* height)
 
 void _Node_VPanel_update(rogue_Node* node)
 {
-	node->childrenCount = 0;
 	if(node->type == VPANEL) return;
 
 	node->type = VPANEL;
@@ -186,7 +225,7 @@ void _Node_VPanel_update(rogue_Node* node)
 void _Node_Slider_draw(rogue_Node* node, uint32* width, uint32* height)
 {
 
-	uint32 widgetHeight = MIN(MIN(*height,*width/10),50);
+	uint32 widgetHeight = MIN(MIN(*height,*width/10),40);
 	uint32 scale = widgetHeight/8;
 
 	uint32 knobRadius = scale*3;
@@ -233,6 +272,8 @@ void rogue_begin(Window* win)
 	_Node_HPanel_update(root);
 
 	current = root;
+	current->childrenCount = 0;
+	currentChild = root->firstChild;
 }
 
 void rogue_end()
@@ -249,6 +290,7 @@ void rogue_end()
 	DRAW_NODE(root, &width, &height);
 
 	current = NULL;
+	currentChild = NULL;
 }
 
 
@@ -256,13 +298,10 @@ void rogue_end()
 void rogue_Rect()
 {
 	if(!current) return;
-	if(current->childrenCount >= ROGUE_MAX_CHILDREN) return;
 
-	if(!NEXT_CHILD(current)) NEXT_CHILD(current) = _Node_create();
+	NEXT_CHILD();
 
-	NEXT_CHILD(current)->parent = current;
-	current->childrenCount++;
-	_Node_Rect_update(CURRENT_CHILD(current));
+	_Node_Rect_update(currentChild);
 }
 
 
@@ -270,24 +309,22 @@ void rogue_Rect()
 void rogue_HPanel_begin()
 {
 	if(!current) return;
-	if(current->childrenCount >= ROGUE_MAX_CHILDREN) return;
 
-	if(!NEXT_CHILD(current)) NEXT_CHILD(current) = _Node_create();
+	NEXT_CHILD();
 
-	NEXT_CHILD(current)->parent = current;
-	current->childrenCount++;
-	_Node_HPanel_update(CURRENT_CHILD(current));
-
-	current = CURRENT_CHILD(current);
+	_Node_HPanel_update(currentChild);
+		
+	MAKE_CURRENT();
 }
 
 void rogue_HPanel_end()
 {
 	if(!current) return;
+
 	if(current->type != HPANEL) return;
 	if(!current->parent) return;
-
-	current = current->parent;
+	
+	MAKE_PARENT();
 }
 
 
@@ -295,36 +332,31 @@ void rogue_HPanel_end()
 void rogue_VPanel_begin()
 {
 	if(!current) return;
-	if(current->childrenCount >= ROGUE_MAX_CHILDREN) return;
 
-	if(!NEXT_CHILD(current)) NEXT_CHILD(current) = _Node_create();
+	NEXT_CHILD();
 
-	NEXT_CHILD(current)->parent = current;
-	current->childrenCount++;
-	_Node_VPanel_update(CURRENT_CHILD(current));
-
-	current = CURRENT_CHILD(current);
+	_Node_VPanel_update(currentChild);
+	
+	MAKE_CURRENT();
 }
 
 void rogue_VPanel_end()
 {
 	if(!current) return;
+
 	if(current->type != VPANEL) return;
 	if(!current->parent) return;
-
-	current = current->parent;
+	
+	MAKE_PARENT();
 }
 
 
 void rogue_Slider()
 {
 	if(!current) return;
-	if(current->childrenCount >= ROGUE_MAX_CHILDREN) return;
 
-	if(!NEXT_CHILD(current)) NEXT_CHILD(current) = _Node_create();
+	NEXT_CHILD();
 
-	NEXT_CHILD(current)->parent = current;
-	current->childrenCount++;
-	_Node_Slider_update(CURRENT_CHILD(current));
+	_Node_Slider_update(currentChild);
 }
 

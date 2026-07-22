@@ -1,8 +1,8 @@
 R"GLSL(
-#version 330 core
+#version 460 core
 
 in vec2 v_pos;
-in vec3 v_color;
+in vec4 v_color;
 in vec2 v_scale;
 in float v_roundness;
 
@@ -14,7 +14,7 @@ void main()
 	vec2 target = vec2(v_scale.x - v_roundness, v_scale.y - v_roundness);
 	float d = length(pos-target);
 	
-	FragColor = vec4(v_color,1.0);
+	FragColor = v_color;
 
 	if(pos.x >= target.x && pos.y >= target.y && d > v_roundness) discard;
 

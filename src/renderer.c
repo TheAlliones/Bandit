@@ -1,36 +1,41 @@
-#include <glad/glad.h>
-#include <stdio.h>
-#include <math.h>
-
 #include "renderer.h"
 #include "arena.h"
 #include "base.h"
 
+#include <cglm/cglm.h>
+#include <glad/glad.h>
+#include <math.h>
+
+
 #define MESH_IMPLEMENTATION
 #include "mesh.h"
 
+#define SHADER_IMPLEMENTATION
+#include "shader.h"
 
-#define QUEUE_CHANGED(queue) ((queue).changed|| (queue).size != (queue).lastSize)
+#define TEXTURE_IMPLEMENTATION
+#include "texture.h"
 
-const char *vertexShaderSource =
+#define RQUEUE_IMPLEMENTATION
+#include "rqueue.h"
+
+
+
+const char *rectVSource =
 #include "shader/rect.vert"
 ;
 
-const char *fragmentShaderSource =
+const char *rectFSource =
 #include "shader/rect.frag"
 ;
 
-void RenderQueue_init(MemArena* arena, RenderQueue* queue, uint32 capacity)
-{
-	queue->instances = MemArena_push(arena, sizeof(RenderInstance) * capacity,true);
+const char *textVSource =
+#include "shader/text.vert"
+;
 
-	queue->capacity = capacity;
-	queue->size = 0;
-	queue->lastSize = 0;
-	queue->changed = false;
-	
-}
-
+const char *textFSource =
+#include "shader/text.frag"
+;
 
 RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height)
 {
@@ -40,110 +45,101 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	ctx->height = height;
 
 	//Queue
-	RenderQueue_init(arena, &ctx->queue, 256);
+	RenderContext_addRectQueue(ctx,arena, 256);
 
 	//Mesh
-	ctx->mesh = Mesh_createQuad(arena, ctx->queue.capacity);
+	ctx->mesh = Mesh_createQuad(arena);
 
-	// Shader 
-	int32 success;
-
-	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertexShader,1,&vertexShaderSource,NULL);
-	glCompileShader(vertexShader);
-	glGetShaderiv(vertexShader,GL_COMPILE_STATUS,&success);
-	if(!success)
-	{
-		char message[1024];
-		glGetShaderInfoLog(vertexShader,1024,NULL,message);
-		printf("Failed To Compile Vertex Shader!\n");
-		printf("%s\n",message);
-
-	}
-
-	uint32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader,1,&fragmentShaderSource,NULL);
-	glCompileShader(fragmentShader);	
-	glGetShaderiv(fragmentShader,GL_COMPILE_STATUS,&success);
-	if(!success)
-	{
-		char message[1024];
-		glGetShaderInfoLog(fragmentShader,1024,NULL,message);
-		printf("Failed To Compile Fragement Shader!\n");
-		printf("%s\n",message);
-	}
-
-	uint32 shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram,vertexShader);
-	glAttachShader(shaderProgram,fragmentShader);
-	glLinkProgram(shaderProgram);
-	glGetShaderiv(shaderProgram,GL_LINK_STATUS,&success);
-	if(!success)
-	{
-		printf("Failed To Link Shader Program!\n");
-	}	
-
-	ctx->shader = shaderProgram;
-
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
+	//Texture
+	ctx->font = Texture_createFromBitMapFile(arena,128,128, "assets/BanditFont.bf");
 	
+
+	// Shader
+	ctx->rectShader = Shader_create(arena, rectVSource, rectFSource);
+	//ctx->textShader = Shader_create(arena, textVSource, textFSource);
+
 	RenderContext_resize(ctx,width,height);
 
 	return ctx;
 }
 
-void RenderContext_destroy(RenderContext* context)
+void RenderContext_destroy(RenderContext* ctx)
 {
-	Mesh_delete(context->mesh);
-	glDeleteProgram(context->shader);
+	Mesh_destroy(ctx->mesh);
+	Shader_destroy(ctx->rectShader);
+
+	RectRQueue* queue = ctx->rectQueues;
+	while(queue)
+	{
+		RectRQueue_destroy(queue);
+		queue = queue->next;
+	}
+
 }
 
-void RenderContext_resize(RenderContext* context, uint32 width, uint32 height)
+void RenderContext_resize(RenderContext* ctx, uint32 width, uint32 height)
 {
-	context->width = width;
-	context->height = height;
+	ctx->width = width;
+	ctx->height = height;
 
 	glViewport(0,0,width,height);
 
 	mat4 projection;
 	glm_ortho(0.0f, (float) width, (float) height, 0.0f, -1.0f, 1.0f, projection);	
-
-	glUseProgram(context->shader);
-	int32 uProjectionLocation = glGetUniformLocation(context->shader,"u_projection");	
-	glUniformMatrix4fv(uProjectionLocation, 1, GL_FALSE, (float*) projection);	
-	glUseProgram(0);
-
-}
-
-void RenderContext_beginDraw(RenderContext* context)
-{
-	context->queue.size = 0;
-	context->queue.changed = false;
-}
-
-bool32 RenderContext_endDraw(RenderContext* context)
-{
-	if(!QUEUE_CHANGED(context->queue)) return false;
 	
+	Shader_setProjection(ctx->rectShader, (float*)projection);
+	//Shader_setProjection(ctx->textShader, (float*) projection);
+}
+
+RectRQueue* RenderContext_addRectQueue(RenderContext* ctx, MemArena* arena, uint32 capactiy)
+{
+	RectRQueue* queue = RectRQueue_create(arena, capactiy);
+
+	if(!ctx->rectQueues)
+	{
+		ctx->rectQueues = queue;
+	}
+	else
+	{
+		RectRQueue* cq = ctx->rectQueues;
+		while(cq->next) queue = queue->next;
+		cq->next = queue;
+	}
+
+	return queue;
+}
+
+void RenderContext_beginDraw(RenderContext* ctx)
+{
+	RectRQueue* queue = ctx->rectQueues;
+	while(queue)
+	{
+		RectRQueue_reset(queue);
+		queue = queue->next;
+	}
+}
+
+bool32 RenderContext_endDraw(RenderContext* ctx)
+{
 	glClear(GL_COLOR_BUFFER_BIT);
-	
-	Mesh_bindInstances(context->mesh,
-						context->queue.capacity,
-						context->queue.instances);
+	RectRQueue* queue = ctx->rectQueues;
+	while(queue)
+	{
+		RectRQueue_bind(queue);
+		
+		Shader_use(ctx->rectShader);
+		
+		Mesh_drawInstances(ctx->mesh,queue->size);
+		
 
-
-	glUseProgram(context->shader);
-	Mesh_drawInstances(context->mesh, context->queue.size);
-
-	context->queue.lastSize = context->queue.size;
-
+		queue = queue->next;
+	}
 	return true;
 }
 
-void RenderContext_setClearColor(RenderContext* context, Color color)
+void RenderContext_setClearColor(RenderContext* ctx, Color color)
 {
-	(void) context;
+	(void) ctx;
 	float clearColor[3];
 	clearColor[0] = color[0] / 255.0f;
 	clearColor[1] = color[1] / 255.0f;
@@ -154,37 +150,6 @@ void RenderContext_setClearColor(RenderContext* context, Color color)
 
 void RenderContext_drawRectEx(RenderContext* context, uint16 x, uint16 y, uint16 w, uint16 h, uint16 roundness, Color color)
 {
-	if(context->queue.size >= context->queue.capacity) return;
-
-	RenderInstance* instance = &context->queue.instances[context->queue.size];
-	
-	if(instance->translation[0] != x || instance->translation[1] != y)
-	{
-		instance->translation[0] = x;	
-		instance->translation[1] = y;
-		context->queue.changed = true;
-	}
-	if(instance->scale[0] != w || instance->scale[1] != h)
-	{
-		instance->scale[0] = w;	
-		instance->scale[1] = h;
-		context->queue.changed = true;
-	}
-
-
-	if(instance->color[0] != color[0] || instance->color[1] != color[1] || instance->color[2] != color[2])
-	{
-		instance->color[0] = color[0];	
-		instance->color[1] = color[1];
-		instance->color[2] = color[2];	
-		context->queue.changed = true;
-	}
-	if(instance->roundness != roundness)
-	{
-		instance->roundness = roundness;
-		context->queue.changed = true;
-	}
-	context->queue.size++;
-	
+	RectRQueue_addRect(context->rectQueues,x,y,w,h,roundness,color);
 }
 

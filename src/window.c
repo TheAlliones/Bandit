@@ -5,6 +5,7 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <stdio.h>
 
 
 void _WindowInput_Update(GLFWwindow* glfwWindow, WindowInput* input)
@@ -59,8 +60,8 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 	window->height = height;
 	window->input = (WindowInput) {0};
 	
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
+	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_DECORATED, decorated);
 
 	window->glfwWindow = glfwCreateWindow(width, height,name,NULL,NULL);
@@ -108,8 +109,9 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
-		glfwWaitEvents();
-		
+		//glfwWaitEvents();
+		glfwPollEvents();
+
 		_WindowInput_Update(glfwWindow, windowInput);	
 		updateFunc(window);
 

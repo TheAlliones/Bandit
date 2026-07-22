@@ -5,11 +5,14 @@
 #include "rogue/rogue.h"
 #include "keys.h"
 
-Color clear   = { 51,  51,  51};
-Color purple  = {160,  90, 220};	
-Color cyan    = { 50, 200, 220};
-Color gold    = {240, 190,  50};
-Color pink    = {230,  80, 160};
+
+#include <stdio.h>
+
+Color clear   = { 51,  51,  51, 255};
+Color purple  = {160,  90, 220, 255};	
+Color cyan    = { 50, 200, 220, 255};
+Color gold    = {240, 190,  50, 255};
+Color pink    = {230,  80, 160, 255};
 
 
 void init(Window* window)
@@ -29,8 +32,8 @@ bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
-	rogue_begin(window);
 
+	rogue_begin(window);
 
 	rogue_VPanel_begin();
 
@@ -51,6 +54,7 @@ bool32 render(Window* window)
 
 
 	rogue_end();
+
 
 	if(Window_isKeyDown(window, KEY_E))
 	{
@@ -74,6 +78,8 @@ int main(void)
 	Window_destroy(window);
 	
 	GLFW_terminate();
+
+	printf("Final Arena Size : %llu kb\n",permArena->pos >> 10);
 	
 	MemArena_destroy(permArena);
 	

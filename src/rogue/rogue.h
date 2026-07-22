@@ -3,11 +3,6 @@
 
 typedef struct Window Window;
 
-#ifndef ROGUE_MAX_CHILDREN
-#define ROGUE_MAX_CHILDREN 8	
-#endif /* ROGUE_MAX_CHILDREN */
-
-
 #ifndef ROGUE_OUTER_PADDING
 #define ROGUE_OUTER_PADDING 0.005f	
 #endif /* ROGUE_OUTER_PADDING */
@@ -18,19 +13,19 @@ typedef struct Window Window;
 
 
 #ifndef ROGUE_PRIMARY_COLOR
-#define ROGUE_PRIMARY_COLOR (Color) {43, 45, 66}	
+#define ROGUE_PRIMARY_COLOR (Color) {43, 45, 66, 255}	
 #endif /* ROGUE_PRIMARY_COLOR */
 
 #ifndef ROGUE_SECONDARY_COLOR
-#define ROGUE_SECONDARY_COLOR (Color) {22, 23, 33}
+#define ROGUE_SECONDARY_COLOR (Color) {22, 23, 33, 255}
 #endif /* ROGUE_SECONDARY_COLOR */
 
 #ifndef ROGUE_BORDER_COLOR
-#define ROGUE_BORDER_COLOR (Color) {107, 107, 122}
+#define ROGUE_BORDER_COLOR (Color) {107, 107, 122, 255}
 #endif /* ROGUE_BORDER_COLOR */
 
 #ifndef ROGUE_HIGHLIGHT_COLOR
-#define ROGUE_HIGHLIGHT_COLOR (Color) {171, 168, 178}
+#define ROGUE_HIGHLIGHT_COLOR (Color) {171, 168, 178, 255}
 #endif /* ROGUE_HIGHLIGHT_COLOR */
 
 
