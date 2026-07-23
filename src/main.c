@@ -32,7 +32,6 @@ bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
-
 	rogue_begin(window);
 
 	rogue_VPanel_begin();
@@ -54,7 +53,8 @@ bool32 render(Window* window)
 
 
 	rogue_end();
-
+	
+	RenderContext_drawTextEx(window->renderContext, 50, 100, 100, pink, "helo");
 
 	if(Window_isKeyDown(window, KEY_E))
 	{

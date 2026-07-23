@@ -3,8 +3,8 @@ R"GLSL(
 
 struct Instance
 {
-	uint x;
-	uint y;
+	int x;
+	int y;
 	uint w;
 	uint h;
 	uint color;

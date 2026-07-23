@@ -40,8 +40,9 @@
 }while(0)\
 
 #define MAKE_PARENT() do{\
+	rogue_Node* child = current;\
 	current = current->parent;\
-	currentChild = current->lastChild;\
+	currentChild = child;\
 }while(0)\
 
 #define DRAW_NODE(n,w,h) do {n->drawFunc(n,w,h);}while(0)
