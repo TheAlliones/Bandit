@@ -2,6 +2,7 @@
 #define RQUEUE_H
 
 #include "base.h"
+#include <string.h>
 
 typedef struct RectRQueue RectRQueue;
 typedef struct TextRQueue TextRQueue;
@@ -157,7 +158,7 @@ typedef struct TextRQueue
 }while(0)
 
 #define TextRQueue_addTextFull(queue, x, y, s, c, t) do{\
-	int32 length  = strlen(t);\
+	uint32 length  = strlen(t);\
 	uint32 pices = (length+3)/4;\
 	uint32 letterIndex = 0;\
 	for(uint32 i=0; i < pices; ++i)\

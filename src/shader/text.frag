@@ -12,10 +12,12 @@ out vec4 FragColor;
 void main()
 {
 	uint letterIndex = uint(v_uv.x/0.25);
-	uint letter = v_text[letterIndex]-97; 
-	uint offX = uint(mod(letter,8));
-	uint offY = letter/8;
-	vec2 uv = vec2(mod(v_uv.x*4,1)+offX,v_uv.y+offY)/8;
+	uint letter = v_text[letterIndex]; 
+	uint offX = uint(mod(letter,16));
+	uint offY = letter/16;
+	float u = (mod(v_uv.x*4,1)+offX)/16;
+	float v = (v_uv.y+offY)/16;
+	vec2 uv = vec2(u,v);
 	float value = texture(u_fontMap, uv).r;
 	vec3 color = v_color.rgb * value;
 	FragColor = vec4(color,v_color.a);

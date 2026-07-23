@@ -55,7 +55,7 @@ bool32 render(Window* window)
 
 	rogue_end();
 	
-	RenderContext_drawTextEx(window->renderContext, 50, 100, 50, white, "helloworld");
+	RenderContext_drawTextEx(window->renderContext, 50, 200, 20, white, "Hello World!");
 
 	if(Window_isKeyDown(window, KEY_E))
 	{
