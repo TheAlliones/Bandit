@@ -6,7 +6,7 @@
 #include <cglm/cglm.h>
 #include <glad/glad.h>
 #include <math.h>
-
+#include <string.h>
 
 #define MESH_IMPLEMENTATION
 #include "mesh.h"
@@ -195,12 +195,50 @@ void RenderContext_setClearColor(RenderContext* ctx, Color color)
 	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1.0f);
 }
 
-void RenderContext_drawRectEx(RenderContext* context, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color)
+void RenderContext_drawRectEx(RenderContext* ctx, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color)
 {
-	RectRQueue_addRect(context->rectQueues,x,y,w,h,roundness,color);
+	RectRQueue_addRect(ctx->rectQueues,x,y,w,h,roundness,color);
 }
 
-void RenderContext_drawTextEx(RenderContext* context, uint16 x, uint16 y, uint16 size, Color color, char* text)
+void RenderContext_drawTextEx(RenderContext* ctx, int32 x, int32 y, uint32 size, Color color, char* text)
 {
-	TextRQueue_addText(context->textQueues,x,y,size,color,text);
+  do {
+    uint32 length = strlen(text);
+    uint32 pices = (length + 3) / 4;
+    uint32 letterIndex = 0;
+    for (uint32 i = 0; i < pices; ++i) {
+      int32 xPos = (x) + (i * 4 * (size));
+      uint32 width = (size) * 4;
+      if ((ctx->textQueues)->size >= (ctx->textQueues)->capacity)
+        return;
+      TextInstance *instance =
+          &((TextInstance *)((ctx->textQueues) + 1))[(ctx->textQueues)->size];
+      if (instance->translation[0] != xPos || instance->translation[1] != (y)) {
+        instance->translation[0] = (xPos);
+        instance->translation[1] = (y);
+        (ctx->textQueues)->changed = 1;
+      }
+      if (instance->scale[0] != width || instance->scale[1] != (size)) {
+        instance->scale[0] = width;
+        instance->scale[1] = (size);
+        (ctx->textQueues)->changed = 1;
+      }
+      if (instance->color[0] != (color)[0] ||
+          instance->color[1] != (color)[1] ||
+          instance->color[2] != (color)[2] ||
+          instance->color[3] != (color)[3]) {
+        instance->color[0] = (color)[0];
+        instance->color[1] = (color)[1];
+        instance->color[2] = (color)[2];
+        instance->color[3] = (color)[3];
+        (ctx->textQueues)->changed = 1;
+      }
+      for (uint32 j = 0; j < 4; ++j) {
+        char letter = (letterIndex < length) ? (text)[letterIndex++] : ' ';
+        if (instance->text[j] != letter)
+          instance->text[j] = letter;
+      }
+      (ctx->textQueues)->size++;
+    }
+  } while (0);
 }

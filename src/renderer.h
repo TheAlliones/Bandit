@@ -46,6 +46,6 @@ void RenderContext_drawRectEx(RenderContext* context, int32 x, int32 y, uint32 w
 
 #define RenderContext_drawCircle(context,x,y,radius,color) RenderContext_drawRectEx((context),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color)
 
-void RenderContext_drawTextEx(RenderContext* context, uint16 x, uint16 y, uint16 size, Color color, char* text);
+void RenderContext_drawTextEx(RenderContext* context, int32 x, int32 y, uint32 size, Color color, char* text);
 
 #endif/* RENDERER_H */

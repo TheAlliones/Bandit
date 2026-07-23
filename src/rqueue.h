@@ -3,7 +3,6 @@
 
 #include "base.h"
 
-
 typedef struct RectRQueue RectRQueue;
 typedef struct TextRQueue TextRQueue;
 
@@ -74,35 +73,35 @@ typedef struct RectRQueue
 } RectRQueue;
 
 
-#define RectRQueue_addRect(queue, x, y, w, h, roundness, color) do{\
-	if(queue->size >= queue->capacity) return;\
-	RectInstance* instance = &((RectInstance*) (queue+1))[queue->size];\
-	if(instance->translation[0] != x || instance->translation[1] != y)\
+#define RectRQueue_addRect(queue, x, y, w, h, r, c) do{\
+	if((queue)->size >= (queue)->capacity) return;\
+	RectInstance* instance = &((RectInstance*) ((queue)+1))[(queue)->size];\
+	if(instance->translation[0] != (x) || instance->translation[1] != (y))\
 	{\
-		instance->translation[0] = x;\
-		instance->translation[1] = y;\
-		queue->changed = true;\
+		instance->translation[0] = (x);\
+		instance->translation[1] = (y);\
+		(queue)->changed = true;\
 	}\
-	if(instance->scale[0] != w || instance->scale[1] != h)\
+	if(instance->scale[0] != (w) || instance->scale[1] != (h))\
 	{\
-		instance->scale[0] = w;\
-		instance->scale[1] = h;\
-		queue->changed = true;\
+		instance->scale[0] = (w);\
+		instance->scale[1] = (h);\
+		(queue)->changed = true;\
 	}\
-	if(instance->roundness != roundness)\
+	if(instance->roundness!= (r))\
 	{\
-		instance->roundness = roundness;\
-		queue->changed = true;\
+		instance->roundness = (r);\
+		(queue)->changed = true;\
 	}\
-	if(instance->color[0] != color[0] || instance->color[1] != color[1] || instance->color[2] != color[2] || instance->color[3] != color[3])\
+	if(instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3])\
 	{\
-		instance->color[0] = color[0];\
-		instance->color[1] = color[1];\
-		instance->color[2] = color[2];\
-		instance->color[3] = color[3];\
-		queue->changed = true;\
+		instance->color[0] = (c)[0];\
+		instance->color[1] = (c)[1];\
+		instance->color[2] = (c)[2];\
+		instance->color[3] = (c)[3];\
+		(queue)->changed = true;\
 	}\
-	queue->size++;\
+	(queue)->size++;\
 }while(0)
 
 typedef struct TextInstance
@@ -123,39 +122,77 @@ typedef struct TextRQueue
 	TextRQueue* next;
 } TextRQueue;
 
-#define TextRQueue_addText(queue, x, y, size, color, text) do{\
-	if(queue->size >= queue->capacity) return;\
-	TextInstance* instance = &((TextInstance*) (queue+1))[queue->size];\
-	if(instance->translation[0] != x || instance->translation[1] != y)\
+#define TextRQueue_addText(queue, x, y, s, c, t) do{\
+	if((queue)->size >= (queue)->capacity) return;\
+	TextInstance* instance = &((TextInstance*) ((queue)+1))[(queue)->size];\
+	if(instance->translation[0] != (x) || instance->translation[1] != (y))\
 	{\
-		instance->translation[0] = x;\
-		instance->translation[1] = y;\
-		queue->changed = true;\
+		instance->translation[0] = (x);\
+		instance->translation[1] = (y);\
+		(queue)->changed = true;\
 	}\
-	if(instance->scale[0] != size*4 || instance->scale[1] != size)\
+	if(instance->scale[0] != (s)*4 || instance->scale[1] != (s))\
 	{\
-		instance->scale[0] = size*4;\
-		instance->scale[1] = size;\
-		queue->changed = true;\
+		instance->scale[0] = (s)*4;\
+		instance->scale[1] = (s);\
+		(queue)->changed = true;\
 	}\
-	if(instance->color[0] != color[0] || instance->color[1] != color[1] || instance->color[2] != color[2] || instance->color[3] != color[3])\
+	if(instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3])\
 	{\
-		instance->color[0] = color[0];\
-		instance->color[1] = color[1];\
-		instance->color[2] = color[2];\
-		instance->color[3] = color[3];\
-		queue->changed = true;\
+		instance->color[0] = (c)[0];\
+		instance->color[1] = (c)[1];\
+		instance->color[2] = (c)[2];\
+		instance->color[3] = (c)[3];\
+		(queue)->changed = true;\
 	}\
-	if(instance->text[0] != text[0] || instance->text[1] != text[1] || instance->text[2] != text[2] || instance->text[3] != text[3])\
+	if(instance->text[0] != (t)[0] || instance->text[1] != (t)[1] || instance->text[2] != (t)[2] || instance->text[3] != (t)[3])\
 	{\
-		instance->text[0] = text[0];\
-		instance->text[1] = text[1];\
-		instance->text[2] = text[2];\
-		instance->text[3] = text[3];\
-		queue->changed = true;\
+		instance->text[0] = (t)[0];\
+		instance->text[1] = (t)[1];\
+		instance->text[2] = (t)[2];\
+		instance->text[3] = (t)[3];\
+		(queue)->changed = true;\
 	}\
-	queue->size++;\
+	(queue)->size++;\
 }while(0)
 
+#define TextRQueue_addTextFull(queue, x, y, s, c, t) do{\
+	int32 length  = strlen(t);\
+	uint32 pices = (length+3)/4;\
+	uint32 letterIndex = 0;\
+	for(uint32 i=0; i < pices; ++i)\
+	{\
+		int32 xPos = (x) +(i*4*(s));\
+		uint32 width = (s)*4;\
+    	if ((queue)->size >= (queue)->capacity) return;\
+        TextInstance *instance = &((TextInstance *)((queue) +1))[(queue)->size];\
+		if (instance->translation[0] != xPos || instance->translation[1] != (y)) \
+		{\
+			instance->translation[0] = (xPos);\
+			instance->translation[1] = (y);\
+			(queue)->changed = 1;\
+		}\
+		if (instance->scale[0] != width || instance->scale[1] != (s)) \
+		{\
+			instance->scale[0] = width;\
+			instance->scale[1] = (s);\
+			(queue)->changed = 1;\
+		}\
+		if (instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3]) \
+		{\
+			instance->color[0] = (c)[0];\
+			instance->color[1] = (c)[1];\
+			instance->color[2] = (c)[2];\
+			instance->color[3] = (c)[3];\
+			(queue)->changed = 1;\
+		}\
+		for(int j = 0; j < 4; ++j)\
+		{\
+			char letter = (letterIndex < length) ? (t)[letterIndex++] : ' ';\
+			if (instance->text[j] != letter) instance->text[j] = letter;\
+		}\
+		(queue)->size++;\
+    }\
+}while(0)
 
 #endif /* RQUEUE_H */

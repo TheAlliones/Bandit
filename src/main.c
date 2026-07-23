@@ -13,6 +13,7 @@ Color purple  = {160,  90, 220, 255};
 Color cyan    = { 50, 200, 220, 255};
 Color gold    = {240, 190,  50, 255};
 Color pink    = {230,  80, 160, 255};
+Color white    = {231,231, 231, 255};
 
 
 void init(Window* window)
@@ -54,7 +55,7 @@ bool32 render(Window* window)
 
 	rogue_end();
 	
-	RenderContext_drawTextEx(window->renderContext, 50, 100, 100, pink, "helo");
+	RenderContext_drawTextEx(window->renderContext, 50, 100, 50, white, "helloworld");
 
 	if(Window_isKeyDown(window, KEY_E))
 	{
