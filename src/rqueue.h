@@ -124,60 +124,26 @@ typedef struct TextRQueue
 } TextRQueue;
 
 #define TextRQueue_addText(queue, x, y, s, c, t) do{\
-	if((queue)->size >= (queue)->capacity) return;\
-	TextInstance* instance = &((TextInstance*) ((queue)+1))[(queue)->size];\
-	if(instance->translation[0] != (x) || instance->translation[1] != (y))\
-	{\
-		instance->translation[0] = (x);\
-		instance->translation[1] = (y);\
-		(queue)->changed = true;\
-	}\
-	if(instance->scale[0] != (s)*4 || instance->scale[1] != (s))\
-	{\
-		instance->scale[0] = (s)*4;\
-		instance->scale[1] = (s);\
-		(queue)->changed = true;\
-	}\
-	if(instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3])\
-	{\
-		instance->color[0] = (c)[0];\
-		instance->color[1] = (c)[1];\
-		instance->color[2] = (c)[2];\
-		instance->color[3] = (c)[3];\
-		(queue)->changed = true;\
-	}\
-	if(instance->text[0] != (t)[0] || instance->text[1] != (t)[1] || instance->text[2] != (t)[2] || instance->text[3] != (t)[3])\
-	{\
-		instance->text[0] = (t)[0];\
-		instance->text[1] = (t)[1];\
-		instance->text[2] = (t)[2];\
-		instance->text[3] = (t)[3];\
-		(queue)->changed = true;\
-	}\
-	(queue)->size++;\
-}while(0)
-
-#define TextRQueue_addTextFull(queue, x, y, s, c, t) do{\
 	uint32 length  = strlen(t);\
 	uint32 pices = (length+3)/4;\
 	uint32 letterIndex = 0;\
+	uint32 width = (uint32)((s)*4*(5.0f/8.0f));\
 	for(uint32 i=0; i < pices; ++i)\
 	{\
-		int32 xPos = (x) +(i*4*(s));\
-		uint32 width = (s)*4;\
+		int32 xPos = (x) +(i*width);\
     	if ((queue)->size >= (queue)->capacity) return;\
         TextInstance *instance = &((TextInstance *)((queue) +1))[(queue)->size];\
 		if (instance->translation[0] != xPos || instance->translation[1] != (y)) \
 		{\
 			instance->translation[0] = (xPos);\
 			instance->translation[1] = (y);\
-			(queue)->changed = 1;\
+			(queue)->changed = true;\
 		}\
 		if (instance->scale[0] != width || instance->scale[1] != (s)) \
 		{\
 			instance->scale[0] = width;\
 			instance->scale[1] = (s);\
-			(queue)->changed = 1;\
+			(queue)->changed = true;\
 		}\
 		if (instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3]) \
 		{\
@@ -185,7 +151,7 @@ typedef struct TextRQueue
 			instance->color[1] = (c)[1];\
 			instance->color[2] = (c)[2];\
 			instance->color[3] = (c)[3];\
-			(queue)->changed = 1;\
+			(queue)->changed = true;\
 		}\
 		for(int j = 0; j < 4; ++j)\
 		{\

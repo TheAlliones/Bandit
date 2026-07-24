@@ -127,12 +127,17 @@ TextRQueue* RenderContext_addTextQueue(RenderContext* ctx, MemArena* arena, uint
 
 
 void RenderContext_beginDraw(RenderContext* ctx)
-{
-	RectRQueue* queue = ctx->rectQueues;
-	while(queue)
+{	RectRQueue* rqueue = ctx->rectQueues;
+	TextRQueue* tqueue = ctx->textQueues;
+	while(rqueue)
 	{
-		RQueue_reset(queue);
-		queue = queue->next;
+		RQueue_reset(rqueue);
+		rqueue = rqueue->next;
+	}
+	while(tqueue)
+	{
+		RQueue_reset(tqueue);
+		tqueue = tqueue->next;
 	}
 }
 
@@ -152,7 +157,6 @@ bool32 RenderContext_endDraw(RenderContext* ctx)
 		if(RQueue_changed(tqueue)) changed = true;
 		tqueue = tqueue->next;
 	}
-
 	if(!changed) return false;
 	
 	glClear(GL_COLOR_BUFFER_BIT);
@@ -177,7 +181,6 @@ bool32 RenderContext_endDraw(RenderContext* ctx)
 		Shader_use(ctx->textShader);
 		
 		Mesh_drawInstances(ctx->mesh,tqueue->size);
-
 		tqueue = tqueue->next;
 	}
 	return true;
@@ -201,5 +204,5 @@ void RenderContext_drawRectEx(RenderContext* ctx, int32 x, int32 y, uint32 w, ui
 
 void RenderContext_drawTextEx(RenderContext* ctx, int32 x, int32 y, uint32 size, Color color, char* text)
 {
-	TextRQueue_addTextFull(ctx->textQueues, x, y, size, color, text);
+	TextRQueue_addText(ctx->textQueues, x, y, size, color, text);
 }

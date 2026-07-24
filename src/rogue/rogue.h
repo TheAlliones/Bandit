@@ -40,7 +40,7 @@ void rogue_HPanel_end();
 void rogue_VPanel_begin();
 void rogue_VPanel_end();
 
-void rogue_Slider();
+float rogue_Slider();
 
 
 #endif /* ROGUE_H */

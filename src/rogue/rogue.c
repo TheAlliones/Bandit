@@ -254,12 +254,14 @@ void _Node_Slider_draw(rogue_Node* node, uint32* width, uint32* height)
 	*height = widgetHeight;
 }
 
-void _Node_Slider_update(rogue_Node* node)
+float _Node_Slider_update(rogue_Node* node)
 {	
-	if(node->type == SLIDER) return;
+	if(node->type == SLIDER) return node->d1.f;
 
 	node->type = SLIDER;
+	node->d1.f = 0.0f;
 	node->drawFunc = _Node_Slider_draw;
+	return node->d1.f;
 }
 
 
@@ -352,12 +354,12 @@ void rogue_VPanel_end()
 }
 
 
-void rogue_Slider()
+float rogue_Slider()
 {
-	if(!current) return;
+	if(!current) return 0;
 
 	NEXT_CHILD();
 
-	_Node_Slider_update(currentChild);
+	return _Node_Slider_update(currentChild);
 }
 
