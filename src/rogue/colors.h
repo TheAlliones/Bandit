@@ -1,0 +1,11 @@
+#ifndef ROGUE_COLORS_H
+#define ROGUE_COLORS_H
+
+#define ROGUE_COLOR_PRIMARY (Color) {43, 45, 66, 255}	
+#define ROGUE_COLOR_SECONDARY (Color) {22, 23, 33, 255}
+#define ROGUE_COLOR_BORDER (Color) {107, 107, 122, 255}
+#define ROGUE_COLOR_HIGHLIGHT (Color) {171, 168, 178, 255}
+#define ROGUE_COLOR_TEXT (Color) {231, 220, 220, 255}
+
+
+#endif /* ROGUE_COLORS_H */

@@ -3,6 +3,7 @@
 
 #include "base.h"
 #include <string.h>
+uint32 stringleng(const char* str) {return strlen(str);};
 
 typedef struct RectRQueue RectRQueue;
 typedef struct TextRQueue TextRQueue;
@@ -127,7 +128,7 @@ typedef struct TextRQueue
 	uint32 length  = strlen(t);\
 	uint32 pices = (length+3)/4;\
 	uint32 letterIndex = 0;\
-	uint32 width = (uint32)((s)*4*(5.0f/8.0f));\
+	uint32 width = (uint32)((s)*4*(4.0f/8.0f));\
 	for(uint32 i=0; i < pices; ++i)\
 	{\
 		int32 xPos = (x) +(i*width);\

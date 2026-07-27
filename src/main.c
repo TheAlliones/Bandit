@@ -32,17 +32,21 @@ void update(Window* window)
 bool32 render(Window* window)
 {
 	uint32 textSize = 150;
+	Color textColor = {0,0,0,255};
 
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);
 
 	rogue_VPanel_begin();
+	
+	rogue_label("TextSize:");
 
 	textSize = (uint32)(textSize * rogue_Slider());
-	rogue_Slider();
-	rogue_Slider();
 	rogue_Rect();
+	textColor[0] = (uint8) (255*rogue_Slider());
+	textColor[1] = (uint8) (255*rogue_Slider());
+	textColor[2] = (uint8) (255*rogue_Slider());
 
 	rogue_VPanel_end();
 
@@ -57,7 +61,7 @@ bool32 render(Window* window)
 
 	rogue_end();
 	
-	RenderContext_drawTextEx(window->renderContext, 50, 200, textSize, white, "Hello World!");
+	RenderContext_drawTextEx(window->renderContext, 50, 150, textSize, textColor, "Hello World!");
 
 	if(Window_isKeyDown(window, KEY_E))
 	{

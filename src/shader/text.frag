@@ -15,7 +15,7 @@ void main()
 	uint letter = v_text[letterIndex]; 
 	uint offX = uint(mod(letter,16));
 	uint offY = letter/16;
-	float u = (mod(v_uv.x*4,1)+offX)/16;
+	float u = (mod(v_uv.x*4,1)+offX)/16-0.5/128.0;
 	float v = (v_uv.y+offY)/16;
 	vec2 uv = vec2(u,v);
 	float value = texture(u_fontMap, uv).r;

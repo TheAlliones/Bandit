@@ -49,7 +49,7 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	ctx->mesh = Mesh_createQuad(arena);
 
 	//Texture
-	ctx->font = Texture_createFromBitMapFile(arena,80,128, "assets/BanditFont.bf");
+	ctx->font = Texture_createFromBitMapFile(arena,128,256, "assets/BanditFont.bf");
 	
 	// Shader
 	ctx->rectShader = Shader_create(arena, rectVSource, rectFSource);
