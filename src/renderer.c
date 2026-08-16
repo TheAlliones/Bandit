@@ -82,7 +82,7 @@ void RenderContext_resize(RenderContext* ctx, uint32 width, uint32 height)
 	glViewport(0,0,width,height);
 
 	mat4 projection;
-	glm_ortho(0.0f, (float) width, (float) height, 0.0f, 0.0f, 100.0f, projection);	
+	glm_ortho(0.0f, (float) width, (float) height, 0.0f, 0.0f, 64.0f, projection);	
 	
 	Shader_setProjection(ctx->rectShader, (float*)projection);
 	Shader_setProjection(ctx->textShader, (float*) projection);
@@ -100,7 +100,7 @@ RectRQueue* RenderContext_addRectQueue(RenderContext* ctx, MemArena* arena, uint
 	else
 	{
 		RectRQueue* cq = ctx->rectQueues;
-		while(cq->next) queue = queue->next;
+		while(cq->next) cq = cq->next;
 		cq->next = queue;
 	}
 
@@ -118,7 +118,7 @@ TextRQueue* RenderContext_addTextQueue(RenderContext* ctx, MemArena* arena, uint
 	else
 	{
 		TextRQueue* cq = ctx->textQueues;
-		while(cq->next) queue = queue->next;
+		while(cq->next) cq = cq->next;
 		cq->next = queue;
 	}
 
@@ -139,6 +139,8 @@ void RenderContext_beginDraw(RenderContext* ctx)
 		RQueue_reset(tqueue);
 		tqueue = tqueue->next;
 	}
+	ctx->currentDepth = 0;
+
 }
 
 bool32 RenderContext_endDraw(RenderContext* ctx)
@@ -158,10 +160,12 @@ bool32 RenderContext_endDraw(RenderContext* ctx)
 		tqueue = tqueue->next;
 	}
 	if(!changed) return false;
-	
+
+	glClearDepth(0.0);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	//glEnable(GL_DEPTH_TEST);
-	//glDepthFunc(GL_LESS);
+	
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_GEQUAL);
 
 	rqueue = ctx->rectQueues;
 	tqueue = ctx->textQueues;
@@ -201,10 +205,12 @@ void RenderContext_setClearColor(RenderContext* ctx, Color color)
 
 void RenderContext_drawRectEx(RenderContext* ctx, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color)
 {
-	RectRQueue_addRect(ctx->rectQueues,x,y,w,h,roundness,color);
+	RectRQueue_addRect(ctx->rectQueues,ctx->currentDepth,x,y,w,h,roundness,color);
+	ctx->currentDepth++;
 }
 
 void RenderContext_drawTextEx(RenderContext* ctx, int32 x, int32 y, uint32 size, Color color, char* text)
 {
-	TextRQueue_addText(ctx->textQueues, x, y, size, color, text);
+	TextRQueue_addText(ctx->textQueues,ctx->currentDepth, x, y, size, color, text);
+	ctx->currentDepth++;
 }

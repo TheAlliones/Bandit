@@ -80,7 +80,7 @@ bool32 render(Window* window)
 
 	if(Window_isKeyDown(window, KEY_E))
 	{
-		RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/4, gold);
+		RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/2, gold);
 	}
 	return RenderContext_endDraw(window->renderContext);
 }

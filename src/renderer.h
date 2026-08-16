@@ -23,6 +23,8 @@ typedef struct RenderContext
 
 	RectRQueue* rectQueues;
 	TextRQueue* textQueues;
+	
+	uint32 currentDepth;
 
 	float clearColor[3];
 } RenderContext;

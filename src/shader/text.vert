@@ -9,6 +9,7 @@ struct Instance
 	uint h;
 	uint color;
 	uint text;
+	uint depth;
 };
 
 layout(std430, binding = 0) readonly buffer InstanceBuffer
@@ -50,7 +51,8 @@ void main()
 
 	vec2 localPos = aPos * vec2(inst.w,inst.h);
 	vec2 worldPos = localPos + vec2(inst.x,inst.y);
-	vec4 pos = u_projection * vec4(worldPos, 0, 1);
+	float depth = -float(inst.depth)*0.001;
+	vec4 pos = u_projection * vec4(worldPos, depth, 1);
 	
 	vec2 hScale = vec2(inst.w,inst.h) / 2;
 
