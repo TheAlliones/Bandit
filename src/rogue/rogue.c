@@ -4,8 +4,8 @@
 #include "../renderer.h"
 
 Window* window = NULL;
-uint32 xPtr = 0;
-uint32 yPtr = 0;
+int32 xPtr = 0;
+int32 yPtr = 0;
 
 rogue_Node* root = NULL;
 
@@ -51,26 +51,29 @@ rogue_Node* root = NULL;
 
 
 #define ROGUE_NONE			0
-#define ROGUE_RECT	  		1
-#define ROGUE_LABEL 		2
-#define ROGUE_SLIDER		3
-#define ROGUE_HPANEL		4
-#define ROGUE_VPANEL		5
+#define ROGUE_HPANEL		1
+#define ROGUE_VPANEL		2
+#define ROGUE_RECT	  		3
+#define ROGUE_LABEL 		4
+#define ROGUE_SLIDER		5
+#define ROGUE_BUTTON		6
 
-#include "widget/label.h"
-#include "widget/rect.h"
-#include "widget/slider.h"
 #include "widget/hpanel.h"
 #include "widget/vpanel.h"
+#include "widget/rect.h"
+#include "widget/label.h"
+#include "widget/slider.h"
+#include "widget/button.h"
 
 DrawFuncPtr drawFuncs[] =
 {
 	NULL,
+	HPanel_draw,
+	VPanel_draw,
 	Rect_draw,
 	Label_draw,
 	Slider_draw,
-	HPanel_draw,
-	VPanel_draw,
+	Button_draw,
 };
 
 
@@ -103,39 +106,6 @@ void rogue_end()
 	currentParent = NULL;
 
 	ROGUE_NODE_DRAW(&width, &height);
-}
-
-
-
-void rogue_Rect(Color color)
-{
-	if(!currentParent) return;
-	
-	ROGUE_NODE_MAKE_NEXT();
-
-	Rect_set(color);
-}
-
-
-
-void rogue_Label(char* text)
-{
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	Label_set(text);
-}
-
-
-
-float rogue_Slider()
-{
-	if(!currentParent) return 0;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	return Slider_set();
 }
 
 
@@ -173,7 +143,6 @@ void rogue_VPanel_begin()
 	VPanel_set();
 	ROGUE_NODE_CHILDRENCOUNT_RESET();
 	ROGUE_NODE_GOTO_CHILD();
-
 }
 
 void rogue_VPanel_end()
@@ -187,3 +156,78 @@ void rogue_VPanel_end()
 }
 
 
+
+void rogue_Rect(Color color)
+{
+	if(!currentParent) return;
+	
+	ROGUE_NODE_MAKE_NEXT();
+
+	Rect_set(color);
+}
+
+
+
+void rogue_Label(char* text)
+{
+	if(!currentParent) return;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	Label_set(text);
+}
+
+
+
+float rogue_Slider()
+{
+	if(!currentParent) return 0;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	return Slider_set();
+}
+
+
+
+bool32 rogue_Button_begin()
+{
+	if(!currentParent) return false;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	bool32 value = Button_set();	
+	
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
+	
+	return value;
+}
+
+void rogue_Button_end()
+{	
+	if(!currentParent) return;
+
+	if(currentParent->type != ROGUE_BUTTON) return;
+	if(!currentParent->parent) return;
+	
+	ROGUE_NODE_GOTO_PARENT();
+}
+
+bool32 rogue_ButtonL(char* text)
+{
+	if(!currentParent) return false;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	bool32 value = Button_set();	
+	
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
+	
+	rogue_Label(text);
+
+	ROGUE_NODE_GOTO_PARENT();
+
+	return value;
+}
