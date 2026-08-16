@@ -203,14 +203,25 @@ void RenderContext_setClearColor(RenderContext* ctx, Color color)
 	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1.0f);
 }
 
+
 void RenderContext_drawRectEx(RenderContext* ctx, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color)
 {
 	RectRQueue_addRect(ctx->rectQueues,ctx->currentDepth,x,y,w,h,roundness,color);
 	ctx->currentDepth++;
 }
 
+void RenderContext_drawRectExD(RenderContext* ctx, uint32 depth, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color)
+{
+	RectRQueue_addRect(ctx->rectQueues,depth,x,y,w,h,roundness,color);
+}
+
+
 void RenderContext_drawTextEx(RenderContext* ctx, int32 x, int32 y, uint32 size, Color color, char* text)
 {
 	TextRQueue_addText(ctx->textQueues,ctx->currentDepth, x, y, size, color, text);
 	ctx->currentDepth++;
+}
+void RenderContext_drawTextExD(RenderContext* ctx,uint32 depth, int32 x, int32 y, uint32 size, Color color, char* text)
+{
+	TextRQueue_addText(ctx->textQueues,depth, x, y, size, color, text);
 }

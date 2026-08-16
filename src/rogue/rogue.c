@@ -26,11 +26,18 @@ rogue_Node* root = NULL;
 
 #define ROGUE_YPTR_ADD(value) do{yPtr += value;}while(0)
 
-#define	ROGUE_DRAW_RECT(x, y, width, height, roundness, color)do{RenderContext_drawRectEx(window->renderContext, x, y, width, height, roundness, color);}while(0)
+#define ROGUE_DRAW_DEPTH RenderContext_getDepth(window->renderContext)
+
+#define ROGUE_DRAW_DEPTH_SKIP() do{RenderContext_skipDepth(window->renderContext, 1);}while(0)
+
+#define	ROGUE_DRAW_RECT(x, y, width, height, roundness, color)do{RenderContext_drawRectEx(window->renderContext, (x), (y), (width), (height), (roundness), (color));}while(0)
+#define	ROGUE_DRAW_RECT_D(d, x, y, width, height, roundness, color)do{RenderContext_drawRectExD(window->renderContext,(d), (x), (y), (width), (height), (roundness), (color));}while(0)
 
 #define	ROGUE_DRAW_CIRCLE(x, y, radius, color)do{RenderContext_drawRectEx(window->renderContext,((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color);}while(0)
+#define	ROGUE_DRAW_CIRCLE_D(d, x, y, radius, color)do{RenderContext_drawRectExD(window->renderContext,(d),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color);}while(0)
 
-#define	ROGUE_DRAW_TEXT(x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, x, y, size, color, text);}while(0)
+#define	ROGUE_DRAW_TEXT(x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, (x), (y), (size), (color), (text));}while(0)
+#define	ROGUE_DRAW_TEXT_D(d, x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, (d), (x), (y), (size), (color), (text));}while(0)
 
 #define	ROGUE_MOUSE_PRESSED(button) Window_isMouseButtonPressed(window, button)
 

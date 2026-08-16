@@ -9,9 +9,7 @@
 #define ROGUE_HPANEL 0
 #endif /* ROGUE_HPANEL */
 
-#define ROGUE_HPANEL_OUTER_PADDING 0.005f	
 #define ROGUE_HPANEL_INNER_PADDING 0.01f	
-
 
 
 void HPanel_draw(uint32* width, uint32* height)
@@ -19,20 +17,18 @@ void HPanel_draw(uint32* width, uint32* height)
 	uint32 sXPtr = ROGUE_XPTR;
 	uint32 sYPtr = ROGUE_YPTR;
 	
-	uint32 outerPadding = MAX(*width,*height) * ROGUE_HPANEL_OUTER_PADDING;
+	uint32 childrenCount = ROGUE_NODE_CHILDRENCOUNT;
+	
 	uint32 innerPadding = MAX(*width,*height) * ROGUE_HPANEL_INNER_PADDING;
-
-	uint32 availableWidth = *width-2*outerPadding - innerPadding*(ROGUE_NODE_CHILDRENCOUNT - 1);
-	uint32 availableHeight = *height-2*outerPadding;
-
+	
+	uint32 usedWidth = innerPadding * (MAX(1,childrenCount)-1);
 	uint32 usedHeight = 0;
 
-	ROGUE_DRAW_RECT(ROGUE_XPTR, ROGUE_YPTR, *width, *height, 5, ROGUE_COLOR_SECONDARY);
+	uint32 availableWidth = *width - usedWidth;
+	uint32 availableHeight = *height;
 
-	ROGUE_XPTR_ADD(outerPadding);
-	ROGUE_YPTR_ADD(outerPadding);
-	
-	uint32 childrenCount = ROGUE_NODE_CHILDRENCOUNT;
+	uint32 savedDepth = ROGUE_DRAW_DEPTH;
+	ROGUE_DRAW_DEPTH_SKIP();
 
 	ROGUE_NODE_GOTO_CHILD();
 
@@ -43,23 +39,28 @@ void HPanel_draw(uint32* width, uint32* height)
 
 		ROGUE_NODE_DRAW(&childWidth, &childHeight);
 		
+		usedWidth += childWidth;
 		usedHeight = MAX(usedHeight,childHeight);
+
 		availableWidth -= childWidth;
 
 		ROGUE_XPTR_ADD(childWidth);
 		ROGUE_XPTR_ADD(innerPadding);
 		
-		ROGUE_YPTR_SET(sYPtr + outerPadding);
+		ROGUE_YPTR_SET(sYPtr);
 
 		ROGUE_NODE_GOTO_NEXT();
 	}
 	
 	ROGUE_NODE_GOTO_PARENT();
-
+	
 	ROGUE_XPTR_SET(sXPtr);
 	ROGUE_YPTR_SET(sYPtr);
 
-	*height = usedHeight + 2*outerPadding;
+	*height = usedHeight;
+	*width = usedWidth;
+
+	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, *width, *height, 5, ROGUE_COLOR_SECONDARY);
 }
 
 void HPanel_set()

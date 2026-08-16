@@ -85,7 +85,6 @@ bool32 render(Window* window)
 	return RenderContext_endDraw(window->renderContext);
 }
 
-
 int main(void)
 {
 	MemArena* permArena = MemArena_create(MiB(16));
