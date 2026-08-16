@@ -1,8 +1,8 @@
 #ifndef ROGUE_LABEL_H
 #define ROGUE_LABEL_H
 
+#include "widget.h"
 #include "../../base.h"
-#include "../widget.h"
 #include "../colors.h"
 
 #include <string.h>
@@ -14,46 +14,28 @@
 #define ROGUE_LABEL_SIZE 0.05f
 
 
-void Label_draw(uint32* width, uint32* height, uint32 parentWidth, uint32 parentHeight)
+void Label_draw(uint32* width, uint32* height)
 {		
-	(void) width;
-	(void) parentWidth;
-
-	uint32 widgetHeight = MIN(*height,parentHeight*ROGUE_LABEL_SIZE);
+	uint32 charHeight = MIN(*height,ROGUE_WINDOW_HEIGHT*ROGUE_LABEL_SIZE);
 	
-	char* data = ROGUE_NODE_CURRENT_DATA;
+	char* data = ROGUE_NODE_DATA_POINTER;
 
-	ROGUE_DRAW_TEXT(ROGUE_XPTR, ROGUE_YPTR, widgetHeight, ROGUE_COLOR_TEXT, data);
+	ROGUE_DRAW_TEXT(ROGUE_XPTR, ROGUE_YPTR, charHeight, ROGUE_COLOR_TEXT, data);
+	
+	uint32 length = strlen(data);
 
-	*height = widgetHeight;
-
+	*width = length * charHeight/2;
+	*height = charHeight;
 }
 
-void Label_set(const char* text)
+void Label_set(char* text)
 {
-	uint32 length = strlen(text)+1;
-	char* data;
-
-	if(ROGUE_NODE_CURRENT_TYPE !=  ROGUE_LABEL)
+	if(ROGUE_NODE_TYPE !=  ROGUE_LABEL)
 	{
-		ROGUE_NODE_CURRENT_TYPE_SET(ROGUE_LABEL);
-		ROGUE_NODE_CURRENT_DATA_NEW(data, length);
-		memcpy(data, text, length);
-		return;
-	}
-	
-	data = ROGUE_NODE_CURRENT_DATA_OLD;
-	uint32 oldLength = strlen(data)+1;
-	
-	if(oldLength != length) 
-	{
-		ROGUE_NODE_CURRENT_DATA_NEW(data, length);
-		memcpy(data,text,length);
-		return;
+		ROGUE_NODE_TYPE_SET(ROGUE_LABEL);
 	}
 
-	if(!strcmp(data,text)) memcpy(data,text,length);
-	ROGUE_NODE_CURRENT_DATA_KEEP();
+	ROGUE_NODE_DATA_POINTER_SET(text);
 }
 
 #endif /* ROGUE_LABEL_H */

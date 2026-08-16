@@ -63,6 +63,7 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
 	glfwWindowHint(GLFW_DECORATED, decorated);
+	glfwWindowHint(GLFW_DEPTH_BITS, 16);
 
 	window->glfwWindow = glfwCreateWindow(width, height,name,NULL,NULL);
 	if(!window)

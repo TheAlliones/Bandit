@@ -1,12 +1,54 @@
 #include "rogue.h"
 #include "node.h"
+#include "../window.h"
+#include "../renderer.h"
 
-#define NODE_NONE		0
-#define NODE_RECT		1
-#define NODE_LABEL 		2
-#define NODE_SLIDER		3
-#define NODE_HPANEL		4
-#define NODE_VPANEL		5
+Window* window = NULL;
+uint32 xPtr = 0;
+uint32 yPtr = 0;
+
+rogue_Node* root = NULL;
+
+
+#define ROGUE_XPTR xPtr
+
+#define ROGUE_XPTR_SET(value) do{xPtr = value;}while(0)
+
+#define ROGUE_XPTR_ADD(value) do{xPtr += value;}while(0)
+
+#define ROGUE_YPTR yPtr
+
+#define ROGUE_YPTR_SET(value) do{yPtr = value;}while(0)
+
+#define ROGUE_WINDOW_WIDTH window->width
+
+#define ROGUE_WINDOW_HEIGHT window->height
+
+#define ROGUE_YPTR_ADD(value) do{yPtr += value;}while(0)
+
+#define	ROGUE_DRAW_RECT(x, y, width, height, roundness, color)do{RenderContext_drawRectEx(window->renderContext, x, y, width, height, roundness, color);}while(0)
+
+#define	ROGUE_DRAW_CIRCLE(x, y, radius, color)do{RenderContext_drawRectEx(window->renderContext,((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color);}while(0)
+
+#define	ROGUE_DRAW_TEXT(x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, x, y, size, color, text);}while(0)
+
+#define	ROGUE_MOUSE_PRESSED(button) Window_isMouseButtonPressed(window, button)
+
+#define	ROGUE_MOUSE_DOWN(button) Window_isMouseButtonDown(window, button)
+
+#define	ROGUE_MOUSE_UP(button) Window_isMouseButtonUp(window, button)
+
+#define	ROGUE_MOUSE_X() Window_getMouseX(window)
+
+#define	ROGUE_MOUSE_Y() Window_getMouseY(window)
+
+
+#define ROGUE_NONE			0
+#define ROGUE_RECT	  		1
+#define ROGUE_LABEL 		2
+#define ROGUE_SLIDER		3
+#define ROGUE_HPANEL		4
+#define ROGUE_VPANEL		5
 
 #include "widget/label.h"
 #include "widget/rect.h"
@@ -17,29 +59,31 @@
 DrawFuncPtr drawFuncs[] =
 {
 	NULL,
-	Label_draw,
 	Rect_draw,
+	Label_draw,
 	Slider_draw,
 	HPanel_draw,
 	VPanel_draw,
 };
 
 
-
 void rogue_begin(Window* win)
 {
 	window = win;
-	if(!root) root = _Node_create();
+	if(!root)
+	{
+		root = _Node_create();
+		root->type = ROGUE_VPANEL;
+	}
 
-	current = root;
-	current->childrenCount = 0;
-	currentChild = root->firstChild;
+	currentParent = root;
+	root->childrenCount = 0;
+	current = currentParent->firstChild;
 }
 
 void rogue_end()
 {
 	if(!root) return;
-	if(!current) return;
 	if(!window) return;
 	
 	xPtr = 0;
@@ -48,31 +92,31 @@ void rogue_end()
 	uint32 width = window->width;
 	uint32 height = window->height;
 	
-	//DRAW_NODE(root, &width, &height, width, height);
+	current = root;
+	currentParent = NULL;
 
-	current = NULL;
-	currentChild = NULL;
+	ROGUE_NODE_DRAW(&width, &height);
 }
 
 
 
 void rogue_Rect(Color color)
 {
-	if(!current) return;
+	if(!currentParent) return;
 	
-	NODE_NEXT_CHILD();
-	
+	ROGUE_NODE_MAKE_NEXT();
+
 	Rect_set(color);
 }
 
 
 
-void rogue_label(const char* text)
+void rogue_Label(char* text)
 {
-	if(!current) return;
+	if(!currentParent) return;
 
-	NODE_NEXT_CHILD();
-	
+	ROGUE_NODE_MAKE_NEXT();
+
 	Label_set(text);
 }
 
@@ -80,58 +124,59 @@ void rogue_label(const char* text)
 
 float rogue_Slider()
 {
-	if(!current) return 0;
+	if(!currentParent) return 0;
 
-	NODE_NEXT_CHILD();
-	
-	Slider_set();
-	return 0;
+	ROGUE_NODE_MAKE_NEXT();
+
+	return Slider_set();
 }
 
 
 
 void rogue_HPanel_begin()
 {
-	if(!current) return;
+	if(!currentParent) return;
 
-	NODE_NEXT_CHILD();
-	
+	ROGUE_NODE_MAKE_NEXT();
+
 	HPanel_set();
-		
-	NODE_MAKE_CURRENT();
+
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
 }
 
 void rogue_HPanel_end()
 {
-	if(!current) return;
+	if(!currentParent) return;
 
-	if(current->type != ROGUE_HPANEL) return;
-	if(!current->parent) return;
+	if(currentParent->type != ROGUE_HPANEL) return;
+	if(!currentParent->parent) return;
 	
-	MAKE_PARENT();
+	ROGUE_NODE_GOTO_PARENT();
 }
 
 
 
 void rogue_VPanel_begin()
 {
-	if(!current) return;
+	if(!currentParent) return;
 
-	NODE_NEXT_CHILD();
+	ROGUE_NODE_MAKE_NEXT();
 	
-	HPanel_set();
-	
-	NODE_MAKE_CURRENT();
+	VPanel_set();
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
+
 }
 
 void rogue_VPanel_end()
 {
-	if(!current) return;
+	if(!currentParent) return;
 
-	if(current->type != ROGUE_VPANEL) return;
-	if(!current->parent) return;
+	if(currentParent->type != ROGUE_VPANEL) return;
+	if(!currentParent->parent) return;
 	
-	MAKE_PARENT();
+	ROGUE_NODE_GOTO_PARENT();
 }
 
 

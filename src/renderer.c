@@ -82,7 +82,7 @@ void RenderContext_resize(RenderContext* ctx, uint32 width, uint32 height)
 	glViewport(0,0,width,height);
 
 	mat4 projection;
-	glm_ortho(0.0f, (float) width, (float) height, 0.0f, -1.0f, 1.0f, projection);	
+	glm_ortho(0.0f, (float) width, (float) height, 0.0f, 0.0f, 100.0f, projection);	
 	
 	Shader_setProjection(ctx->rectShader, (float*)projection);
 	Shader_setProjection(ctx->textShader, (float*) projection);
@@ -159,8 +159,10 @@ bool32 RenderContext_endDraw(RenderContext* ctx)
 	}
 	if(!changed) return false;
 	
-	glClear(GL_COLOR_BUFFER_BIT);
-	
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	//glEnable(GL_DEPTH_TEST);
+	//glDepthFunc(GL_LESS);
+
 	rqueue = ctx->rectQueues;
 	tqueue = ctx->textQueues;
 	while(rqueue)

@@ -18,5 +18,5 @@ void rogue_VPanel_end();
 
 float rogue_Slider();
 
-void rogue_label(const char* text);
+void rogue_Label(char* text);
 #endif /* ROGUE_H */

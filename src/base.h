@@ -2,6 +2,7 @@
 #define BASE_H	
 
 #include <stdint.h>
+#include <stdio.h>
 
 
 #define DEBUG_PRINT printf("Debug at line %d in file %s\n",__LINE__,__FILE__); 

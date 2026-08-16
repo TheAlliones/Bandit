@@ -29,52 +29,66 @@ void update(Window* window)
 	}
 }
 
+Color color = {0,0,0,255};
+
 bool32 render(Window* window)
 {
-	uint32 textSize = 150;
-	Color textColor = {0,0,0,255};
+	uint32 count = 0;
 
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);
 
+	rogue_HPanel_begin();
+
 	rogue_VPanel_begin();
+	{
+		rogue_HPanel_begin();
+		rogue_Label("c:");
+		count = (uint32)(25 * rogue_Slider());
+		rogue_HPanel_end();
+		
+		rogue_HPanel_begin();
+		rogue_Label("r:");
+		color[0] = (uint8) (255*rogue_Slider());
+		rogue_HPanel_end();
+
+		rogue_HPanel_begin();
+		rogue_Label("g:");
+		color[1] = (uint8) (255*rogue_Slider());
+		rogue_HPanel_end();
+
+		rogue_HPanel_begin();
+		rogue_Label("b:");
+		color[2] = (uint8) (255*rogue_Slider());
+		rogue_HPanel_end();
+	}
+	rogue_VPanel_end();
+
+	rogue_VPanel_begin();
+
+	for(uint32 i = 0; i < count; i++)
+	{
+		rogue_Rect(color);
+	}
 	
-	rogue_label("TextSize:");
-
-	textSize = (uint32)(textSize * rogue_Slider());
-	rogue_Rect();
-	textColor[0] = (uint8) (255*rogue_Slider());
-	textColor[1] = (uint8) (255*rogue_Slider());
-	textColor[2] = (uint8) (255*rogue_Slider());
-
 	rogue_VPanel_end();
 
-	rogue_VPanel_begin();
-
-	rogue_Rect();
-	rogue_Rect();
-	rogue_Rect();
-
-	rogue_VPanel_end();
-
+	rogue_HPanel_end();
 
 	rogue_end();
-	
-	RenderContext_drawTextEx(window->renderContext, 50, 150, textSize, textColor, "Hello World!");
 
 	if(Window_isKeyDown(window, KEY_E))
 	{
 		RenderContext_drawCircle(window->renderContext, window->width/2, window->height/2, window->height/4, gold);
 	}
-
 	return RenderContext_endDraw(window->renderContext);
 }
 
 
 int main(void)
 {
-	MemArena* permArena = MemArena_create(MiB(64));
+	MemArena* permArena = MemArena_create(MiB(16));
 	
 	GLFW_init();
 	

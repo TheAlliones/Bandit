@@ -1,32 +1,20 @@
 #ifndef ROGUE_SLIDER_H
 #define ROGUE_SLIDER_H
 
+#include "widget.h"
 #include "../../base.h"
-#include "../widget.h"
 #include "../colors.h"
 
 #ifndef ROGUE_SLIDER
 #define ROGUE_SLIDER 0
 #endif /* ROGUE_SLIDER */
 
-#define ROGUE_SLIDER_SIZE 0.05f
+#define ROGUE_SLIDER_SIZE 0.07f
 
 
-typedef struct SliderData
+void Slider_draw(uint32* width, uint32* height)
 {
-	float value;
-	bool32 selected;
-
-}SliderData;
-
-
-void Slider_draw(uint32* width, uint32* height, uint32 parentWidth, uint32 parentHeight)
-{
-	(void) parentWidth;
-	
-	SliderData* data = ROGUE_NODE_CURRENT_DATA;
-
-	uint32 widgetHeight = MIN(*height,parentHeight*ROGUE_SLIDER_SIZE);
+	uint32 widgetHeight = MIN(*height, *width * ROGUE_SLIDER_SIZE);
 	uint32 scale = widgetHeight/8;
 
 	uint32 knobRadius = scale*3;
@@ -36,40 +24,33 @@ void Slider_draw(uint32* width, uint32* height, uint32 parentWidth, uint32 paren
 	uint32 barX = ROGUE_XPTR + knobRadius;
 	uint32 barY = ROGUE_YPTR + scale*3;
 	
-	uint32 knobX = barX + barWidth * data->value;
+	uint32 knobX = barX + barWidth * ROGUE_NODE_DATA_FLOAT(0);
 	uint32 knobY = barY + scale;
 	
 	if(ROGUE_MOUSE_PRESSED(0))
 	{		
-		uint32 ds = SQR(ROGUE_MOUSE_X()-knobX)+SQR(ROGUE_MOUSE_X()-knobY);
-		data->selected = MAX(ds <= knobRadius*knobRadius,data->selected);
+		uint32 ds = SQR(ROGUE_MOUSE_X()-knobX)+SQR(ROGUE_MOUSE_Y()-knobY);
+		ROGUE_NODE_DATA_BOOL_SET(4, MAX(ds <= knobRadius*knobRadius,ROGUE_NODE_DATA_BOOL(4)));
 	}
-	if(ROGUE_MOUSE_UP(0)) data->selected = false;
+	if(ROGUE_MOUSE_UP(0)) ROGUE_NODE_DATA_BOOL_SET(4, false);
 
-	if(data->selected) data->value = MIN(MAX(ROGUE_MOUSE_X()-(int32)barX,0)/(float)barWidth,1.0f);
-
+	if(ROGUE_NODE_DATA_BOOL(4)) ROGUE_NODE_DATA_FLOAT_SET(0, MIN(MAX(ROGUE_MOUSE_X()-(int32)barX,0)/(float)barWidth,1.0f));
+	
 	ROGUE_DRAW_RECT(barX, barY, barWidth, barHeight, scale, ROGUE_COLOR_BORDER);
 	ROGUE_DRAW_CIRCLE(knobX, knobY, knobRadius, ROGUE_COLOR_HIGHLIGHT);
-
+	
 	*height = widgetHeight;
-
 }
 
-void Slider_set()
+float Slider_set()
 {
-	SliderData* data;
-
-	if(ROGUE_NODE_CURRENT_TYPE != ROGUE_SLIDER)
+	if(ROGUE_NODE_TYPE != ROGUE_SLIDER)
 	{
-		ROGUE_NODE_CURRENT_TYPE_SET(ROGUE_SLIDER);
-		ROGUE_NODE_CURRENT_DATA_NEW(data, sizeof(SliderData));
-		data->value = 0;
-		data->selected = false;
-		return;
+		ROGUE_NODE_TYPE_SET(ROGUE_SLIDER);
+	    ROGUE_NODE_DATA_FLOAT_SET(0, 0);
+	    ROGUE_NODE_DATA_BOOL_SET(4, false);
 	}
-	
-	ROGUE_NODE_CURRENT_DATA_KEEP();
-
+	return ROGUE_NODE_DATA_FLOAT(0);
 }
 
 #endif /* ROGUE_SLIDER_H */
