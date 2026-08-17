@@ -8,11 +8,14 @@ typedef struct Window Window;
 void rogue_begin(Window* window);
 void rogue_end();
 
-void rogue_HPanel_begin();
-void rogue_HPanel_end();
+void rogue_Panel_begin();
+void rogue_Panel_end();
 
-void rogue_VPanel_begin();
-void rogue_VPanel_end();
+void rogue_HBox_begin();
+void rogue_HBox_end();
+
+void rogue_VBox_begin();
+void rogue_VBox_end();
 
 void rogue_Rect(Color color);
 

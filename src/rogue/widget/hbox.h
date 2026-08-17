@@ -1,34 +1,30 @@
-#ifndef ROGUE_HPANEL_H
-#define ROGUE_HPANEL_H
+#ifndef ROGUE_HBOX_H
+#define ROGUE_HBOX_H
 
 #include "widget.h"
 #include "../../base.h"
-#include "../colors.h"
 
-#ifndef ROGUE_HPANEL
-#define ROGUE_HPANEL 0
-#endif /* ROGUE_HPANEL */
+#ifndef ROGUE_HBOX
+#define ROGUE_HBOX 0
+#endif /* ROGUE_HBOX */
 
-#define ROGUE_HPANEL_INNER_PADDING 0.01f	
+#define ROGUE_HBOX_INNER_PADDING 0.01f	
 
 
-void HPanel_draw(uint32* width, uint32* height)
+void HBox_draw(uint32* width, uint32* height)
 {	
 	uint32 sXPtr = ROGUE_XPTR;
 	uint32 sYPtr = ROGUE_YPTR;
 	
 	uint32 childrenCount = ROGUE_NODE_CHILDRENCOUNT;
 	
-	uint32 innerPadding = MAX(*width,*height) * ROGUE_HPANEL_INNER_PADDING;
+	uint32 innerPadding = MAX(*width,*height) * ROGUE_HBOX_INNER_PADDING;
 	
 	uint32 usedWidth = innerPadding * (MAX(1,childrenCount)-1);
 	uint32 usedHeight = 0;
 
 	uint32 availableWidth = *width - usedWidth;
 	uint32 availableHeight = *height;
-
-	uint32 savedDepth = ROGUE_DRAW_DEPTH;
-	ROGUE_DRAW_DEPTH_SKIP();
 
 	ROGUE_NODE_GOTO_CHILD();
 
@@ -59,16 +55,14 @@ void HPanel_draw(uint32* width, uint32* height)
 
 	*height = usedHeight;
 	*width = usedWidth;
-
-	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, *width, *height, 5, ROGUE_COLOR_SECONDARY);
 }
 
-void HPanel_set()
+void HBox_set()
 {
-	if(ROGUE_NODE_TYPE != ROGUE_HPANEL)
+	if(ROGUE_NODE_TYPE != ROGUE_HBOX)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_HPANEL);
+		ROGUE_NODE_TYPE_SET(ROGUE_HBOX);
 	}
 }
 
-#endif /* ROGUE_HPANEL_H */
+#endif /* ROGUE_HBOX_H */

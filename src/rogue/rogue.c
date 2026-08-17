@@ -51,15 +51,17 @@ rogue_Node* root = NULL;
 
 
 #define ROGUE_NONE			0
-#define ROGUE_HPANEL		1
-#define ROGUE_VPANEL		2
-#define ROGUE_RECT	  		3
-#define ROGUE_LABEL 		4
-#define ROGUE_SLIDER		5
-#define ROGUE_BUTTON		6
+#define ROGUE_PANEL			1
+#define ROGUE_HBOX			2
+#define ROGUE_VBOX			3
+#define ROGUE_RECT	  		4
+#define ROGUE_LABEL 		5
+#define ROGUE_SLIDER		6
+#define ROGUE_BUTTON		7
 
-#include "widget/hpanel.h"
-#include "widget/vpanel.h"
+#include "widget/panel.h"
+#include "widget/hbox.h"
+#include "widget/vbox.h"
 #include "widget/rect.h"
 #include "widget/label.h"
 #include "widget/slider.h"
@@ -68,8 +70,9 @@ rogue_Node* root = NULL;
 DrawFuncPtr drawFuncs[] =
 {
 	NULL,
-	HPanel_draw,
-	VPanel_draw,
+	Panel_draw,
+	HBox_draw,
+	VBox_draw,
 	Rect_draw,
 	Label_draw,
 	Slider_draw,
@@ -83,7 +86,7 @@ void rogue_begin(Window* win)
 	if(!root)
 	{
 		root = _Node_create();
-		root->type = ROGUE_VPANEL;
+		root->type = ROGUE_VBOX;
 	}
 
 	currentParent = root;
@@ -110,23 +113,23 @@ void rogue_end()
 
 
 
-void rogue_HPanel_begin()
-{
+void rogue_Panel_begin()
+{	
 	if(!currentParent) return;
 
 	ROGUE_NODE_MAKE_NEXT();
 
-	HPanel_set();
+	Panel_set();
 
 	ROGUE_NODE_CHILDRENCOUNT_RESET();
 	ROGUE_NODE_GOTO_CHILD();
 }
 
-void rogue_HPanel_end()
+void rogue_Panel_end()
 {
 	if(!currentParent) return;
 
-	if(currentParent->type != ROGUE_HPANEL) return;
+	if(currentParent->type != ROGUE_PANEL) return;
 	if(!currentParent->parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
@@ -134,22 +137,46 @@ void rogue_HPanel_end()
 
 
 
-void rogue_VPanel_begin()
+void rogue_HBox_begin()
+{
+	if(!currentParent) return;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	HBox_set();
+
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
+}
+
+void rogue_HBox_end()
+{
+	if(!currentParent) return;
+
+	if(currentParent->type != ROGUE_HBOX) return;
+	if(!currentParent->parent) return;
+	
+	ROGUE_NODE_GOTO_PARENT();
+}
+
+
+
+void rogue_VBox_begin()
 {
 	if(!currentParent) return;
 
 	ROGUE_NODE_MAKE_NEXT();
 	
-	VPanel_set();
+	VBox_set();
 	ROGUE_NODE_CHILDRENCOUNT_RESET();
 	ROGUE_NODE_GOTO_CHILD();
 }
 
-void rogue_VPanel_end()
+void rogue_VBox_end()
 {
 	if(!currentParent) return;
 
-	if(currentParent->type != ROGUE_VPANEL) return;
+	if(currentParent->type != ROGUE_VBOX) return;
 	if(!currentParent->parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();

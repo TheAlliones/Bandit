@@ -1,26 +1,25 @@
-#ifndef ROGUE_VPANEL_H
-#define ROGUE_VPANEL_H
+#ifndef ROGUE_VBOX_H
+#define ROGUE_VBOX_H
 
 #include "widget.h"
 #include "../../base.h"
-#include "../colors.h"
 
-#ifndef ROGUE_VPANEL
-#define ROGUE_VPANEL 0
-#endif /* ROGUE_VPANEL */
+#ifndef ROGUE_VBOX
+#define ROGUE_VBOX 0
+#endif /* ROGUE_VBOX */
 
-#define ROGUE_VPANEL_INNER_PADDING 0.01f	
-
+#define ROGUE_VBOX_INNER_PADDING 0.01f	
 
 
-void VPanel_draw(uint32* width, uint32* height)
+
+void VBox_draw(uint32* width, uint32* height)
 {	
 	uint32 sXPtr = ROGUE_XPTR;
 	uint32 sYPtr = ROGUE_YPTR;
 	
 	uint32 childrenCount = ROGUE_NODE_CHILDRENCOUNT;
 	
-	uint32 innerPadding = MAX(*width,*height) * ROGUE_VPANEL_INNER_PADDING;
+	uint32 innerPadding = MAX(*width,*height) * ROGUE_VBOX_INNER_PADDING;
 
 	uint32 usedWidth = 0;
 	uint32 usedHeight = innerPadding * (MAX(1,childrenCount)-1);
@@ -28,9 +27,6 @@ void VPanel_draw(uint32* width, uint32* height)
 	uint32 availableWidth = *width;
 	uint32 availableHeight = *height - usedHeight;
 	
-	uint32 savedDepth = ROGUE_DRAW_DEPTH;
-	ROGUE_DRAW_DEPTH_SKIP();
-
 	ROGUE_NODE_GOTO_CHILD();
 	
 	for(uint32 c = 0; c < childrenCount; ++c)
@@ -60,16 +56,14 @@ void VPanel_draw(uint32* width, uint32* height)
 
 	*width = usedWidth;
 	*height = usedHeight;
-
-	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, *width, *height, 5, ROGUE_COLOR_SECONDARY);
 }
 
-void VPanel_set()
+void VBox_set()
 {
-	if(ROGUE_NODE_TYPE != ROGUE_VPANEL)
+	if(ROGUE_NODE_TYPE != ROGUE_VBOX)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_VPANEL);
+		ROGUE_NODE_TYPE_SET(ROGUE_VBOX);
 	}
 }
 
-#endif /* ROGUE_VPANEL_H */
+#endif /* ROGUE_VBOX_H */

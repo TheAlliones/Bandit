@@ -39,29 +39,31 @@ bool32 render(Window* window)
 	
 	rogue_begin(window);
 
-	rogue_HPanel_begin();
+	rogue_HBox_begin();
+	
 
-	rogue_VPanel_begin();
+	rogue_Panel_begin();
+	rogue_VBox_begin();
 	{
-		rogue_HPanel_begin();
+		rogue_HBox_begin();
 		rogue_Label("c:");
 		count = (uint32)(25 * rogue_Slider());
-		rogue_HPanel_end();
+		rogue_HBox_end();
 		
-		rogue_HPanel_begin();
+		rogue_HBox_begin();
 		rogue_Label("r:");
 		color[0] = (uint8) (255*rogue_Slider());
-		rogue_HPanel_end();
+		rogue_HBox_end();
 
-		rogue_HPanel_begin();
+		rogue_HBox_begin();
 		rogue_Label("g:");
 		color[1] = (uint8) (255*rogue_Slider());
-		rogue_HPanel_end();
+		rogue_HBox_end();
 
-		rogue_HPanel_begin();
+		rogue_HBox_begin();
 		rogue_Label("b:");
 		color[2] = (uint8) (255*rogue_Slider());
-		rogue_HPanel_end();
+		rogue_HBox_end();
 
 		if(rogue_Button_begin()) printf("cool Input!\n");
 		rogue_Label("Cool Button");
@@ -69,18 +71,19 @@ bool32 render(Window* window)
 	
 		if(rogue_ButtonL("CLICK ME")) printf("Never Gonne Give You Up!\n");
 	}
-	rogue_VPanel_end();
+	rogue_VBox_end();
+	rogue_Panel_end();
 
-	rogue_VPanel_begin();
+	rogue_VBox_begin();
 
 	for(uint32 i = 0; i < count; i++)
 	{
 		rogue_Rect(color);
 	}
 	
-	rogue_VPanel_end();
+	rogue_VBox_end();
 
-	rogue_HPanel_end();
+	rogue_HBox_end();
 
 	rogue_end();
 

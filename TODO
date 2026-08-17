@@ -1,7 +1,4 @@
-- Fps / Tps
-- Text Rendering
 - Dynamic vs Static Draw Queue
 - Rogue:
   - Widets HashCodes
   - Persisten Data Storage
-  - Return Value
