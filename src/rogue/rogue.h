@@ -17,6 +17,9 @@ void rogue_HBox_end();
 void rogue_VBox_begin();
 void rogue_VBox_end();
 
+void rogue_CBox_begin(bool32 horizontal, bool32 vertical);
+void rogue_CBox_end();
+
 void rogue_Rect(Color color);
 
 void rogue_Label(char* text);

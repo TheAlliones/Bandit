@@ -50,7 +50,7 @@ void RenderContext_drawRectEx(RenderContext* context, int32 x, int32 y, uint32 w
 void RenderContext_drawRectExD(RenderContext* context, uint32 depth, int32 x, int32 y, uint32 w, uint32 h, uint32 roundness, Color color);
 
 #define RenderContext_drawCircle(context,x,y,radius,color) RenderContext_drawRectEx((context),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color)
-#define RenderContext_drawCircleD(context,depth,x,y,radius,color) RenderContext_drawRectEx((context),(depth),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color)
+#define RenderContext_drawCircleD(context,depth,x,y,radius,color) RenderContext_drawRectExD((context),(depth),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color)
 
 void RenderContext_drawTextEx(RenderContext* context, int32 x, int32 y, uint32 size, Color color, char* text);
 void RenderContext_drawTextExD(RenderContext* context, uint32 depth, int32 x, int32 y, uint32 size, Color color, char* text);

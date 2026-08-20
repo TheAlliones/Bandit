@@ -25,7 +25,7 @@ void HBox_draw(uint32* width, uint32* height)
 
 	uint32 availableWidth = *width - usedWidth;
 	uint32 availableHeight = *height;
-
+	
 	ROGUE_NODE_GOTO_CHILD();
 
 	for(uint32 c = 0; c < childrenCount; ++c)
@@ -36,7 +36,7 @@ void HBox_draw(uint32* width, uint32* height)
 		ROGUE_NODE_DRAW(&childWidth, &childHeight);
 		
 		usedWidth += childWidth;
-		usedHeight = MAX(usedHeight,childHeight);
+		usedHeight = MAX(usedHeight, childHeight);
 
 		availableWidth -= childWidth;
 
@@ -47,7 +47,7 @@ void HBox_draw(uint32* width, uint32* height)
 
 		ROGUE_NODE_GOTO_NEXT();
 	}
-	
+
 	ROGUE_NODE_GOTO_PARENT();
 	
 	ROGUE_XPTR_SET(sXPtr);

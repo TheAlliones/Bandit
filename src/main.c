@@ -41,7 +41,7 @@ bool32 render(Window* window)
 
 	rogue_HBox_begin();
 	
-
+	rogue_CBox_begin(true, true);
 	rogue_Panel_begin();
 	rogue_VBox_begin();
 	{
@@ -73,6 +73,7 @@ bool32 render(Window* window)
 	}
 	rogue_VBox_end();
 	rogue_Panel_end();
+	rogue_CBox_end();
 
 	rogue_VBox_begin();
 

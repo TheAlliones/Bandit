@@ -42,13 +42,17 @@
 #define ROGUE_DRAW_DEPTH_SKIP() do{}while(0)
 #endif /* ROGUE_DRAW_DEPTH_SKIP */
 
+#ifndef ROGUE_DRAW_INSTRUCTION
+#define	ROGUE_DRAW_INSTRUCTION NULL
+#endif /* ROGUE_DRAW_INSTRUCTION */
+
 #ifndef ROGUE_DRAW_RECT
 #define	ROGUE_DRAW_RECT(x, y, width, height, roundness, color){(void)(x);(void)(y);(void)(width),(void)(height);(void)(roundness);(void)(color);}
-#endif /* ROGUE_DRAW_TEXT */
+#endif /* ROGUE_DRAW_RECT */
 
 #ifndef ROGUE_DRAW_RECT_D
 #define	ROGUE_DRAW_RECT_D(d, x, y, width, height, roundness, color){(void)(d);(void)(x);(void)(y);(void)(width),(void)(height);(void)(roundness);(void)(color);}
-#endif /* ROGUE_DRAW_TEXT */
+#endif /* ROGUE_DRAW_RECT_D */
 
 #ifndef ROGUE_DRAW_CIRCLE
 #define	ROGUE_DRAW_CIRCLE(x, y, radius, color){(void)(x);(void)(y);(void)(radius);(void)(color);}
@@ -56,7 +60,7 @@
 
 #ifndef ROGUE_DRAW_CIRCLE_D
 #define	ROGUE_DRAW_CIRCLE_D(d, x, y, radius, color){(void)(d);(void)(x);(void)(y);(void)(radius);(void)(color);}
-#endif /* ROGUE_DRAW_CIRCLE */
+#endif /* ROGUE_DRAW_CIRCLE_D */
 
 #ifndef ROGUE_DRAW_TEXT
 #define	ROGUE_DRAW_TEXT(x, y, size, color, text){(void)(x);(void)(y);(void)(size);(void)(color);(void)(text);}
@@ -64,7 +68,15 @@
 
 #ifndef ROGUE_DRAW_TEXT_D
 #define	ROGUE_DRAW_TEXT_D(d,x, y, size, color, text){(void)(d);(void)(x);(void)(y);(void)(size);(void)(color);(void)(text);}
-#endif /* ROGUE_DRAW_TEXT */
+#endif /* ROGUE_DRAW_TEXT_D */
+
+#ifndef ROGUE_DRAW_OFFSET
+#define	ROGUE_DRAW_OFFSET(x, y){(void)(x);(void)(y);}
+#endif /* ROGUE_DRAW_OFFSET */
+
+#ifndef ROGUE_DRAW_OFFSET_P
+#define	ROGUE_DRAW_OFFSET_P(p, x, y){(void)(p);(void)(x);(void)(y);}
+#endif /* ROGUE_DRAW_OFFSET */
 
 #ifndef ROGUE_MOUSE_PRESSED
 #define	ROGUE_MOUSE_PRESSED(button)(button)

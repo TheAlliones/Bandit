@@ -1,43 +1,15 @@
 #include "rogue.h"
 #include "node.h"
+#include "render.h"
+
 #include "../window.h"
-#include "../renderer.h"
 
 Window* window = NULL;
-int32 xPtr = 0;
-int32 yPtr = 0;
-
 rogue_Node* root = NULL;
-
-
-#define ROGUE_XPTR xPtr
-
-#define ROGUE_XPTR_SET(value) do{xPtr = value;}while(0)
-
-#define ROGUE_XPTR_ADD(value) do{xPtr += value;}while(0)
-
-#define ROGUE_YPTR yPtr
-
-#define ROGUE_YPTR_SET(value) do{yPtr = value;}while(0)
 
 #define ROGUE_WINDOW_WIDTH window->width
 
 #define ROGUE_WINDOW_HEIGHT window->height
-
-#define ROGUE_YPTR_ADD(value) do{yPtr += value;}while(0)
-
-#define ROGUE_DRAW_DEPTH RenderContext_getDepth(window->renderContext)
-
-#define ROGUE_DRAW_DEPTH_SKIP() do{RenderContext_skipDepth(window->renderContext, 1);}while(0)
-
-#define	ROGUE_DRAW_RECT(x, y, width, height, roundness, color)do{RenderContext_drawRectEx(window->renderContext, (x), (y), (width), (height), (roundness), (color));}while(0)
-#define	ROGUE_DRAW_RECT_D(d, x, y, width, height, roundness, color)do{RenderContext_drawRectExD(window->renderContext,(d), (x), (y), (width), (height), (roundness), (color));}while(0)
-
-#define	ROGUE_DRAW_CIRCLE(x, y, radius, color)do{RenderContext_drawRectEx(window->renderContext,((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color);}while(0)
-#define	ROGUE_DRAW_CIRCLE_D(d, x, y, radius, color)do{RenderContext_drawRectExD(window->renderContext,(d),((x)-(radius)),((y)-(radius)),(radius)*2,(radius)*2,(radius),color);}while(0)
-
-#define	ROGUE_DRAW_TEXT(x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, (x), (y), (size), (color), (text));}while(0)
-#define	ROGUE_DRAW_TEXT_D(d, x, y, size, color, text)do{RenderContext_drawTextEx(window->renderContext, (d), (x), (y), (size), (color), (text));}while(0)
 
 #define	ROGUE_MOUSE_PRESSED(button) Window_isMouseButtonPressed(window, button)
 
@@ -54,14 +26,16 @@ rogue_Node* root = NULL;
 #define ROGUE_PANEL			1
 #define ROGUE_HBOX			2
 #define ROGUE_VBOX			3
-#define ROGUE_RECT	  		4
-#define ROGUE_LABEL 		5
-#define ROGUE_SLIDER		6
-#define ROGUE_BUTTON		7
+#define ROGUE_CBOX			4
+#define ROGUE_RECT	  		5
+#define ROGUE_LABEL 		6
+#define ROGUE_SLIDER		7
+#define ROGUE_BUTTON		8
 
 #include "widget/panel.h"
 #include "widget/hbox.h"
 #include "widget/vbox.h"
+#include "widget/cbox.h"
 #include "widget/rect.h"
 #include "widget/label.h"
 #include "widget/slider.h"
@@ -73,6 +47,7 @@ DrawFuncPtr drawFuncs[] =
 	Panel_draw,
 	HBox_draw,
 	VBox_draw,
+	CBox_draw,
 	Rect_draw,
 	Label_draw,
 	Slider_draw,
@@ -108,7 +83,11 @@ void rogue_end()
 	current = root;
 	currentParent = NULL;
 
+	renderBegin(window->renderContext);
+
 	ROGUE_NODE_DRAW(&width, &height);
+
+	renderEnd(window->renderContext);
 }
 
 
@@ -180,6 +159,31 @@ void rogue_VBox_end()
 	if(!currentParent->parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
+}
+
+
+
+void rogue_CBox_begin(bool32 horizontal, bool32 vertical)
+{
+	if(!currentParent) return;
+
+	ROGUE_NODE_MAKE_NEXT();
+	
+	CBox_set(horizontal, vertical);
+	ROGUE_NODE_CHILDRENCOUNT_RESET();
+	ROGUE_NODE_GOTO_CHILD();
+
+}
+
+void rogue_CBox_end()
+{
+	if(!currentParent) return;
+
+	if(currentParent->type != ROGUE_CBOX) return;
+	if(!currentParent->parent) return;
+	
+	ROGUE_NODE_GOTO_PARENT();
+
 }
 
 

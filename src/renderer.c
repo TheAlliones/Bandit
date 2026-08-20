@@ -140,7 +140,6 @@ void RenderContext_beginDraw(RenderContext* ctx)
 		tqueue = tqueue->next;
 	}
 	ctx->currentDepth = 0;
-
 }
 
 bool32 RenderContext_endDraw(RenderContext* ctx)
