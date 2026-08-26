@@ -64,12 +64,14 @@ bool32 render(Window* window)
 		rogue_Label("b:");
 		color[2] = (uint8) (255*rogue_Slider());
 		rogue_HBox_end();
-
+	
 		if(rogue_Button_begin()) printf("cool Input!\n");
+		rogue_CBox_begin(true,false);
 		rogue_Label("Cool Button");
+		rogue_CBox_end();
 		rogue_Button_end();
 	
-		if(rogue_ButtonL("CLICK ME")) printf("Never Gonne Give You Up!\n");
+		if(rogue_ButtonL("click me !")) printf("Never Gonne Give You Up!\n");
 	}
 	rogue_VBox_end();
 	rogue_Panel_end();

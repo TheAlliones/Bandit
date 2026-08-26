@@ -110,21 +110,61 @@
 #define ROGUE_NODE_GOTO_NEXT() do{}while(0)
 #endif /* ROGUE_NODE_GOTO_NEXT */
 
+#ifndef ROGUE_NODE_LAYOUT
+#define ROGUE_NODE_LAYOUT(cw,ch) do{(void)cw;(void)ch;}while(0)
+#endif /* ROGUE_NODE_LAYOUT */
+
+#ifndef ROGUE_NODE_UPDATE
+#define ROGUE_NODE_UPDATE() do{}while(0)
+#endif /* ROGUE_NODE_UPDATE */
+
 #ifndef ROGUE_NODE_DRAW
-#define ROGUE_NODE_DRAW(cw,ch) do{(void)cw;(void)ch;}while(0)
-#endif /* ROGUE_NODE_TYPE */
+#define ROGUE_NODE_DRAW() do{}while(0)
+#endif /* ROGUE_NODE_DRAW */
 
 #ifndef ROGUE_NODE_TYPE
 #define ROGUE_NODE_TYPE 0
 #endif /* ROGUE_NODE_TYPE */
 
-#ifndef ROGUE_NODE_CHILDRENCOUNT
-#define ROGUE_NODE_CHILDRENCOUNT 0
-#endif /* ROGUE_NODE_CHILDRENCOUNT */
-
 #ifndef ROGUE_NODE_TYPE_SET
 #define ROGUE_NODE_TYPE_SET(type) do{(void)(type);}while(0)
 #endif /* ROGUE_NODE_TYPE_SET */
+
+#ifndef ROGUE_NODE_LAYOUT_X
+#define ROGUE_NODE_LAYOUT_X 0
+#endif /* ROGUE_NODE_LAYOUT_X */
+
+#ifndef ROGUE_NODE_LAYOUT_X_SET
+#define ROGUE_NODE_LAYOUT_X_SET(v) do{(void)(v);}while(0)
+#endif /* ROGUE_NODE_LAYOUT_X_SET */
+
+#ifndef ROGUE_NODE_LAYOUT_Y
+#define ROGUE_NODE_LAYOUT_Y 0
+#endif /* ROGUE_NODE_LAYOUT_Y */
+
+#ifndef ROGUE_NODE_LAYOUT_Y_SET
+#define ROGUE_NODE_LAYOUT_Y_SET(v) do{(void)(v);}while(0)
+#endif /* ROGUE_NODE_LAYOUT_Y_SET */
+
+#ifndef ROGUE_NODE_LAYOUT_WIDTH
+#define ROGUE_NODE_LAYOUT_WIDTH 0
+#endif /* ROGUE_NODE_LAYOUT_WIDTH */
+
+#ifndef ROGUE_NODE_LAYOUT_WIDTH_SET
+#define ROGUE_NODE_LAYOUT_WIDTH_SET(v) do{(void)(v);}while(0)
+#endif /* ROGUE_NODE_LAYOUT_WIDTH_SET */
+
+#ifndef ROGUE_NODE_LAYOUT_HEIGHT
+#define ROGUE_NODE_LAYOUT_HEIGHT 0
+#endif /* ROGUE_NODE_LAYOUT_HEIGHT */
+
+#ifndef ROGUE_NODE_LAYOUT_HEIGHT_SET
+#define ROGUE_NODE_LAYOUT_HEIGHT_SET(v) do{(void)(v);}while(0)
+#endif /* ROGUE_NODE_LAYOUT_HEIGHT_SET */
+
+#ifndef ROGUE_NODE_CHILDRENCOUNT
+#define ROGUE_NODE_CHILDRENCOUNT 0
+#endif /* ROGUE_NODE_CHILDRENCOUNT */
 
 #ifndef ROGUE_NODE_DATA_POINTER
 #define ROGUE_NODE_DATA_POINTER NULL

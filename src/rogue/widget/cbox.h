@@ -8,7 +8,7 @@
 #define ROGUE_CBOX 0
 #endif /* ROGUE_CBOX */
 
-void CBox_draw(uint32* width, uint32* height)
+void CBox_layout(uint32* width, uint32* height)
 {	
 	if(ROGUE_NODE_CHILDRENCOUNT < 1)
 	{
@@ -20,35 +20,77 @@ void CBox_draw(uint32* width, uint32* height)
 	bool32 horizontal = ROGUE_NODE_DATA_BOOL(0);
 	bool32 vertical = ROGUE_NODE_DATA_BOOL(1);
 	
-	uint32* offset = ROGUE_DRAW_INSTRUCTION;
-	ROGUE_DRAW_OFFSET(0, 0);
-
-	uint32 sXPtr = ROGUE_XPTR;
-	uint32 sYPtr = ROGUE_YPTR;
-
 	uint32 childWidth = *width;
 	uint32 childHeight = *height;
 
 	ROGUE_NODE_GOTO_CHILD();
 	
-	ROGUE_NODE_DRAW(&childWidth, &childHeight);
+	ROGUE_NODE_LAYOUT(&childWidth, &childHeight);
 
 	ROGUE_NODE_GOTO_PARENT();
 
-	ROGUE_XPTR_SET(sXPtr);
-	ROGUE_YPTR_SET(sYPtr);
+	if(horizontal)
+	{
+		ROGUE_NODE_LAYOUT_X_SET((*width - childWidth)/2);
+		ROGUE_NODE_LAYOUT_WIDTH_SET(*width);
+	}
+	else
+	{
+		ROGUE_NODE_LAYOUT_X_SET(0);
+		ROGUE_NODE_LAYOUT_WIDTH_SET(childWidth);
+		*width = childWidth;
+	}
 
-	int32 xOff = 0; 
-	int32 yOff = 0; 
+	if(vertical)
+	{
+		ROGUE_NODE_LAYOUT_Y_SET((*height - childHeight)/2);
+		ROGUE_NODE_LAYOUT_HEIGHT_SET(*height);
+	}
+	else
+	{
+		ROGUE_NODE_LAYOUT_Y_SET(0);
+		ROGUE_NODE_LAYOUT_HEIGHT_SET(childHeight);
+		*height = childHeight;
+	}
 
 
-	if(horizontal) xOff = (*width - childWidth)/2;
-	else *width = childWidth;
+}
 
-	if(vertical) yOff = (*height - childHeight)/2;
-	else *height = childHeight;
+
+void CBox_update()
+{		
+	if(ROGUE_NODE_CHILDRENCOUNT > 0)
+	{	
+		ROGUE_XPTR_ADD(ROGUE_NODE_LAYOUT_X);
+		ROGUE_YPTR_ADD(ROGUE_NODE_LAYOUT_Y);
+		
+		ROGUE_NODE_GOTO_CHILD();
+		
+		ROGUE_NODE_UPDATE();
+
+		ROGUE_NODE_GOTO_PARENT();	
+
+		ROGUE_XPTR_ADD(-ROGUE_NODE_LAYOUT_X);
+		ROGUE_YPTR_ADD(-ROGUE_NODE_LAYOUT_Y);
+	}
+}
+
+
+void CBox_draw()
+{	
+	if(ROGUE_NODE_CHILDRENCOUNT < 1) return;
 	
-	ROGUE_DRAW_OFFSET_P(offset, xOff, yOff);
+	ROGUE_XPTR_ADD(ROGUE_NODE_LAYOUT_X);
+	ROGUE_YPTR_ADD(ROGUE_NODE_LAYOUT_Y);
+	
+	ROGUE_NODE_GOTO_CHILD();
+	
+	ROGUE_NODE_DRAW();
+
+	ROGUE_NODE_GOTO_PARENT();
+
+	ROGUE_XPTR_ADD(-ROGUE_NODE_LAYOUT_X);
+	ROGUE_YPTR_ADD(-ROGUE_NODE_LAYOUT_Y);
 }
 
 void CBox_set(bool32 horizontal, bool32 vertical)
@@ -56,6 +98,9 @@ void CBox_set(bool32 horizontal, bool32 vertical)
 	if(ROGUE_NODE_TYPE != ROGUE_CBOX)
 	{
 		ROGUE_NODE_TYPE_SET(ROGUE_CBOX);
+	
+		ROGUE_NODE_LAYOUT_X_SET(0);
+		ROGUE_NODE_LAYOUT_Y_SET(0);
 	}
 	ROGUE_NODE_DATA_BOOL_SET(0, horizontal);
 	ROGUE_NODE_DATA_BOOL_SET(1, vertical);

@@ -14,25 +14,44 @@
 #define ROGUE_LABEL_SIZE 0.05f
 
 
-void Label_draw(uint32* width, uint32* height)
+void Label_layout(uint32* width, uint32* height)
 {		
 	uint32 charHeight = MIN(*height,ROGUE_WINDOW_HEIGHT*ROGUE_LABEL_SIZE);
 	
 	char* data = ROGUE_NODE_DATA_POINTER;
 
-	ROGUE_DRAW_TEXT(ROGUE_XPTR, ROGUE_YPTR, charHeight, ROGUE_COLOR_TEXT, data);
-	
 	uint32 length = strlen(data);
 
-	*width = length * charHeight/2;
-	*height = charHeight;
+	uint32 lWidth = length * charHeight/2;
+	uint32 lHeight = charHeight;
+
+	ROGUE_NODE_LAYOUT_WIDTH_SET(lWidth);
+	ROGUE_NODE_LAYOUT_HEIGHT_SET(lHeight);
+
+	*width = lWidth;
+	*height = lHeight;
+}
+
+void Label_update()
+{
+
+}
+
+void Label_draw()
+{		
+	char* data = ROGUE_NODE_DATA_POINTER;
+	
+	ROGUE_DRAW_TEXT(ROGUE_XPTR, ROGUE_YPTR, ROGUE_NODE_LAYOUT_HEIGHT, ROGUE_COLOR_TEXT, data);
 }
 
 void Label_set(char* text)
 {
 	if(ROGUE_NODE_TYPE !=  ROGUE_LABEL)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_LABEL);
+		ROGUE_NODE_TYPE_SET(ROGUE_LABEL);	
+		
+		ROGUE_NODE_LAYOUT_X_SET(0);
+		ROGUE_NODE_LAYOUT_Y_SET(0);
 	}
 
 	ROGUE_NODE_DATA_POINTER_SET(text);

@@ -8,7 +8,12 @@
 typedef struct rogue_Node rogue_Node;
 typedef uint8 rogue_NodeType;
 
-typedef void (*DrawFuncPtr)(uint32* width, uint32* height);
+typedef void (*LayoutFuncPtr)(uint32* width, uint32* height);
+typedef void (*UpdateFuncPtr)();
+typedef void (*DrawFuncPtr)();
+
+extern LayoutFuncPtr layoutFuncs[];
+extern UpdateFuncPtr updateFuncs[];
 extern DrawFuncPtr drawFuncs[];
 
 typedef union rogue_NodeData
@@ -21,9 +26,18 @@ typedef union rogue_NodeData
 	Color   c[2];
 } rogue_NodeData;
 
+typedef struct rogue_NodeLayout
+{
+	int32 x;
+	int32 y;
+	uint32 width;
+	uint32 height;
+} rogue_NodeLayout;
+
 typedef struct rogue_Node
 {
 	rogue_NodeType type;
+	rogue_NodeLayout layout;
 	rogue_Node* parent;
 	rogue_Node* firstChild;
 	rogue_Node* lastChild;
@@ -37,6 +51,10 @@ rogue_Node* _Node_create()
 {
 	rogue_Node* node = malloc(sizeof(rogue_Node));
 	node->type = 0;
+	node->layout.x = 0;
+	node->layout.y = 0;
+	node->layout.width = 0;
+	node->layout.height = 0;
 	node->childrenCount = 0;
 	node->parent = NULL;
 	node->firstChild = NULL;
@@ -81,11 +99,31 @@ rogue_Node* currentParent = NULL;
 
 #define ROGUE_NODE_GOTO_NEXT() do{current = current->next;}while(0)
 
-#define ROGUE_NODE_DRAW(cw,ch) do {if(drawFuncs[current->type]) drawFuncs[current->type](cw,ch);}while(0)
+#define ROGUE_NODE_LAYOUT(cw,ch) do {if(layoutFuncs[current->type]) layoutFuncs[current->type](cw,ch);}while(0)
+
+#define ROGUE_NODE_UPDATE() do {if(updateFuncs[current->type]) updateFuncs[current->type]();}while(0)
+
+#define ROGUE_NODE_DRAW() do {if(drawFuncs[current->type]) drawFuncs[current->type]();}while(0)
 
 #define ROGUE_NODE_TYPE current->type
 
 #define ROGUE_NODE_TYPE_SET(t) do{current->type = t;}while(0)
+
+#define ROGUE_NODE_LAYOUT_X current->layout.x
+
+#define ROGUE_NODE_LAYOUT_X_SET(v) do{current->layout.x = v;}while(0)
+
+#define ROGUE_NODE_LAYOUT_Y current->layout.y
+
+#define ROGUE_NODE_LAYOUT_Y_SET(v) do{current->layout.y = v;}while(0)
+
+#define ROGUE_NODE_LAYOUT_WIDTH current->layout.width
+
+#define ROGUE_NODE_LAYOUT_WIDTH_SET(v) do{current->layout.width = v;}while(0)
+
+#define ROGUE_NODE_LAYOUT_HEIGHT current->layout.height
+
+#define ROGUE_NODE_LAYOUT_HEIGHT_SET(v) do{current->layout.height = v;}while(0)
 
 #define ROGUE_NODE_CHILDRENCOUNT current->childrenCount
 

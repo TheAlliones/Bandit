@@ -41,6 +41,32 @@ rogue_Node* root = NULL;
 #include "widget/slider.h"
 #include "widget/button.h"
 
+LayoutFuncPtr layoutFuncs[] =
+{
+	NULL,
+	Panel_layout,
+	HBox_layout,
+	VBox_layout,
+	CBox_layout,
+	Rect_layout,
+	Label_layout,
+	Slider_layout,
+	Button_layout,
+};
+
+UpdateFuncPtr updateFuncs[] =
+{
+	NULL,
+	Panel_update,
+	HBox_update,
+	VBox_update,
+	CBox_update,
+	Rect_update,
+	Label_update,
+	Slider_update,
+	Button_update,
+};
+
 DrawFuncPtr drawFuncs[] =
 {
 	NULL,
@@ -85,7 +111,9 @@ void rogue_end()
 
 	renderBegin(window->renderContext);
 
-	ROGUE_NODE_DRAW(&width, &height);
+	ROGUE_NODE_LAYOUT(&width, &height);
+	ROGUE_NODE_UPDATE();
+	ROGUE_NODE_DRAW();
 
 	renderEnd(window->renderContext);
 }
