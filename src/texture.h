@@ -22,7 +22,7 @@ void Texture_destroy(Texture* texture);
 
 #endif /* TEXTURE_H */
 
-#define TEXTURE_IMPLEMENTATION
+//#define TEXTURE_IMPLEMENTATION
 #ifdef TEXTURE_IMPLEMENTATION
 
 #include "arena.h"

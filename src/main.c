@@ -70,8 +70,10 @@ bool32 render(Window* window)
 		rogue_Label("Cool Button");
 		rogue_CBox_end();
 		rogue_Button_end();
-	
+
+		rogue_CBox_begin(true, false);
 		if(rogue_ButtonL("click me !")) printf("Never Gonne Give You Up!\n");
+		rogue_CBox_end();
 	}
 	rogue_VBox_end();
 	rogue_Panel_end();
