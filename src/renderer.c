@@ -41,6 +41,7 @@ RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height
 	
 	ctx->width = width;
 	ctx->height = height;
+	ctx->sizeChanged = true;
 	//Queue
 	RenderContext_addRectQueue(ctx, arena, 256);
 	RenderContext_addTextQueue(ctx, arena, 256);
@@ -78,6 +79,7 @@ void RenderContext_resize(RenderContext* ctx, uint32 width, uint32 height)
 {
 	ctx->width = width;
 	ctx->height = height;
+	ctx->sizeChanged = true;
 
 	glViewport(0,0,width,height);
 
@@ -158,7 +160,9 @@ bool32 RenderContext_endDraw(RenderContext* ctx)
 		if(RQueue_changed(tqueue)) changed = true;
 		tqueue = tqueue->next;
 	}
-	if(!changed) return false;
+	if(!changed && !ctx->sizeChanged) return false;
+	
+	ctx->sizeChanged = false;
 
 	glClearDepth(0.0);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

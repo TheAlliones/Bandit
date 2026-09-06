@@ -49,39 +49,6 @@ void HBox_layout(uint32* width, uint32* height)
 	*width = usedWidth;
 }
 
-
-void HBox_update()
-{	
-	uint32 sXPtr = ROGUE_XPTR;
-	uint32 sYPtr = ROGUE_YPTR;
-
-	uint32 childrenCount = ROGUE_NODE_CHILDRENCOUNT;
-	
-	uint32 padding = MIN(ROGUE_WINDOW_WIDTH,ROGUE_WINDOW_HEIGHT) * ROGUE_HBOX_PADDING;
-	
-	if(childrenCount <= 0) return;
-
-	ROGUE_NODE_GOTO_CHILD();
-
-	for(uint32 c = 0; c < childrenCount; ++c)
-	{
-		ROGUE_NODE_UPDATE();
-			
-		ROGUE_XPTR_ADD(ROGUE_NODE_LAYOUT_WIDTH);
-		ROGUE_XPTR_ADD(padding);
-		
-		ROGUE_YPTR_SET(sYPtr);
-	
-		ROGUE_NODE_GOTO_NEXT();
-	}
-
-	ROGUE_NODE_GOTO_PARENT();	
-
-	ROGUE_XPTR_SET(sXPtr);
-	ROGUE_YPTR_SET(sYPtr);
-}
-
-
 void HBox_draw()
 {	
 	uint32 sXPtr = ROGUE_XPTR;
@@ -116,9 +83,6 @@ void HBox_set()
 	if(ROGUE_NODE_TYPE != ROGUE_HBOX)
 	{
 		ROGUE_NODE_TYPE_SET(ROGUE_HBOX);	
-		
-		ROGUE_NODE_LAYOUT_X_SET(0);
-		ROGUE_NODE_LAYOUT_Y_SET(0);
 	}
 }
 

@@ -15,6 +15,7 @@ typedef struct RenderContext
 {
 	uint32 width;
 	uint32 height;
+	bool32 sizeChanged;
 
 	Mesh* mesh;
 	Shader* rectShader;

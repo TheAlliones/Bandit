@@ -26,20 +26,20 @@ rogue_Node* root = NULL;
 #define ROGUE_PANEL			1
 #define ROGUE_HBOX			2
 #define ROGUE_VBOX			3
-#define ROGUE_CBOX			4
-#define ROGUE_RECT	  		5
-#define ROGUE_LABEL 		6
-#define ROGUE_SLIDER		7
-#define ROGUE_BUTTON		8
+#define ROGUE_RECT	  		4
+#define ROGUE_LABEL 		5
+#define ROGUE_SLIDER		6
+#define ROGUE_BUTTON		7
+#define ROGUE_TESTER		8
 
 #include "widget/panel.h"
 #include "widget/hbox.h"
 #include "widget/vbox.h"
-#include "widget/cbox.h"
 #include "widget/rect.h"
 #include "widget/label.h"
 #include "widget/slider.h"
 #include "widget/button.h"
+#include "widget/tester.h"
 
 LayoutFuncPtr layoutFuncs[] =
 {
@@ -47,24 +47,11 @@ LayoutFuncPtr layoutFuncs[] =
 	Panel_layout,
 	HBox_layout,
 	VBox_layout,
-	CBox_layout,
 	Rect_layout,
 	Label_layout,
 	Slider_layout,
 	Button_layout,
-};
-
-UpdateFuncPtr updateFuncs[] =
-{
-	NULL,
-	Panel_update,
-	HBox_update,
-	VBox_update,
-	CBox_update,
-	Rect_update,
-	Label_update,
-	Slider_update,
-	Button_update,
+	Tester_layout,
 };
 
 DrawFuncPtr drawFuncs[] =
@@ -73,11 +60,11 @@ DrawFuncPtr drawFuncs[] =
 	Panel_draw,
 	HBox_draw,
 	VBox_draw,
-	CBox_draw,
 	Rect_draw,
 	Label_draw,
 	Slider_draw,
 	Button_draw,
+	Tester_draw,
 };
 
 
@@ -87,12 +74,13 @@ void rogue_begin(Window* win)
 	if(!root)
 	{
 		root = _Node_create();
-		root->type = ROGUE_VBOX;
+		current = root;
+		VBox_set();
 	}
 
 	currentParent = root;
-	root->childrenCount = 0;
-	current = currentParent->firstChild;
+	root->relation.childrenCount = 0;
+	current = currentParent->relation.firstChild;
 }
 
 void rogue_end()
@@ -112,7 +100,6 @@ void rogue_end()
 	renderBegin(window->renderContext);
 
 	ROGUE_NODE_LAYOUT(&width, &height);
-	ROGUE_NODE_UPDATE();
 	ROGUE_NODE_DRAW();
 
 	renderEnd(window->renderContext);
@@ -137,7 +124,7 @@ void rogue_Panel_end()
 	if(!currentParent) return;
 
 	if(currentParent->type != ROGUE_PANEL) return;
-	if(!currentParent->parent) return;
+	if(!currentParent->relation.parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
 }
@@ -161,7 +148,7 @@ void rogue_HBox_end()
 	if(!currentParent) return;
 
 	if(currentParent->type != ROGUE_HBOX) return;
-	if(!currentParent->parent) return;
+	if(!currentParent->relation.parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
 }
@@ -184,34 +171,9 @@ void rogue_VBox_end()
 	if(!currentParent) return;
 
 	if(currentParent->type != ROGUE_VBOX) return;
-	if(!currentParent->parent) return;
+	if(!currentParent->relation.parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
-}
-
-
-
-void rogue_CBox_begin(bool32 horizontal, bool32 vertical)
-{
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-	
-	CBox_set(horizontal, vertical);
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-
-}
-
-void rogue_CBox_end()
-{
-	if(!currentParent) return;
-
-	if(currentParent->type != ROGUE_CBOX) return;
-	if(!currentParent->parent) return;
-	
-	ROGUE_NODE_GOTO_PARENT();
-
 }
 
 
@@ -268,7 +230,7 @@ void rogue_Button_end()
 	if(!currentParent) return;
 
 	if(currentParent->type != ROGUE_BUTTON) return;
-	if(!currentParent->parent) return;
+	if(!currentParent->relation.parent) return;
 	
 	ROGUE_NODE_GOTO_PARENT();
 }
@@ -290,3 +252,14 @@ bool32 rogue_ButtonL(char* text)
 
 	return value;
 }
+
+void rogue_Tester(uint32 width, uint32 height)
+{
+	if(!currentParent) return;
+	
+	ROGUE_NODE_MAKE_NEXT();
+
+	Tester_set(width,height);
+}
+
+

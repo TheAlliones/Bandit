@@ -32,11 +32,6 @@ void Label_layout(uint32* width, uint32* height)
 	*height = lHeight;
 }
 
-void Label_update()
-{
-
-}
-
 void Label_draw()
 {		
 	char* data = ROGUE_NODE_DATA_POINTER;
@@ -49,9 +44,6 @@ void Label_set(char* text)
 	if(ROGUE_NODE_TYPE !=  ROGUE_LABEL)
 	{
 		ROGUE_NODE_TYPE_SET(ROGUE_LABEL);	
-		
-		ROGUE_NODE_LAYOUT_X_SET(0);
-		ROGUE_NODE_LAYOUT_Y_SET(0);
 	}
 
 	ROGUE_NODE_DATA_POINTER_SET(text);

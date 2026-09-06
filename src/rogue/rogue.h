@@ -17,9 +17,6 @@ void rogue_HBox_end();
 void rogue_VBox_begin();
 void rogue_VBox_end();
 
-void rogue_CBox_begin(bool32 horizontal, bool32 vertical);
-void rogue_CBox_end();
-
 void rogue_Rect(Color color);
 
 void rogue_Label(char* text);
@@ -29,5 +26,7 @@ float rogue_Slider();
 bool32 rogue_Button_begin();
 void rogue_Button_end();
 bool32 rogue_ButtonL(char* text);
+
+void rogue_Tester(uint32 width, uint32 height);
 
 #endif /* ROGUE_H */

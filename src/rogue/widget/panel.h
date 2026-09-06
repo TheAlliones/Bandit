@@ -33,9 +33,6 @@ void Panel_layout(uint32* width, uint32* height)
 		pHeight += childHeight;
 	}
 
-	ROGUE_NODE_LAYOUT_X_SET(padding);
-	ROGUE_NODE_LAYOUT_Y_SET(padding);
-
 	ROGUE_NODE_LAYOUT_WIDTH_SET(pWidth);
 	ROGUE_NODE_LAYOUT_HEIGHT_SET(pHeight);
 
@@ -43,24 +40,6 @@ void Panel_layout(uint32* width, uint32* height)
 	*height = pHeight;
 }
 
-void Panel_update()
-{		
-	if(ROGUE_NODE_CHILDRENCOUNT > 0)
-	{	
-		ROGUE_XPTR_ADD(ROGUE_NODE_LAYOUT_X);
-		ROGUE_YPTR_ADD(ROGUE_NODE_LAYOUT_Y);
-		
-		ROGUE_NODE_GOTO_CHILD();
-		
-		ROGUE_NODE_UPDATE();
-
-		ROGUE_NODE_GOTO_PARENT();	
-
-		ROGUE_XPTR_ADD(-ROGUE_NODE_LAYOUT_X);
-		ROGUE_YPTR_ADD(-ROGUE_NODE_LAYOUT_Y);
-
-	}
-}
 void Panel_draw()
 {	
 	uint32 savedDepth = ROGUE_DRAW_DEPTH;
@@ -68,17 +47,12 @@ void Panel_draw()
 	
 	if(ROGUE_NODE_CHILDRENCOUNT > 0)
 	{			
-		ROGUE_XPTR_ADD(ROGUE_NODE_LAYOUT_X);
-		ROGUE_YPTR_ADD(ROGUE_NODE_LAYOUT_Y);
-		
 		ROGUE_NODE_GOTO_CHILD();
 		
 		ROGUE_NODE_DRAW();
 
 		ROGUE_NODE_GOTO_PARENT();
 	
-		ROGUE_XPTR_ADD(-ROGUE_NODE_LAYOUT_X);
-		ROGUE_YPTR_ADD(-ROGUE_NODE_LAYOUT_Y);
 	}
 
 	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, ROGUE_NODE_LAYOUT_WIDTH, ROGUE_NODE_LAYOUT_HEIGHT, 5, ROGUE_COLOR_SECONDARY);

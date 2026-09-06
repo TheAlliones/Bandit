@@ -14,11 +14,6 @@ void Rect_layout(uint32* width, uint32* height)
 	ROGUE_NODE_LAYOUT_HEIGHT_SET(*height);
 }
 
-void Rect_update()
-{
-
-}
-
 void Rect_draw()
 {
 	Color* data = ROGUE_NODE_DATA_COLOR(0);
@@ -31,9 +26,6 @@ void Rect_set(Color color)
 	if(ROGUE_NODE_TYPE != ROGUE_RECT)
 	{
 		ROGUE_NODE_TYPE_SET(ROGUE_RECT);
-	
-		ROGUE_NODE_LAYOUT_X_SET(0);
-		ROGUE_NODE_LAYOUT_Y_SET(0);
 	}
 
 	ROGUE_NODE_DATA_COLOR_SET(0,color);
