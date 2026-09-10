@@ -21,10 +21,14 @@ typedef uint8 rogue_NodeType;
 
 typedef struct rogue_NodeLayout
 {
+	int32 x;
+	int32 y;
 	uint32 width;
 	uint32 height;
 	uint32 childrenWidth;
 	uint32 childrenHeight;
+	uint32 padding;
+	uint32 spacing;
 } rogue_NodeLayout;
 
 typedef struct rogue_NodeRelation
@@ -34,10 +38,11 @@ typedef struct rogue_NodeRelation
 	rogue_Node* lastChild;
 	rogue_Node* next;
 	uint32 childrenCount;
+	uint32 childIndex;
 } rogue_NodeRelation;
 
-#define ROGUE_STYLE_DIRECTION_VERTICAL		0
-#define ROGUE_STYLE_DIRECTION_HORIZONTAL	1
+#define ROGUE_STYLE_DIRECTION_HORIZONTAL	0
+#define ROGUE_STYLE_DIRECTION_VERTICAL		1
 
 #define ROGUE_STYLE_LAYOUT_FRONT			0
 #define ROGUE_STYLE_LAYOUT_BACK				1
@@ -64,11 +69,11 @@ rogue_NodeStyle defaultStyle =
 {
 	.hGrow = 100,
 	.vGrow = 100,
-	.padding = 5,
+	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
-	.spacing = 3,
+	.spacing = 5,
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
 typedef union rogue_NodeData
@@ -137,6 +142,7 @@ rogue_Node* _Node_create()
 		current = current->relation.next;\
 	}\
 	current->relation.parent = currentParent;\
+	current->relation.childIndex = currentParent->relation.childrenCount;\
 	currentParent->relation.childrenCount++;\
 }while(0)\
 

@@ -34,12 +34,15 @@ bool32 render(Window* window)
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);
+	
+	rogue_Rect(cyan);
+	
+	rogue_VBox_begin();
+		
+	rogue_Rect(cyan);
+	rogue_Rect(cyan);
 
-	rogue_Tester(120,50);
-	rogue_Tester(30,30);
-	rogue_Tester(100,140);
-	rogue_Tester(200,200);
-
+	rogue_VBox_end();
 
 	rogue_end();
 	
