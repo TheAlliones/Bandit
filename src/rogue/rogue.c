@@ -108,8 +108,6 @@ void rogue_end()
 	current = root;
 	currentParent = NULL;
 	
-	rogue_Node* iChild;
-
 	uint32 availableWidth;
 	uint32 availableHeight;
 	
@@ -124,32 +122,137 @@ void rogue_end()
 	current->layout.width = window->width;
 	current->layout.height = window->height;
 
-	goto layout_node_fromroot;
+	goto layout_root_start;
 
-layout_node:
+layout_firstloop:
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && !(current->style->width.type)) goto layout_firstloop_grow;
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && !(current->style->height.type)) goto layout_firstloop_grow;
+
+	goto layout_firstloop_fixed;
+
+layout_firstloop_fixed:	
+	if(current->style->width.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.width = currentParent->layout.width - (2 * currentParent->layout.padding);
+	}
+	if(current->style->width.type == ROGUE_SIZE_PIXEL)
+	{
+		current->layout.width = current->style->width.value;
+	}
+	
+	if(current->style->height.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.height = currentParent->layout.height - (2 * currentParent->layout.padding);
+	}
+	if(current->style->height.type == ROGUE_SIZE_PIXEL)
+	{
+		current->layout.height = current->style->height.value;
+	}
+	
+	currentParent->layout.childrenWidth = 
+		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+			(currentParent->layout.childrenWidth + current->layout.width) :
+		MAX(currentParent->layout.childrenWidth , current->layout.height);	
+
+	currentParent->layout.childrenHeight = 
+		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
+			(currentParent->layout.childrenHeight + current->layout.height) :
+		MAX(currentParent->layout.childrenHeight , current->layout.height);
+
+	goto layout_firstloop_same;
+
+layout_firstloop_grow:
+	currentParent->layout.totalGrow += current->style->grow;
+	
+	if(current->relation.next) goto layout_firstloop_next_next;
+	
+	goto layout_firstloop_next_loop;
+
+layout_firstloop_same:
+	current->layout.padding = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->spacing / 1000.0f);
+	current->layout.totalGrow = 0;
+
+	totalWidthSpacing  = 
+		(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
+		(0);
+	totalHeightSpacing = 
+		(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL ?
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
+		0);
+
+	current->layout.childrenWidth = totalWidthSpacing;
+	current->layout.childrenHeight = totalHeightSpacing;
+	
+	if(current->relation.childrenCount > 0) goto layout_firstloop_next_firstchild;
+	if(current->relation.next) 				goto layout_firstloop_next_next;
+	goto layout_firstloop_next_loop;
+
+layout_firstloop_next_firstchild:
+	currentParent = current;
+	current = current->relation.firstChild;
+	goto layout_firstloop;
+
+layout_firstloop_next_next:	
+	current = current->relation.next;
+	goto layout_firstloop;
+
+layout_firstloop_next_loop:
+	if(currentParent) current = currentParent->relation.firstChild;
+	goto layout_secondloop;
+
+layout_secondloop:
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && !(current->style->width.type)) goto layout_secondloop_grow_horizontal;
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && !(current->style->height.type)) goto layout_secondloop_grow_vertical;
+
+	goto layout_secondloop_fixed;
+
+layout_secondloop_fixed:	
+	if(current->relation.next) goto layout_secondloop_next_next;
+	goto layout_secondloop_finished;
+
+layout_secondloop_grow_horizontal:	
 	availableWidth = 
-		currentParent->layout.width - 
-			((2 * currentParent->layout.padding) + 
-			 	((currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
-					(currentParent->layout.childrenWidth):
-				(0)));
+		currentParent->layout.width - ((2 * currentParent->layout.padding) + (currentParent->layout.childrenWidth));
+	if(current->style->width.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.width = (availableWidth * current->style->grow) / currentParent->layout.totalGrow;
+	}
 	
+	if(current->style->height.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.height = currentParent->layout.height - (2 * currentParent->layout.padding);
+	}
+	if(current->style->height.type == ROGUE_SIZE_PIXEL)
+	{
+		current->layout.height = current->style->height.value;
+	}
+
+	goto layout_secondloop_same;
+
+layout_secondloop_grow_vertical:	
 	availableHeight = 
-		currentParent->layout.height - 
-			((2 * currentParent->layout.padding) + 
-			 	((currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
-					(currentParent->layout.childrenHeight):
-				(0)));
+		currentParent->layout.height - ((2 * currentParent->layout.padding) + (currentParent->layout.childrenHeight));
+
+	if(current->style->width.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.width = currentParent->layout.width - (2 * currentParent->layout.padding);
+	}
+	if(current->style->width.type == ROGUE_SIZE_PIXEL)
+	{
+		current->layout.width = current->style->width.value;
+	}
 	
-	current->layout.width = 
-			(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
-				((availableWidth * current->style->grow) / currentParent->layout.totalGrow) : 
-			(availableWidth);
-		
-	current->layout.height = 
-			(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
-				((availableHeight * current->style->grow) / currentParent->layout.totalGrow) : 
-			(availableHeight);
+	if(current->style->height.type == ROGUE_SIZE_GROW)
+	{
+		current->layout.height = (availableHeight * current->style->grow) / currentParent->layout.totalGrow;
+	}
+
+	goto layout_secondloop_same;
+
+layout_secondloop_same:
+	currentParent->layout.totalGrow -= current->style->grow;
 
 	currentParent->layout.childrenWidth = 
 		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
@@ -161,11 +264,11 @@ layout_node:
 			(currentParent->layout.childrenHeight + current->layout.height) :
 		MAX(currentParent->layout.childrenHeight , current->layout.height);
 
-	currentParent->layout.totalGrow -= current->style->grow;
-
-layout_node_fromroot:
+layout_root_start:
 	current->layout.padding = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->padding / 1000.0f);
 	current->layout.spacing = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->spacing / 1000.0f);
+	
+	current->layout.totalGrow = 0;
 
 	totalWidthSpacing  = 
 		(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
@@ -179,40 +282,33 @@ layout_node_fromroot:
 	current->layout.childrenWidth = totalWidthSpacing;
 	current->layout.childrenHeight = totalHeightSpacing;
 
-	iChild = current->relation.firstChild;
-	current->layout.totalGrow = 0;
-	while(iChild)
-	{
-		current->layout.totalGrow += iChild->style->grow;
-		iChild = iChild->relation.next;
-	}
-	
-	if(current->relation.childrenCount > 0) goto layout_next_firstchild;
-	if(current->relation.next) 				goto layout_next_nextchild;
-	if(current->relation.parent)			goto layout_current_finished;
+	if(current->relation.childrenCount > 0) goto layout_secondloop_next_firstchild;
+	if(current->relation.next) 				goto layout_secondloop_next_next;
+	goto layout_secondloop_finished;
 
-	goto layout_finished;
-
-layout_next_firstchild:
+layout_secondloop_next_firstchild:
 	currentParent = current;
 	current = current->relation.firstChild;
-	goto layout_node;
+	goto layout_firstloop;
 
-layout_next_nextchild:
+layout_secondloop_next_next:	
 	current = current->relation.next;
-	goto layout_node;
+	goto layout_secondloop;
 
-layout_current_finished:	
+layout_secondloop_finished:
+	if(!currentParent) goto layout_finished;
+
 	current = currentParent;
 	currentParent = current->relation.parent;
+	goto layout_current_finished;
 
+layout_current_finished:
 	emptySpace =
 		(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
 			(current->layout.width - (current->layout.childrenWidth + 2 * current->layout.padding)) :
 		(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
 			(current->layout.height - (current->layout.childrenHeight + 2 * current->layout.padding)) :
 		(0);
-
 
 	frontSpace =
 		(current->style->layout == ROGUE_STYLE_LAYOUT_FRONT) ?
@@ -252,10 +348,12 @@ layout_current_finished:
 			(current->layout.spacing + emptySpace / (current->relation.childrenCount + 1))
 		: (0);
 
-	if(current->relation.next) 				goto layout_next_nextchild;
-	if(current->relation.parent)			goto layout_current_finished;
+	if(!current->relation.next) goto layout_secondloop_finished;
 
-	goto layout_finished;
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && !(current->style->width.type)) goto layout_secondloop_next_next;
+	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && !(current->style->height.type)) goto layout_secondloop_next_next;
+
+	goto layout_firstloop_next_next;
 
 layout_finished:
 	renderBegin(window->renderContext);
@@ -265,7 +363,7 @@ layout_finished:
 	
 	current->layout.x = 0;
 	current->layout.y = 0;
-	
+
 	goto render_node_fromroot;
 
 render_node:
@@ -336,7 +434,6 @@ render_current_finished:
 
 render_finished:
 	renderEnd(window->renderContext);
-
 }
 
 

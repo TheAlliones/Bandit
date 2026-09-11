@@ -30,32 +30,56 @@ void update(Window* window)
 }
 
 rogue_Style testStyle =
-{
-	.grow = 20,
-	.padding = 10,
+{	
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.expand = true,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.expand = true,
+
+	.grow = 40,
+	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
-	.spacing = 10,
-	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+	.spacing = 15,
+	.layout = ROGUE_STYLE_LAYOUT_PADDED,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
 };
 
-rogue_Style kStyle =
-{
+rogue_Style boxStyle =
+{	
+	.width.value = 100,
+	.width.type = ROGUE_SIZE_PIXEL,
+	.width.expand = true,
+	
+	.height.value = 100,
+	.height.type = ROGUE_SIZE_PIXEL,
+	.height.expand = true,
+
 	.grow = 50,
-	.padding = 10,
+	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
-	.spacing = 10,
+	.spacing = 15,
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
 
-rogue_Style tStyle =
-{
+rogue_Style unusedStyle =
+{	
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.expand = true,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.expand = true,
+
 	.grow = 10,
-	.padding = 10,
+	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
-	.spacing = 10,
+	.spacing = 15,
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
@@ -66,23 +90,24 @@ bool32 render(Window* window)
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);
-
+	
 	rogue_Rect(cyan);
 
 	rogue_Style_begin(&testStyle);
-	
-	rogue_HBox_begin();
+	rogue_VBox_begin();
+	rogue_Style_end();
 
-	rogue_Style_begin(&kStyle);
+	rogue_Style_begin(&boxStyle);
+
 	rogue_Rect(cyan);
-	rogue_Style_begin(&tStyle);
 	rogue_Rect(cyan);
+	rogue_Rect(cyan);
+
+	rogue_Style_end();
 
 	rogue_Generic_end();
 	
-	rogue_Style_begin(&testStyle);
 	rogue_Rect(cyan);
-	rogue_Style_end();
 
 	rogue_end();
 	

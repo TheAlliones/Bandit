@@ -20,19 +20,6 @@ typedef struct rogue_Node rogue_Node;
 
 typedef uint8 rogue_NodeType;
 
-typedef struct rogue_NodeLayout
-{
-	int32 x;
-	int32 y;
-	uint32 width;
-	uint32 height;
-	uint32 childrenWidth;
-	uint32 childrenHeight;
-	uint32 padding;
-	uint32 spacing;
-	uint32 totalGrow;
-} rogue_NodeLayout;
-
 typedef struct rogue_NodeRelation
 {
 	rogue_Node* parent;
@@ -47,6 +34,14 @@ typedef rogue_Style rogue_NodeStyle;
 
 rogue_NodeStyle defaultStyle = 
 {
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.expand = true,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.expand = true,
+	
 	.grow = 10,
 	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
@@ -54,6 +49,20 @@ rogue_NodeStyle defaultStyle =
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
+
+typedef struct rogue_NodeLayout
+{
+	int32 x;
+	int32 y;
+	uint32 width;
+	uint32 height;
+	uint32 childrenWidth;
+	uint32 childrenHeight;
+	uint32 padding;
+	uint32 spacing;
+	uint32 totalGrow;
+} rogue_NodeLayout;
+
 
 typedef union rogue_NodeData
 {
@@ -68,9 +77,9 @@ typedef union rogue_NodeData
 typedef struct rogue_Node
 {
 	rogue_NodeType type;
-	rogue_NodeLayout layout;
 	rogue_NodeRelation relation;
 	rogue_NodeStyle* style;
+	rogue_NodeLayout layout;
 	rogue_NodeData data;
 } rogue_Node;
 

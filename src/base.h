@@ -17,7 +17,8 @@ typedef uint16_t  uint16;
 typedef uint32_t  uint32;
 typedef uint64_t  uint64;
 
-typedef uint8_t	   bool8;
+typedef uint8	   bool8;
+typedef uint16    bool16;
 typedef uint32    bool32;
 
 typedef uint8 Color[4];

@@ -6,6 +6,18 @@
 typedef struct Window Window;
 
 
+#define ROGUE_SIZE_GROW						0
+#define ROGUE_SIZE_PIXEL					1
+#define ROGUE_SIZE_PERCENT_WINDOW			2
+#define ROGUE_SIZE_PERCENT_PARENT			3
+
+typedef struct rogue_Size
+{
+	uint32 value;
+	uint16 type;
+	bool16 expand;
+} rogue_Size;
+
 #define ROGUE_STYLE_DIRECTION_HORIZONTAL	0
 #define ROGUE_STYLE_DIRECTION_VERTICAL		1
 
@@ -21,6 +33,8 @@ typedef struct Window Window;
 
 typedef struct rogue_Style
 {
+	rogue_Size width;
+	rogue_Size height;
 	uint32 grow;
 	uint32 padding;
 	uint32 direction;
