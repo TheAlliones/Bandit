@@ -29,20 +29,60 @@ void update(Window* window)
 	}
 }
 
+rogue_Style testStyle =
+{
+	.grow = 20,
+	.padding = 10,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.spacing = 10,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
+rogue_Style kStyle =
+{
+	.grow = 50,
+	.padding = 10,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.spacing = 10,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
+
+rogue_Style tStyle =
+{
+	.grow = 10,
+	.padding = 10,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.spacing = 10,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
+
 bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);
-	
-	rogue_Rect(cyan);
-	
-	rogue_VBox_begin();
-		
-	rogue_Rect(cyan);
+
 	rogue_Rect(cyan);
 
-	rogue_VBox_end();
+	rogue_Style_begin(&testStyle);
+	
+	rogue_HBox_begin();
+
+	rogue_Style_begin(&kStyle);
+	rogue_Rect(cyan);
+	rogue_Style_begin(&tStyle);
+	rogue_Rect(cyan);
+
+	rogue_Generic_end();
+	
+	rogue_Style_begin(&testStyle);
+	rogue_Rect(cyan);
+	rogue_Style_end();
 
 	rogue_end();
 	

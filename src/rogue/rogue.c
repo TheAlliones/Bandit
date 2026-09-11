@@ -67,6 +67,19 @@ DrawFuncPtr drawFuncs[] =
 };
 
 
+
+void rogue_Style_begin(rogue_Style* style)
+{
+	currentStyle = style;
+}
+
+void rogue_Style_end()
+{
+	currentStyle = &defaultStyle;
+}
+
+
+
 void rogue_begin(Window* win)
 {
 	window = win;
@@ -80,19 +93,23 @@ void rogue_begin(Window* win)
 	currentParent = root;
 	root->relation.childrenCount = 0;
 	current = currentParent->relation.firstChild;
+	
+	currentStyle = &defaultStyle;
 }
 
 void rogue_end()
 {
 	if(!root) return;
 	if(!window) return;
-	
+
 	xPtr = 0;
 	yPtr = 0;
 
 	current = root;
 	currentParent = NULL;
 	
+	rogue_Node* iChild;
+
 	uint32 availableWidth;
 	uint32 availableHeight;
 	
@@ -125,16 +142,14 @@ layout_node:
 				(0)));
 	
 	current->layout.width = 
-		availableWidth/
-			((current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
-				(currentParent->relation.childrenCount - current->relation.childIndex) : 
-			1);
-	
+			(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+				((availableWidth * current->style->grow) / currentParent->layout.totalGrow) : 
+			(availableWidth);
+		
 	current->layout.height = 
-		availableHeight /
-			((current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
-				(currentParent->relation.childrenCount - current->relation.childIndex) :
-			1);
+			(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
+				((availableHeight * current->style->grow) / currentParent->layout.totalGrow) : 
+			(availableHeight);
 
 	currentParent->layout.childrenWidth = 
 		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
@@ -145,6 +160,8 @@ layout_node:
 		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
 			(currentParent->layout.childrenHeight + current->layout.height) :
 		MAX(currentParent->layout.childrenHeight , current->layout.height);
+
+	currentParent->layout.totalGrow -= current->style->grow;
 
 layout_node_fromroot:
 	current->layout.padding = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->padding / 1000.0f);
@@ -161,6 +178,14 @@ layout_node_fromroot:
 
 	current->layout.childrenWidth = totalWidthSpacing;
 	current->layout.childrenHeight = totalHeightSpacing;
+
+	iChild = current->relation.firstChild;
+	current->layout.totalGrow = 0;
+	while(iChild)
+	{
+		current->layout.totalGrow += iChild->style->grow;
+		iChild = iChild->relation.next;
+	}
 	
 	if(current->relation.childrenCount > 0) goto layout_next_firstchild;
 	if(current->relation.next) 				goto layout_next_nextchild;
@@ -315,6 +340,15 @@ render_finished:
 }
 
 
+void rogue_Generic_end()
+{
+	if(!currentParent) return;
+
+	if(!currentParent->relation.parent) return;
+	ROGUE_NODE_GOTO_PARENT();
+}
+
+
 
 void rogue_Panel_begin()
 {	
@@ -358,7 +392,6 @@ void rogue_HBox_end()
 
 	if(currentParent->type != ROGUE_HBOX) return;
 	if(!currentParent->relation.parent) return;
-	
 	ROGUE_NODE_GOTO_PARENT();
 }
 

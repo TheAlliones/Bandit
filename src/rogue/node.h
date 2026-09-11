@@ -1,6 +1,7 @@
 #ifndef ROGUE_NODE_H
 #define ROGUE_NODE_H
 
+#include "rogue.h"
 #include "../base.h"
 
 #include <stdlib.h>
@@ -29,6 +30,7 @@ typedef struct rogue_NodeLayout
 	uint32 childrenHeight;
 	uint32 padding;
 	uint32 spacing;
+	uint32 totalGrow;
 } rogue_NodeLayout;
 
 typedef struct rogue_NodeRelation
@@ -41,34 +43,11 @@ typedef struct rogue_NodeRelation
 	uint32 childIndex;
 } rogue_NodeRelation;
 
-#define ROGUE_STYLE_DIRECTION_HORIZONTAL	0
-#define ROGUE_STYLE_DIRECTION_VERTICAL		1
-
-#define ROGUE_STYLE_LAYOUT_FRONT			0
-#define ROGUE_STYLE_LAYOUT_BACK				1
-#define ROGUE_STYLE_LAYOUT_CENTER			2
-#define ROGUE_STYLE_LAYOUT_SPACED			3
-#define ROGUE_STYLE_LAYOUT_PADDED			4
-
-#define ROGUE_STYLE_ARRANGEMENT_FRONT		0
-#define ROGUE_STYLE_ARRANGEMENT_BACK		1
-#define ROGUE_STYLE_ARRANGEMENT_CENTER		2
-
-typedef struct rogue_NodeStyle
-{
-	uint32 hGrow;
-	uint32 vGrow;
-	uint32 padding;
-	uint32 direction;
-	uint32 spacing;
-	uint32 layout;
-	uint32 arrangment;
-} rogue_NodeStyle;
+typedef rogue_Style rogue_NodeStyle;
 
 rogue_NodeStyle defaultStyle = 
 {
-	.hGrow = 100,
-	.vGrow = 100,
+	.grow = 10,
 	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
 	.spacing = 5,
@@ -97,7 +76,7 @@ typedef struct rogue_Node
 
 rogue_Node* current = NULL;
 rogue_Node* currentParent = NULL;
-
+rogue_NodeStyle* currentStyle = &defaultStyle;
 
 
 
@@ -143,6 +122,7 @@ rogue_Node* _Node_create()
 	}\
 	current->relation.parent = currentParent;\
 	current->relation.childIndex = currentParent->relation.childrenCount;\
+	current->style = currentStyle;\
 	currentParent->relation.childrenCount++;\
 }while(0)\
 
