@@ -7,76 +7,8 @@
 Window* window = NULL;
 rogue_Node* root = NULL;
 
-#define ROGUE_WINDOW_WIDTH window->width
-
-#define ROGUE_WINDOW_HEIGHT window->height
-
-#define	ROGUE_MOUSE_PRESSED(button) Window_isMouseButtonPressed(window, button)
-
-#define	ROGUE_MOUSE_DOWN(button) Window_isMouseButtonDown(window, button)
-
-#define	ROGUE_MOUSE_UP(button) Window_isMouseButtonUp(window, button)
-
-#define	ROGUE_MOUSE_X() Window_getMouseX(window)
-
-#define	ROGUE_MOUSE_Y() Window_getMouseY(window)
-
-#define ROGUE_NONE			__COUTNER__
-#define ROGUE_PANEL			__COUNTER__
-#define ROGUE_HBOX			__COUNTER__
-#define ROGUE_VBOX			__COUNTER__
-#define ROGUE_RECT	  		__COUNTER__
-#define ROGUE_LABEL 		__COUNTER__
-#define ROGUE_SLIDER		__COUNTER__
-#define ROGUE_BUTTON		__COUNTER__
-#define ROGUE_TESTER		__COUNTER__
-
-#include "widget/panel.h"
-#include "widget/hbox.h"
-#include "widget/vbox.h"
-#include "widget/rect.h"
-#include "widget/label.h"
-#include "widget/slider.h"
-#include "widget/button.h"
-#include "widget/tester.h"
-
-LayoutFuncPtr layoutFuncs[] =
-{
-	NULL,
-	Panel_layout,
-	HBox_layout,
-	VBox_layout,
-	Rect_layout,
-	Label_layout,
-	Slider_layout,
-	Button_layout,
-	Tester_layout,
-};
-
-DrawFuncPtr drawFuncs[] =
-{
-	NULL,
-	Panel_draw,
-	HBox_draw,
-	VBox_draw,
-	Rect_draw,
-	Label_draw,
-	Slider_draw,
-	Button_draw,
-	Tester_draw,
-};
-
-
-
-void rogue_Style_begin(rogue_Style* style)
-{
-	currentStyle = style;
-}
-
-void rogue_Style_end()
-{
-	currentStyle = &defaultStyle;
-}
+#define ROGUE_WIDGET_IMPLEMENTATION
+#include "widgets.h"
 
 
 
@@ -87,14 +19,13 @@ void rogue_begin(Window* win)
 	{
 		root = _Node_create();
 		current = root;
-		VBox_set();
+		current->type = ROGUE_PANEL;
+		current->style = &panelDefaultStyle;
 	}
 
 	currentParent = root;
 	root->relation.childrenCount = 0;
 	current = currentParent->relation.firstChild;
-	
-	currentStyle = &defaultStyle;
 }
 
 void rogue_end()
@@ -184,6 +115,10 @@ layout_firstloop_fixed:
 	{
 		current->layout.width = current->style->width.value;
 	}
+	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
+	{
+		current->layout.width = ROGUE_WINDOW_WIDTH * (current->style->width.value / 1000.0f);
+	}
 	
 	if(current->style->height.type == ROGUE_SIZE_GROW)
 	{
@@ -192,7 +127,21 @@ layout_firstloop_fixed:
 	if(current->style->height.type == ROGUE_SIZE_PIXEL)
 	{
 		current->layout.height = current->style->height.value;
+	}	
+	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
+	{
+		current->layout.height = ROGUE_WINDOW_HEIGHT * (current->style->height.value / 1000.0f);
 	}
+
+	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
+	{
+		current->layout.width = current->layout.height * (current->styleData.relativeFactor / 1000.0f) * (current->style->width.value / 1000.0f);
+	}
+	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
+	{
+		current->layout.height = current->layout.width * (current->styleData.relativeFactor / 1000.0f) *(current->style->height.value / 1000.0f);
+	}
+
 	
 	goto layout_firstloop_same;
 
@@ -263,6 +212,16 @@ layout_secondloop_grow_horizontal:
 	{
 		current->layout.height = current->style->height.value;
 	}
+	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
+	{
+		current->layout.height = ROGUE_WINDOW_HEIGHT * (current->style->height.value / 1000.0f);
+	}
+	
+	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
+	{
+		current->layout.height = current->layout.width * (current->styleData.relativeFactor / 1000.0f) * (current->style->height.value / 1000.0f);
+	}
+
 
 	goto layout_secondloop_same;
 
@@ -278,12 +237,20 @@ layout_secondloop_grow_vertical:
 	{
 		current->layout.width = current->style->width.value;
 	}
+	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
+	{
+		current->layout.width = ROGUE_WINDOW_WIDTH * (current->style->width.value / 1000.0f);
+	}
 
 	if(current->style->height.type == ROGUE_SIZE_GROW)
 	{
 		current->layout.height = (availableHeight * current->style->grow) / currentParent->layout.totalGrow;
 	}
-
+	
+	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
+	{
+		current->layout.width = current->layout.height * (current->styleData.relativeFactor / 1000.0f) *(current->style->width.value / 1000.0f);
+	}
 	goto layout_secondloop_same;
 
 layout_secondloop_same:
@@ -404,7 +371,7 @@ layout_finished:
 	
 	current = root;
 	currentParent = NULL;
-	
+
 	current->layout.x = 0;
 	current->layout.y = 0;
 	goto render_node_fromroot;
@@ -440,16 +407,7 @@ render_node:
 	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) current->layout.x += minorFrontSpace;
 
 render_node_fromroot:
-	ROGUE_DRAW_RECT(current->layout.x, current->layout.y, current->layout.width, current->layout.height, 5, ROGUE_COLOR_BORDER);
-	if(!currentParent || (currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && current->layout.hgrows) ||
-		(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && current->layout.vgrows ))
-	{
-		ROGUE_DRAW_RECT(current->layout.x+5, current->layout.y+5, current->layout.width-10, current->layout.height-10, 5, ROGUE_COLOR_PRIMARY);
-	}
-	else
-	{
-		ROGUE_DRAW_RECT(current->layout.x+5, current->layout.y+5, current->layout.width-10, current->layout.height-10, 5, ROGUE_COLOR_SECONDARY);
-	}
+	if(drawFuncs[current->type]) drawFuncs[current->type]();
 
 	if(current->relation.childrenCount > 0) goto render_next_firstchild;
 	if(current->relation.next) 				goto render_next_nextchild;
@@ -488,168 +446,5 @@ render_finished:
 }
 
 
-void rogue_Generic_end()
-{
-	if(!currentParent) return;
-
-	if(!currentParent->relation.parent) return;
-	ROGUE_NODE_GOTO_PARENT();
-}
-
-
-
-void rogue_Panel_begin()
-{	
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	Panel_set();
-
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-}
-
-void rogue_Panel_end()
-{
-	if(!currentParent) return;
-
-	if(currentParent->type != ROGUE_PANEL) return;
-	if(!currentParent->relation.parent) return;
-	
-	ROGUE_NODE_GOTO_PARENT();
-}
-
-
-
-void rogue_HBox_begin()
-{
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	HBox_set();
-
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-}
-
-void rogue_HBox_end()
-{
-	if(!currentParent) return;
-
-	if(currentParent->type != ROGUE_HBOX) return;
-	if(!currentParent->relation.parent) return;
-	ROGUE_NODE_GOTO_PARENT();
-}
-
-
-
-void rogue_VBox_begin()
-{
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-	
-	VBox_set();
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-}
-
-void rogue_VBox_end()
-{
-	if(!currentParent) return;
-
-	if(currentParent->type != ROGUE_VBOX) return;
-	if(!currentParent->relation.parent) return;
-	
-	ROGUE_NODE_GOTO_PARENT();
-}
-
-
-
-void rogue_Rect(Color color)
-{
-	if(!currentParent) return;
-	
-	ROGUE_NODE_MAKE_NEXT();
-
-	Rect_set(color);
-}
-
-
-
-void rogue_Label(char* text)
-{
-	if(!currentParent) return;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	Label_set(text);
-}
-
-
-
-float rogue_Slider()
-{
-	if(!currentParent) return 0;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	return Slider_set();
-}
-
-
-
-bool32 rogue_Button_begin()
-{
-	if(!currentParent) return false;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	bool32 value = Button_set();	
-	
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-	
-	return value;
-}
-
-void rogue_Button_end()
-{	
-	if(!currentParent) return;
-
-	if(currentParent->type != ROGUE_BUTTON) return;
-	if(!currentParent->relation.parent) return;
-	
-	ROGUE_NODE_GOTO_PARENT();
-}
-
-bool32 rogue_ButtonL(char* text)
-{
-	if(!currentParent) return false;
-
-	ROGUE_NODE_MAKE_NEXT();
-
-	bool32 value = Button_set();	
-	
-	ROGUE_NODE_CHILDRENCOUNT_RESET();
-	ROGUE_NODE_GOTO_CHILD();
-	
-	rogue_Label(text);
-
-	ROGUE_NODE_GOTO_PARENT();
-
-	return value;
-}
-
-void rogue_Tester(uint32 width, uint32 height)
-{
-	if(!currentParent) return;
-	
-	ROGUE_NODE_MAKE_NEXT();
-
-	Tester_set(width,height);
-}
 
 

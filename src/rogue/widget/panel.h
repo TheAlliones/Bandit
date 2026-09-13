@@ -1,69 +1,76 @@
 #ifndef ROGUE_PANEL_H
 #define ROGUE_PANEL_H
 
-#include "widget.h"
-#include "../colors.h"
-#include "../../base.h"
+#include "../widgets.h"
 
-#ifndef ROGUE_PANEL
-#define ROGUE_PANEL 0
-#endif /* ROGUE_PANEL */
 
-#define ROGUE_PANEL_PADDING 0.02f	
 
-void Panel_layout(uint32* width, uint32* height)
-{	
-	uint32 padding = MIN(ROGUE_WINDOW_WIDTH,ROGUE_WINDOW_HEIGHT) * ROGUE_PANEL_PADDING;
+rogue_Style panelDefaultStyle =
+{
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.wrap = false,
 	
-	uint32 pWidth = 2*padding;
-	uint32 pHeight = 2*padding;
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.wrap = false,
+	
+	.grow = 10,
+	.padding = 15,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.spacing = 5,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
 
-	if(ROGUE_NODE_CHILDRENCOUNT > 0)
-	{	
-		uint32 childWidth = *width - 2*padding;
-		uint32 childHeight = *height - 2*padding;
 
-		ROGUE_NODE_GOTO_CHILD();
-		
-		ROGUE_NODE_LAYOUT(&childWidth, &childHeight);
-
-		ROGUE_NODE_GOTO_PARENT();
-
-		pWidth += childWidth;
-		pHeight += childHeight;
-	}
-
-	ROGUE_NODE_LAYOUT_WIDTH_SET(pWidth);
-	ROGUE_NODE_LAYOUT_HEIGHT_SET(pHeight);
-
-	*width = pWidth;
-	*height = pHeight;
-}
 
 void Panel_draw()
 {	
-	uint32 savedDepth = ROGUE_DRAW_DEPTH;
-	ROGUE_DRAW_DEPTH_SKIP();
+	ROGUE_DRAW_RECT(
+			current->layout.x, 
+			current->layout.y,
+			current->layout.width,
+			current->layout.height,
+			5,
+			ROGUE_COLOR_BORDER);
 	
-	if(ROGUE_NODE_CHILDRENCOUNT > 0)
-	{			
-		ROGUE_NODE_GOTO_CHILD();
-		
-		ROGUE_NODE_DRAW();
+	ROGUE_DRAW_RECT(
+			current->layout.x+2, 
+			current->layout.y+2,
+			current->layout.width-4,
+			current->layout.height-4,
+			5,
+			ROGUE_COLOR_PRIMARY);
 
-		ROGUE_NODE_GOTO_PARENT();
-	
-	}
-
-	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, ROGUE_NODE_LAYOUT_WIDTH, ROGUE_NODE_LAYOUT_HEIGHT, 5, ROGUE_COLOR_SECONDARY);
 }
 
-void Panel_set()
-{
-	if(ROGUE_NODE_TYPE != ROGUE_PANEL)
+
+
+void rogue_Panel_begin()
+{	
+	if(!currentParent) return;
+
+	ROGUE_NODE_MAKE_NEXT();
+	
+	if(current->type != ROGUE_PANEL)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_PANEL);
+		current->type = ROGUE_PANEL;
 	}
+	
+	current->style = &panelDefaultStyle;
+
+	ROGUE_NODE_GOTO_CHILD();
+}
+
+void rogue_Panel_end()
+{
+	if(!currentParent) return;
+
+	if(currentParent->type != ROGUE_PANEL) return;
+	if(!currentParent->relation.parent) return;
+	
+	ROGUE_NODE_GOTO_PARENT();
 }
 
 #endif /* ROGUE_PANEL_H */

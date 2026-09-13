@@ -1,98 +1,97 @@
 #ifndef ROGUE_BUTTON_H
 #define ROGUE_BUTTON_H
 
-#include "widget.h"
-#include "../colors.h"
-#include "../../base.h"
+#include "../widgets.h"
 
-#ifndef ROGUE_BUTTON
-#define ROGUE_BUTTON 0
-#endif /* ROGUE_BUTTON */
 
-#define ROGUE_BUTTON_PADDING 0.01f	
 
-void Button_layout(uint32* width, uint32* height)
+rogue_Style buttonDefaultStyle =
 {
-	uint32 padding = MIN(ROGUE_WINDOW_WIDTH,ROGUE_WINDOW_HEIGHT) * ROGUE_BUTTON_PADDING;
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.wrap = true,
 	
-	uint32 bWidth = 2*padding;
-	uint32 bHeight = 2*padding;
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.wrap = true,
 	
-	if(ROGUE_NODE_CHILDRENCOUNT > 0)
-	{	
-		uint32 childWidth = *width - 2*padding;
-		uint32 childHeight = *height - 2*padding;
+	.grow = 10,
+	.padding = 10,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.spacing = 5,
+	.layout = ROGUE_STYLE_LAYOUT_CENTER,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
+};
 
-		ROGUE_NODE_GOTO_CHILD();
-		
-		ROGUE_NODE_LAYOUT(&childWidth, &childHeight);
 
-		ROGUE_NODE_GOTO_PARENT();
-
-		bWidth += childWidth;
-		bHeight += childHeight;
-	}
-
-	ROGUE_NODE_LAYOUT_WIDTH_SET(bWidth);
-	ROGUE_NODE_LAYOUT_HEIGHT_SET(bHeight);
-
-	*width = bWidth;
-	*height = bHeight;
-}
 
 void Button_draw()
 {		
 	if(ROGUE_MOUSE_PRESSED(0))
 	{		
-		if((ROGUE_MOUSE_X() >= ROGUE_XPTR) && 
-		   (ROGUE_MOUSE_Y() >= ROGUE_YPTR) &&
-	       (ROGUE_MOUSE_X() <= ROGUE_XPTR + (int32) ROGUE_NODE_LAYOUT_WIDTH) &&
-		   (ROGUE_MOUSE_Y() <= ROGUE_YPTR + (int32) ROGUE_NODE_LAYOUT_HEIGHT))
+		if((ROGUE_MOUSE_X() >= current->layout.x) && 
+		   (ROGUE_MOUSE_Y() >= current->layout.y) &&
+	       (ROGUE_MOUSE_X() <= current->layout.x + (int32) current->layout.width) &&
+		   (ROGUE_MOUSE_Y() <= current->layout.y + (int32) current->layout.height))
 		{
-			ROGUE_NODE_DATA_BOOL_SET(0, true);
-			ROGUE_NODE_DATA_BOOL_SET(1, true);
+			current->data.b[0] = true;
+			current->data.b[1] = true;
 		}
 	}
 	else
 	{
-		ROGUE_NODE_DATA_BOOL_SET(1, false);
+		current->data.b[1] = false;
 	}
 
 	if(ROGUE_MOUSE_UP(0))
 	{
-		ROGUE_NODE_DATA_BOOL_SET(0, false);
+		current->data.b[0] = false;
 	}
 
-	uint32 savedDepth = ROGUE_DRAW_DEPTH;
-	ROGUE_DRAW_DEPTH_SKIP();
-
-
-	if(ROGUE_NODE_CHILDRENCOUNT > 0)
-	{
-		ROGUE_NODE_GOTO_CHILD();
-		
-		ROGUE_NODE_DRAW();
-
-		ROGUE_NODE_GOTO_PARENT();
-	
-	}
-
-	ROGUE_DRAW_RECT_D(savedDepth, ROGUE_XPTR, ROGUE_YPTR, ROGUE_NODE_LAYOUT_WIDTH, ROGUE_NODE_LAYOUT_HEIGHT, 5, (ROGUE_NODE_DATA_BOOL(0) ? ROGUE_COLOR_BORDER : ROGUE_COLOR_HIGHLIGHT));
-
+	ROGUE_DRAW_RECT(
+			current->layout.x,
+			current->layout.y,
+			current->layout.width,
+			current->layout.height,
+			5,
+			(current->data.b[0] ?
+				ROGUE_COLOR_BORDER : 
+				ROGUE_COLOR_HIGHLIGHT));
 }
 
-bool32 Button_set()
+
+
+bool32 rogue_Button_begin()
 {
+	if(!currentParent) return false;
+
+	ROGUE_NODE_MAKE_NEXT();
+	
 	if(ROGUE_NODE_TYPE != ROGUE_BUTTON)
 	{
 		ROGUE_NODE_TYPE_SET(ROGUE_BUTTON);
-
-		ROGUE_NODE_DATA_BOOL_SET(0, false);
-		ROGUE_NODE_DATA_BOOL_SET(1, false);
-
-		return false;
+		
+		current->data.b[0] = true;
+		current->data.b[1] = true;
 	}
-	return ROGUE_NODE_DATA_BOOL(1);
+
+	bool32 value = 	current->data.b[1];
+	
+	current->style = &buttonDefaultStyle;
+
+	ROGUE_NODE_GOTO_CHILD();
+	
+	return value;
+}
+
+void rogue_Button_end()
+{	
+	if(!currentParent) return;
+
+	if(currentParent->type != ROGUE_BUTTON) return;
+	if(!currentParent->relation.parent) return;
+	
+	ROGUE_NODE_GOTO_PARENT();
 }
 
 #endif /* ROGUE_BUTTON_H */

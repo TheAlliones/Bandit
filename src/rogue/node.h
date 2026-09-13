@@ -6,12 +6,9 @@
 
 #include <stdlib.h>
 
-typedef void (*LayoutFuncPtr)(uint32* width, uint32* height);
 typedef void (*DrawFuncPtr)();
 
-extern LayoutFuncPtr layoutFuncs[];
 extern DrawFuncPtr drawFuncs[];
-
 
 
 typedef struct rogue_Node rogue_Node;
@@ -48,6 +45,11 @@ rogue_NodeStyle defaultStyle =
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
+typedef struct rogue_NodeStyleData
+{
+	uint32 relativeFactor;
+} rogue_NodeStyleData;
+
 typedef struct rogue_NodeLayout
 {
 	int32 x;
@@ -66,12 +68,12 @@ typedef struct rogue_NodeLayout
 
 typedef union rogue_NodeData
 {
-	void*   p;
-	float   f[2];
-	bool8   b[8];
-	int32   i[2];
-	uint32  u[2];
-	Color   c[2];
+	void*   p[2];
+	float   f[4];
+	bool16  b[8];
+	int32   i[4];
+	uint32  u[4];
+	Color   c[4];
 } rogue_NodeData;
 
 typedef struct rogue_Node
@@ -79,13 +81,13 @@ typedef struct rogue_Node
 	rogue_NodeType type;
 	rogue_NodeRelation relation;
 	rogue_NodeStyle* style;
+	rogue_NodeStyleData styleData;
 	rogue_NodeLayout layout;
 	rogue_NodeData data;
 } rogue_Node;
 
 rogue_Node* current = NULL;
 rogue_Node* currentParent = NULL;
-rogue_NodeStyle* currentStyle = &defaultStyle;
 
 
 
@@ -103,6 +105,8 @@ rogue_Node* _Node_create()
 
 	node->style = &defaultStyle;
 
+	node->styleData.relativeFactor = 1000;
+
 	node->layout.width = 0;
 	node->layout.height = 0;	
 	node->layout.childrenWidth = 0;
@@ -113,7 +117,8 @@ rogue_Node* _Node_create()
 	node->layout.hgrows = false;
 	node->layout.vgrows = false;
 
-	node->data.p = NULL;
+	node->data.p[0] = NULL;
+	node->data.p[1] = NULL;
 	return node;
 }
 
@@ -140,8 +145,9 @@ rogue_Node* _Node_create()
 		current = current->relation.next;\
 	}\
 	current->relation.parent = currentParent;\
+	current->relation.childrenCount = 0;\
 	current->relation.childIndex = currentParent->relation.childrenCount;\
-	current->style = currentStyle;\
+	current->style = &defaultStyle;\
 	currentParent->relation.childrenCount++;\
 }while(0)\
 

@@ -1,52 +1,57 @@
 #ifndef ROGUE_LABEL_H
 #define ROGUE_LABEL_H
 
-#include "widget.h"
-#include "../../base.h"
-#include "../colors.h"
+#include "../widgets.h"
 
 #include <string.h>
 
-#ifndef ROGUE_LABEL
-#define ROGUE_LABEL 0
-#endif /* ROGUE_LABEL */
-
-#define ROGUE_LABEL_SIZE 0.05f
-
-
-void Label_layout(uint32* width, uint32* height)
-{		
-	uint32 charHeight = MIN(*height,ROGUE_WINDOW_HEIGHT*ROGUE_LABEL_SIZE);
+rogue_Style labelDefaultStyle =
+{
+	.width.value = 1000,
+	.width.type = ROGUE_SIZE_RELATIVE,
+	.width.wrap = false,
 	
-	char* data = ROGUE_NODE_DATA_POINTER;
+	.height.value = 50,
+	.height.type = ROGUE_SIZE_PERCENT_WINDOW,
+	.height.wrap = false,
+	
+	.grow = 10,
+	.padding = 0,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.spacing = 0,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
 
-	uint32 length = strlen(data);
 
-	uint32 lWidth = length * charHeight/2;
-	uint32 lHeight = charHeight;
-
-	ROGUE_NODE_LAYOUT_WIDTH_SET(lWidth);
-	ROGUE_NODE_LAYOUT_HEIGHT_SET(lHeight);
-
-	*width = lWidth;
-	*height = lHeight;
-}
 
 void Label_draw()
 {		
-	char* data = ROGUE_NODE_DATA_POINTER;
+	char* data = current->data.p[0];
 	
-	ROGUE_DRAW_TEXT(ROGUE_XPTR, ROGUE_YPTR, ROGUE_NODE_LAYOUT_HEIGHT, ROGUE_COLOR_TEXT, data);
+	ROGUE_DRAW_TEXT(
+			current->layout.x,
+			current->layout.y,
+			current->layout.height,
+			ROGUE_COLOR_TEXT,
+			data);
 }
 
-void Label_set(char* text)
+void rogue_Label(char* text)
 {
-	if(ROGUE_NODE_TYPE !=  ROGUE_LABEL)
+	if(!currentParent) return;
+
+	ROGUE_NODE_MAKE_NEXT();
+
+	if(current->type !=  ROGUE_LABEL)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_LABEL);	
+		current->type = ROGUE_LABEL;	
 	}
 
-	ROGUE_NODE_DATA_POINTER_SET(text);
+	current->data.p[0] = text;
+	current->styleData.relativeFactor = 500 * strlen(text);
+
+	current->style = &labelDefaultStyle;
 }
 
 #endif /* ROGUE_LABEL_H */

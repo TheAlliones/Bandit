@@ -29,88 +29,54 @@ void update(Window* window)
 	}
 }
 
-rogue_Style testStyle =
-{	
-	.width.value = 0,
-	.width.type = ROGUE_SIZE_GROW,
-	.width.wrap = true,
-
-	.height.value = 0,
-	.height.type = ROGUE_SIZE_GROW,
-	.height.wrap = true,
-
-	.grow = 10,
-	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
-	.spacing = 15,
-	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
-};
-
-rogue_Style boxStyle =
-{	
-	.width.value = 100,
-	.width.type = ROGUE_SIZE_PIXEL,
-	.width.wrap = false,
-
-	.height.value = 100,
-	.height.type = ROGUE_SIZE_PIXEL,
-	.height.wrap = false,
-
-	.grow = 50,
-	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
-	.spacing = 15,
-	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
-};
-
-
-rogue_Style unusedStyle =
-{	
-	.width.value = 0,
-	.width.type = ROGUE_SIZE_GROW,
-	.width.wrap = true,
-	
-	.height.value = 0,
-	.height.type = ROGUE_SIZE_GROW,
-	.height.wrap = true,
-
-	.grow = 10,
-	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
-	.spacing = 15,
-	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
-};
-
-
 bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
 	rogue_begin(window);	
-	
-	
-	rogue_Style_begin(&testStyle);
-	rogue_VBox_begin();	
-	
-	rogue_Style_begin(&boxStyle);
-	rogue_Rect(cyan);
-	rogue_Rect(cyan);
-	rogue_Style_end();
 
-	rogue_Style_begin(&unusedStyle);
-	rogue_VBox_begin();
-	
-	rogue_Style_begin(&boxStyle);
-	rogue_Rect(cyan);
-	rogue_Style_end();
-	
+	rogue_HBox_begin();
 
-	rogue_Generic_end();
-	rogue_Generic_end();
+	rogue_Panel_begin();
 
+	rogue_HBox_begin();
+	rogue_Label("Count: ");
+	rogue_Slider();
+	rogue_Box_end();
+	
+	rogue_HBox_begin();
+	rogue_Label("R: ");
+	rogue_Slider();
+	rogue_Box_end();
+		
+	rogue_HBox_begin();
+	rogue_Label("G: ");
+	rogue_Slider();
+	rogue_Box_end();
+
+	rogue_HBox_begin();
+	rogue_Label("B: ");
+	rogue_Slider();
+	rogue_Box_end();
+
+	rogue_Button_begin();
+	
+	rogue_Label("Click Me!");
+	
+	rogue_Button_end();
+
+	rogue_Panel_begin();
+
+	rogue_Panel_end();
+
+	rogue_Panel_end();
+
+
+	rogue_Panel_begin();
+	
+	rogue_Panel_end();
+	
+	rogue_Box_end();
 
 	rogue_end();
 	
