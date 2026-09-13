@@ -6,8 +6,6 @@
 
 #include <stdlib.h>
 
-
-
 typedef void (*LayoutFuncPtr)(uint32* width, uint32* height);
 typedef void (*DrawFuncPtr)();
 
@@ -36,11 +34,11 @@ rogue_NodeStyle defaultStyle =
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
-	.width.expand = true,
+	.width.wrap = false,
 	
 	.height.value = 0,
 	.height.type = ROGUE_SIZE_GROW,
-	.height.expand = true,
+	.height.wrap = false,
 	
 	.grow = 10,
 	.padding = 15,
@@ -61,6 +59,8 @@ typedef struct rogue_NodeLayout
 	uint32 padding;
 	uint32 spacing;
 	uint32 totalGrow;
+	bool16 hgrows;
+	bool16 vgrows;
 } rogue_NodeLayout;
 
 
@@ -92,17 +92,27 @@ rogue_NodeStyle* currentStyle = &defaultStyle;
 rogue_Node* _Node_create()
 {
 	rogue_Node* node = malloc(sizeof(rogue_Node));
+
 	node->type = 0;
-	node->layout.width = 0;
-	node->layout.height = 0;	
-	node->layout.childrenWidth = 0;
-	node->layout.childrenHeight = 0;
+	
 	node->relation.childrenCount = 0;
 	node->relation.parent = NULL;
 	node->relation.firstChild = NULL;
 	node->relation.lastChild = NULL;
 	node->relation.next = NULL;
+
 	node->style = &defaultStyle;
+
+	node->layout.width = 0;
+	node->layout.height = 0;	
+	node->layout.childrenWidth = 0;
+	node->layout.childrenHeight = 0;
+	node->layout.padding = 0;
+	node->layout.spacing = 0;
+	node->layout.totalGrow = 0;
+	node->layout.hgrows = false;
+	node->layout.vgrows = false;
+
 	node->data.p = NULL;
 	return node;
 }

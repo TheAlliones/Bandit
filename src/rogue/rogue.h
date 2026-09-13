@@ -15,7 +15,7 @@ typedef struct rogue_Size
 {
 	uint32 value;
 	uint16 type;
-	bool16 expand;
+	bool16 wrap;
 } rogue_Size;
 
 #define ROGUE_STYLE_DIRECTION_HORIZONTAL	0

@@ -33,17 +33,17 @@ rogue_Style testStyle =
 {	
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
-	.width.expand = true,
-	
+	.width.wrap = true,
+
 	.height.value = 0,
 	.height.type = ROGUE_SIZE_GROW,
-	.height.expand = true,
+	.height.wrap = true,
 
-	.grow = 40,
+	.grow = 10,
 	.padding = 15,
 	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
 	.spacing = 15,
-	.layout = ROGUE_STYLE_LAYOUT_PADDED,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
 };
 
@@ -51,11 +51,11 @@ rogue_Style boxStyle =
 {	
 	.width.value = 100,
 	.width.type = ROGUE_SIZE_PIXEL,
-	.width.expand = true,
-	
+	.width.wrap = false,
+
 	.height.value = 100,
 	.height.type = ROGUE_SIZE_PIXEL,
-	.height.expand = true,
+	.height.wrap = false,
 
 	.grow = 50,
 	.padding = 15,
@@ -70,15 +70,15 @@ rogue_Style unusedStyle =
 {	
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
-	.width.expand = true,
+	.width.wrap = true,
 	
 	.height.value = 0,
 	.height.type = ROGUE_SIZE_GROW,
-	.height.expand = true,
+	.height.wrap = true,
 
 	.grow = 10,
 	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
 	.spacing = 15,
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
@@ -89,25 +89,28 @@ bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
-	rogue_begin(window);
+	rogue_begin(window);	
 	
-	rogue_Rect(cyan);
-
+	
 	rogue_Style_begin(&testStyle);
-	rogue_VBox_begin();
-	rogue_Style_end();
-
+	rogue_VBox_begin();	
+	
 	rogue_Style_begin(&boxStyle);
-
 	rogue_Rect(cyan);
 	rogue_Rect(cyan);
-	rogue_Rect(cyan);
-
 	rogue_Style_end();
+
+	rogue_Style_begin(&unusedStyle);
+	rogue_VBox_begin();
+	
+	rogue_Style_begin(&boxStyle);
+	rogue_Rect(cyan);
+	rogue_Style_end();
+	
 
 	rogue_Generic_end();
-	
-	rogue_Rect(cyan);
+	rogue_Generic_end();
+
 
 	rogue_end();
 	
