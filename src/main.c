@@ -33,6 +33,12 @@ extern rogue_Style upperStyle;
 extern rogue_Style lowerStyle;
 extern rogue_Style labelStyle;
 
+void canvasDraw (uint32 width, uint32 height)
+{
+	rogue_Canvas_drawRect(20, 20, 30, 30, 2, pink);
+	rogue_Canvas_drawRect(width-50, 20, 30, 30, 2, purple);
+	rogue_Canvas_drawCircle(width/2, height/2, 50, gold);
+}
 
 bool32 render(Window* window)
 {
@@ -86,6 +92,8 @@ bool32 render(Window* window)
 	rogue_Box_end();
 
 	rogue_Panel_begin();
+
+	rogue_Canvas(canvasDraw, clear);
 	
 	rogue_Panel_end();
 	

@@ -78,4 +78,9 @@ float rogue_Slider();
 bool32 rogue_Button_begin();
 void rogue_Button_end();
 
+typedef void (*rogue_CanvasDrawFunc)(uint32 width, uint32 height);
+void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor);
+void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32 roundness, Color color);
+void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color);
+
 #endif /* ROGUE_H */

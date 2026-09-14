@@ -71,8 +71,8 @@ bool32 rogue_Button_begin()
 	{
 		current->type = ROGUE_BUTTON;
 		
-		current->data.b[0] = true;
-		current->data.b[1] = true;
+		current->data.b[0] = false;
+		current->data.b[1] = false;
 	}
 
 	bool32 value = 	current->data.b[1];

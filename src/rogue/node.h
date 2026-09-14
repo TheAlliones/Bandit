@@ -75,12 +75,12 @@ typedef union rogue_NodeData
 
 typedef struct rogue_Node
 {
-	rogue_NodeType type;
 	rogue_NodeRelation relation;
 	rogue_NodeStyle* style;
 	rogue_NodeStyleData styleData;
 	rogue_NodeLayout layout;
 	rogue_NodeData data;
+	rogue_NodeType type;
 } rogue_Node;
 
 

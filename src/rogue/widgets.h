@@ -29,6 +29,7 @@ enum
 	ROGUE_LABEL		= 		__COUNTER__,
 	ROGUE_SLIDER	=		__COUNTER__,
 	ROGUE_BUTTON	=		__COUNTER__,
+	ROGUE_CANVAS	= 		__COUNTER__,
 };
 
 
@@ -41,7 +42,7 @@ enum
 #include "widget/label.h"
 #include "widget/slider.h"
 #include "widget/button.h"
-
+#include "widget/canvas.h"
 
 DrawFuncPtr drawFuncs[] =
 {
@@ -52,6 +53,7 @@ DrawFuncPtr drawFuncs[] =
 	Label_draw,
 	Slider_draw,
 	Button_draw,
+	Canvas_draw,
 };
 
 #endif /* ROGUE_WIDGET_IMPLEMENTATION */
