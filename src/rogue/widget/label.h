@@ -29,7 +29,7 @@ void Label_draw()
 {		
 	char* data = current->data.p[0];
 	
-	ROGUE_DRAW_TEXT(
+	RenderContext_drawTextEx(window->renderContext,
 			current->layout.x,
 			current->layout.y,
 			current->layout.height,
@@ -50,8 +50,8 @@ void rogue_Label(char* text)
 
 	current->data.p[0] = text;
 	current->styleData.relativeFactor = 500 * strlen(text);
-
-	current->style = &labelDefaultStyle;
+	
+	ROGUE_STYLE_APPLY(&labelDefaultStyle);
 }
 
 #endif /* ROGUE_LABEL_H */

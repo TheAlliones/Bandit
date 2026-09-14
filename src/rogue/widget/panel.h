@@ -27,7 +27,7 @@ rogue_Style panelDefaultStyle =
 
 void Panel_draw()
 {	
-	ROGUE_DRAW_RECT(
+	RenderContext_drawRectEx(window->renderContext,
 			current->layout.x, 
 			current->layout.y,
 			current->layout.width,
@@ -35,7 +35,7 @@ void Panel_draw()
 			5,
 			ROGUE_COLOR_BORDER);
 	
-	ROGUE_DRAW_RECT(
+	RenderContext_drawRectEx(window->renderContext,
 			current->layout.x+2, 
 			current->layout.y+2,
 			current->layout.width-4,
@@ -57,8 +57,8 @@ void rogue_Panel_begin()
 	{
 		current->type = ROGUE_PANEL;
 	}
-	
-	current->style = &panelDefaultStyle;
+
+	ROGUE_STYLE_APPLY(&panelDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }

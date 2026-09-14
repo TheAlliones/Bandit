@@ -29,6 +29,11 @@ void update(Window* window)
 	}
 }
 
+extern rogue_Style upperStyle;
+extern rogue_Style lowerStyle;
+extern rogue_Style labelStyle;
+
+
 bool32 render(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
@@ -37,40 +42,48 @@ bool32 render(Window* window)
 
 	rogue_HBox_begin();
 
+	rogue_VBox_begin();
+
+	rogue_Style_apply(&upperStyle);
 	rogue_Panel_begin();
 
 	rogue_HBox_begin();
-	rogue_Label("Count: ");
+	rogue_Label("Count:");
 	rogue_Slider();
 	rogue_Box_end();
 	
 	rogue_HBox_begin();
-	rogue_Label("R: ");
+	rogue_Label("R:    ");
 	rogue_Slider();
 	rogue_Box_end();
 		
 	rogue_HBox_begin();
-	rogue_Label("G: ");
+	rogue_Label("G:    ");
 	rogue_Slider();
 	rogue_Box_end();
 
 	rogue_HBox_begin();
-	rogue_Label("B: ");
+	rogue_Label("B:    ");
 	rogue_Slider();
 	rogue_Box_end();
 
-	rogue_Button_begin();
+	if(rogue_Button_begin()) printf("Hello World!\n");
 	
 	rogue_Label("Click Me!");
 	
 	rogue_Button_end();
 
+	rogue_Panel_end();
+
+	rogue_Style_apply(&lowerStyle);
 	rogue_Panel_begin();
 
+	rogue_Style_apply(&labelStyle);
+	rogue_Label("Test");
+	
 	rogue_Panel_end();
 
-	rogue_Panel_end();
-
+	rogue_Box_end();
 
 	rogue_Panel_begin();
 	

@@ -27,12 +27,12 @@ rogue_Style buttonDefaultStyle =
 
 void Button_draw()
 {		
-	if(ROGUE_MOUSE_PRESSED(0))
+	if(Window_isMouseButtonPressed(window, 0))
 	{		
-		if((ROGUE_MOUSE_X() >= current->layout.x) && 
-		   (ROGUE_MOUSE_Y() >= current->layout.y) &&
-	       (ROGUE_MOUSE_X() <= current->layout.x + (int32) current->layout.width) &&
-		   (ROGUE_MOUSE_Y() <= current->layout.y + (int32) current->layout.height))
+		if((Window_getMouseX(window) >= current->layout.x) && 
+		   (Window_getMouseY(window) >= current->layout.y) &&
+	       (Window_getMouseX(window) <= current->layout.x + (int32) current->layout.width) &&
+		   (Window_getMouseY(window) <= current->layout.y + (int32) current->layout.height))
 		{
 			current->data.b[0] = true;
 			current->data.b[1] = true;
@@ -43,12 +43,12 @@ void Button_draw()
 		current->data.b[1] = false;
 	}
 
-	if(ROGUE_MOUSE_UP(0))
+	if(Window_isMouseButtonUp(window, 0))
 	{
 		current->data.b[0] = false;
 	}
 
-	ROGUE_DRAW_RECT(
+	RenderContext_drawRectEx(window->renderContext,
 			current->layout.x,
 			current->layout.y,
 			current->layout.width,
@@ -67,9 +67,9 @@ bool32 rogue_Button_begin()
 
 	ROGUE_NODE_MAKE_NEXT();
 	
-	if(ROGUE_NODE_TYPE != ROGUE_BUTTON)
+	if(current->type != ROGUE_BUTTON)
 	{
-		ROGUE_NODE_TYPE_SET(ROGUE_BUTTON);
+		current->type = ROGUE_BUTTON;
 		
 		current->data.b[0] = true;
 		current->data.b[1] = true;
@@ -77,7 +77,7 @@ bool32 rogue_Button_begin()
 
 	bool32 value = 	current->data.b[1];
 	
-	current->style = &buttonDefaultStyle;
+	ROGUE_STYLE_APPLY(&buttonDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 	

@@ -26,7 +26,7 @@ rogue_Style rectDefaultStyle =
 
 void Rect_draw()
 {	
-	ROGUE_DRAW_RECT(
+	RenderContext_drawRectEx(window->renderContext,
 			current->layout.x, 
 			current->layout.y,
 			current->layout.width,
@@ -47,10 +47,13 @@ void rogue_Rect(Color color)
 	{
 		current->type = ROGUE_RECT;
 	}
-
-	ROGUE_NODE_DATA_COLOR_SET(0,color);
-
-	current->style = &rectDefaultStyle;
+	
+	current->data.c[0][0] = color[0];
+	current->data.c[0][1] = color[1];
+	current->data.c[0][2] = color[2];
+	current->data.c[0][3] = color[3];
+	
+	ROGUE_STYLE_APPLY(&rectDefaultStyle);
 }
 
 

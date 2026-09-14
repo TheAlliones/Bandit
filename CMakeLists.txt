@@ -5,6 +5,7 @@ set(CMAKE_C_STANDARD 11)
 
 add_executable(app
     src/main.c
+	src/stylesheet.c
 	src/glad.c
 	src/arena.c
 	src/renderer.c

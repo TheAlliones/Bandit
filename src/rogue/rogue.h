@@ -53,6 +53,10 @@ void rogue_end();
 
 
 
+void rogue_Style_apply(rogue_Style* style);
+
+
+
 void rogue_Panel_begin();
 void rogue_Panel_end();
 

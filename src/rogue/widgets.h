@@ -3,27 +3,22 @@
 
 #include "node.h"
 #include "colors.h"
-#include "render.h"
 #include "../base.h"
 #include "../window.h"
+#include "../renderer.h"
 
 extern Window* window;
 
-#define ROGUE_WINDOW_WIDTH window->width
+extern rogue_Node* current;
+extern rogue_Node* currentParent;
 
-#define ROGUE_WINDOW_HEIGHT window->height
-
-#define	ROGUE_MOUSE_PRESSED(button) Window_isMouseButtonPressed(window, button)
-
-#define	ROGUE_MOUSE_DOWN(button) Window_isMouseButtonDown(window, button)
-
-#define	ROGUE_MOUSE_UP(button) Window_isMouseButtonUp(window, button)
-
-#define	ROGUE_MOUSE_X() Window_getMouseX(window)
-
-#define	ROGUE_MOUSE_Y() Window_getMouseY(window)
+extern rogue_Style* userStyle;
 
 
+#define ROGUE_STYLE_APPLY(defaultStyle) do{\
+	current->style = (userStyle) ? (userStyle) : defaultStyle;\
+	userStyle = NULL;\
+}while(0)
 
 enum
 {

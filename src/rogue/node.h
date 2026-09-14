@@ -8,9 +8,6 @@
 
 typedef void (*DrawFuncPtr)();
 
-extern DrawFuncPtr drawFuncs[];
-
-
 typedef struct rogue_Node rogue_Node;
 
 typedef uint8 rogue_NodeType;
@@ -86,10 +83,6 @@ typedef struct rogue_Node
 	rogue_NodeData data;
 } rogue_Node;
 
-rogue_Node* current = NULL;
-rogue_Node* currentParent = NULL;
-
-
 
 rogue_Node* _Node_create()
 {
@@ -156,73 +149,4 @@ rogue_Node* _Node_create()
 #define ROGUE_NODE_GOTO_PARENT() do{current = currentParent; currentParent = current->relation.parent;}while(0)
 
 #define ROGUE_NODE_GOTO_NEXT() do{current = current->relation.next;}while(0)
-
-#define ROGUE_NODE_CHILDRENCOUNT current->relation.childrenCount
-
-#define ROGUE_NODE_CHILDRENCOUNT_RESET() do{current->relation.childrenCount = 0;}while(0)
-
-#define ROGUE_NODE_LAYOUT(cw,ch) do {if(layoutFuncs[current->type]) layoutFuncs[current->type](cw,ch);}while(0)
-
-#define ROGUE_NODE_UPDATE() do {if(updateFuncs[current->type]) updateFuncs[current->type]();}while(0)
-
-#define ROGUE_NODE_DRAW() do {if(drawFuncs[current->type]) drawFuncs[current->type]();}while(0)
-
-#define ROGUE_NODE_TYPE current->type
-
-#define ROGUE_NODE_TYPE_SET(t) do{current->type = t;}while(0)
-
-#define ROGUE_NODE_LAYOUT_WIDTH current->layout.width
-
-#define ROGUE_NODE_LAYOUT_WIDTH_SET(v) do{current->layout.width = v;}while(0)
-
-#define ROGUE_NODE_LAYOUT_HEIGHT current->layout.height
-
-#define ROGUE_NODE_LAYOUT_HEIGHT_SET(v) do{current->layout.height = v;}while(0)
-
-#define ROGUE_NODE_LAYOUT_CHILDRENWIDTH current->layout.childrenWidth
-
-#define ROGUE_NODE_LAYOUT_CHILDRENWIDTH_SET(v) do{current->layout.childrenWidth = v;}while(0)
-
-#define ROGUE_NODE_LAYOUT_CHILDRENHEIGHT current->layout.childrenHeight
-
-#define ROGUE_NODE_LAYOUT_CHILDRENHEIGHT_SET(v) do{current->layout.childrenHeight = v;}while(0)
-
-#define ROGUE_NODE_STYLE_HGROW current->style->hGrow
-
-#define ROGUE_NODE_STYLE_VGROW current->style->vGrow
-
-#define ROGUE_NODE_STYLE_PADDING current->style->padding
-
-#define ROGUE_NODE_STYLE_DIRECTION current->style->direction
-
-#define ROGUE_NODE_STYLE_SPACING current->style->spacing
-
-#define ROGUE_NODE_STYLE_LAYOUT current->style->layout
-
-#define ROGUE_NODE_STYLE_ARRANGEMENT current->style->arrangment
-
-#define ROGUE_NODE_DATA_POINTER current->data.p;
-
-#define ROGUE_NODE_DATA_POINTER_SET(d) do{current->data.p = d;}while(0)
-
-#define ROGUE_NODE_DATA_COLOR(i) &current->data.c[i]
-
-#define ROGUE_NODE_DATA_COLOR_SET(i,d) do{current->data.c[i][0] = d[0];current->data.c[i][1] = d[1];current->data.c[i][2] = d[2];current->data.c[i][3] = d[3];}while(0)
-
-#define ROGUE_NODE_DATA_BOOL(i) current->data.b[i]
-
-#define ROGUE_NODE_DATA_BOOL_SET(i,d) do{current->data.b[i] = d;}while(0)
-
-#define ROGUE_NODE_DATA_FLOAT(i) current->data.f[i]
-
-#define ROGUE_NODE_DATA_FLOAT_SET(i,d) do{current->data.f[i] = d;}while(0)
-
-#define ROGUE_NODE_DATA_INT(i) current->data.i[i]
-
-#define ROGUE_NODE_DATA_INT_SET(i,d) do{current->data.i[i] = d;}while(0)
-
-#define ROGUE_NODE_DATA_UINT(i) current->data.u[i]
-
-#define ROGUE_NODE_DATA_UINT_SET(i,d) do{current->data.u[i] = d;}while(0)
-
 #endif /* ROGUE_NODE_H */

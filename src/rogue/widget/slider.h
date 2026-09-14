@@ -39,17 +39,28 @@ void Slider_draw()
 	uint32 knobX = barX + barWidth * current->data.f[0];
 	uint32 knobY = barY + scale;
 	
-	if(ROGUE_MOUSE_PRESSED(0))
+	if(Window_isMouseButtonPressed(window, 0))
 	{		
-		uint32 ds = SQR(ROGUE_MOUSE_X() - knobX) + SQR(ROGUE_MOUSE_Y() - knobY);
+		uint32 ds = SQR(Window_getMouseX(window) - knobX) + SQR(Window_getMouseY(window) - knobY);
 		current->data.b[4] = MAX(ds <= knobRadius*knobRadius, current->data.b[4]);
 	}
-	if(ROGUE_MOUSE_UP(0)) current->data.b[4] = false;
+	if(Window_isMouseButtonUp(window, 0)) current->data.b[4] = false;
 
-	if(current->data.b[4]) current->data.f[0] = MIN(MAX(ROGUE_MOUSE_X()-(int32)barX,0)/(float)barWidth,1.0f);
+	if(current->data.b[4]) current->data.f[0] = MIN(MAX(Window_getMouseX(window)-(int32)barX,0)/(float)barWidth,1.0f);
 
-	ROGUE_DRAW_RECT(barX, barY, barWidth, barHeight, scale, ROGUE_COLOR_BORDER);
-	ROGUE_DRAW_CIRCLE(knobX, knobY, knobRadius, ROGUE_COLOR_HIGHLIGHT);
+	RenderContext_drawRectEx(window->renderContext,
+		barX,
+		barY,
+		barWidth,
+		barHeight,
+		scale,
+		ROGUE_COLOR_BORDER);
+
+	RenderContext_drawCircle(window->renderContext,
+		knobX,
+		knobY,
+		knobRadius,
+		ROGUE_COLOR_HIGHLIGHT);
 }
 
 
@@ -67,8 +78,8 @@ float rogue_Slider()
 		current->data.f[0] = 0;
 		current->data.b[4] = false;
 	}
-		
-	current->style = &sliderDefaultStyle;
+	
+	ROGUE_STYLE_APPLY(&sliderDefaultStyle);
 
 	return current->data.f[0]; 
 }

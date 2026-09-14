@@ -1,11 +1,16 @@
 #include "rogue.h"
 #include "node.h"
-#include "render.h"
 
 #include "../window.h"
 
 Window* window = NULL;
 rogue_Node* root = NULL;
+
+rogue_Node* current = NULL;
+rogue_Node* currentParent = NULL;
+
+rogue_Style* userStyle = NULL;
+
 
 #define ROGUE_WIDGET_IMPLEMENTATION
 #include "widgets.h"
@@ -32,8 +37,6 @@ void rogue_end()
 {
 	if(!root) return;
 	if(!window) return;
-	xPtr = 0;
-	yPtr = 0;
 
 	current = root;
 	currentParent = NULL;
@@ -117,7 +120,7 @@ layout_firstloop_fixed:
 	}
 	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.width = ROGUE_WINDOW_WIDTH * (current->style->width.value / 1000.0f);
+		current->layout.width = window->width * (current->style->width.value / 1000.0f);
 	}
 	
 	if(current->style->height.type == ROGUE_SIZE_GROW)
@@ -130,7 +133,7 @@ layout_firstloop_fixed:
 	}	
 	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.height = ROGUE_WINDOW_HEIGHT * (current->style->height.value / 1000.0f);
+		current->layout.height = window->height * (current->style->height.value / 1000.0f);
 	}
 
 	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
@@ -139,7 +142,7 @@ layout_firstloop_fixed:
 	}
 	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
 	{
-		current->layout.height = current->layout.width * (current->styleData.relativeFactor / 1000.0f) *(current->style->height.value / 1000.0f);
+		current->layout.height = current->layout.width * (1.0f/(current->styleData.relativeFactor / 1000.0f)) *(current->style->height.value / 1000.0f);
 	}
 
 	
@@ -153,8 +156,8 @@ layout_firstloop_grow:
 	goto layout_firstloop_next_loop;
 
 layout_firstloop_same:
-	current->layout.padding = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->padding / 1000.0f);
-	current->layout.spacing = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->spacing / 1000.0f);
+	current->layout.padding = MIN(window->width, window->height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(window->width, window->height) * (current->style->spacing / 1000.0f);
 	current->layout.totalGrow = 0;
 
 	totalWidthSpacing  = 
@@ -214,12 +217,12 @@ layout_secondloop_grow_horizontal:
 	}
 	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.height = ROGUE_WINDOW_HEIGHT * (current->style->height.value / 1000.0f);
+		current->layout.height = window->height * (current->style->height.value / 1000.0f);
 	}
 	
 	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
 	{
-		current->layout.height = current->layout.width * (current->styleData.relativeFactor / 1000.0f) * (current->style->height.value / 1000.0f);
+		current->layout.height = current->layout.width * (1.0f/(current->styleData.relativeFactor / 1000.0f)) *(current->style->height.value / 1000.0f);
 	}
 
 
@@ -239,7 +242,7 @@ layout_secondloop_grow_vertical:
 	}
 	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.width = ROGUE_WINDOW_WIDTH * (current->style->width.value / 1000.0f);
+		current->layout.width = window->width * (current->style->width.value / 1000.0f);
 	}
 
 	if(current->style->height.type == ROGUE_SIZE_GROW)
@@ -256,8 +259,8 @@ layout_secondloop_grow_vertical:
 layout_secondloop_same:
 	currentParent->layout.totalGrow -= current->style->grow;
 layout_root_start:
-	current->layout.padding = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->padding / 1000.0f);
-	current->layout.spacing = MIN(ROGUE_WINDOW_WIDTH, ROGUE_WINDOW_HEIGHT) * (current->style->spacing / 1000.0f);
+	current->layout.padding = MIN(window->width, window->height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(window->width, window->height) * (current->style->spacing / 1000.0f);
 	
 	current->layout.totalGrow = 0;
 
@@ -367,8 +370,6 @@ layout_current_finished:
 	goto layout_firstloop_next_next;
 
 layout_finished:
-	renderBegin(window->renderContext);
-	
 	current = root;
 	currentParent = NULL;
 
@@ -442,9 +443,12 @@ render_current_finished:
 	goto render_finished;
 
 render_finished:
-	renderEnd(window->renderContext);
+	(void) current;
 }
 
 
 
-
+void rogue_Style_apply(rogue_Style* style)
+{
+	userStyle = style;
+}
