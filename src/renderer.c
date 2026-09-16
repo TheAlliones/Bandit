@@ -37,7 +37,7 @@ const char *textFSource =
 
 RenderContext* RenderContext_create(MemArena* arena, uint32 width, uint32 height)
 {
-	RenderContext* ctx = MemArena_push(arena, sizeof(RenderContext),true);
+	RenderContext* ctx = MemArena_pushZ(arena, sizeof(RenderContext),true);
 	
 	ctx->width = width;
 	ctx->height = height;

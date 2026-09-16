@@ -1,7 +1,9 @@
 #ifndef ROGUE_RECT_H
 #define ROGUE_RECT_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
+
 
 
 rogue_Style rectDefaultStyle =
@@ -26,34 +28,34 @@ rogue_Style rectDefaultStyle =
 
 void Rect_draw()
 {	
-	RenderContext_drawRectEx(window->renderContext,
-			current->layout.x, 
-			current->layout.y,
-			current->layout.width,
-			current->layout.height,
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
 			5,
-			current->data.c[0]);
+			ROGUE_NODE_DATA.c[0]);
 }
 
 
 
 void rogue_Rect(Color color)
 {
-	if(!currentParent) return;
-	
+	if(ROGUE_NODE_NOPARENT) return;
+
 	ROGUE_NODE_MAKE_NEXT();
-	
-	if(current->type != ROGUE_RECT)
+
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
 	{
-		current->type = ROGUE_RECT;
+		ROGUE_NODE_RESET(ROGUE_BUTTON);
 	}
 	
-	current->data.c[0][0] = color[0];
-	current->data.c[0][1] = color[1];
-	current->data.c[0][2] = color[2];
-	current->data.c[0][3] = color[3];
-	
-	ROGUE_STYLE_APPLY(&rectDefaultStyle);
+	ROGUE_NODE_DATA.c[0][0] = color[0];
+	ROGUE_NODE_DATA.c[0][1] = color[1];
+	ROGUE_NODE_DATA.c[0][2] = color[2];
+	ROGUE_NODE_DATA.c[0][3] = color[3];
+
+	ROGUE_NODE_STYLE(&rectDefaultStyle);
 }
 
 

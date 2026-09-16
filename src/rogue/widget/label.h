@@ -1,9 +1,12 @@
 #ifndef ROGUE_LABEL_H
 #define ROGUE_LABEL_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
 
 #include <string.h>
+
+
 
 rogue_Style labelDefaultStyle =
 {
@@ -27,31 +30,31 @@ rogue_Style labelDefaultStyle =
 
 void Label_draw()
 {		
-	char* data = current->data.p[0];
+	char* data = ROGUE_NODE_DATA.p[0];
 	
-	RenderContext_drawTextEx(window->renderContext,
-			current->layout.x,
-			current->layout.y,
-			current->layout.height,
+	ROGUE_DRAW_TEXT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_HEIGHT,
 			ROGUE_COLOR_TEXT,
 			data);
 }
 
 void rogue_Label(char* text)
 {
-	if(!currentParent) return;
+	if(ROGUE_NODE_NOPARENT) false;
 
 	ROGUE_NODE_MAKE_NEXT();
 
-	if(current->type !=  ROGUE_LABEL)
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_LABEL))
 	{
-		current->type = ROGUE_LABEL;	
+		ROGUE_NODE_RESET(ROGUE_LABEL);
 	}
 
-	current->data.p[0] = text;
-	current->styleData.relativeFactor = 500 * strlen(text);
+	ROGUE_NODE_DATA.p[0] = text;
+	ROGUE_NODE_STYLEDATA.relativeFactor = 500 * strlen(text);
 	
-	ROGUE_STYLE_APPLY(&labelDefaultStyle);
+	ROGUE_NODE_STYLE(&labelDefaultStyle);
 }
 
 #endif /* ROGUE_LABEL_H */

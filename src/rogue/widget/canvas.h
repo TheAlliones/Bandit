@@ -1,7 +1,9 @@
 #ifndef ROGUE_CANVAS_H
 #define ROGUE_CANVAS_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
+
 
 
 rogue_Style canvasDefaultStyle =
@@ -25,48 +27,48 @@ rogue_Style canvasDefaultStyle =
 
 
 void Canvas_draw()
-{	
-	RenderContext_drawRectEx(window->renderContext,
-			current->layout.x, 
-			current->layout.y,
-			current->layout.width,
-			current->layout.height,
+{
+	ROGUE_DRAW_RECT(	
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
 			5,
-			current->data.c[2]);
+			ROGUE_NODE_DATA.c[2]);
 
-	if(current->data.p[0])
-		((rogue_CanvasDrawFunc) current->data.p[0])(current->layout.width,current->layout.height);
+	if(ROGUE_NODE_DATA.p[0])
+		((rogue_CanvasDrawFunc) ROGUE_NODE_DATA.p[0])(ROGUE_NODE_WIDTH, ROGUE_NODE_HEIGHT);
 }
 
 
 
 void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor)
 {
-	if(!currentParent) return;
-	
-	ROGUE_NODE_MAKE_NEXT();
-	
-	if(current->type != ROGUE_CANVAS)
-	{
-		current->type = ROGUE_CANVAS;
-	}
-	
-	current->data.p[0] = drawFunc;
+	if(ROGUE_NODE_NOPARENT) return;
 
-	current->data.c[2][0] = clearColor[0];
-	current->data.c[2][1] = clearColor[1];
-	current->data.c[2][2] = clearColor[2];
-	current->data.c[2][3] = clearColor[3];
+	ROGUE_NODE_MAKE_NEXT();
+		
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
+	{
+		ROGUE_NODE_RESET(ROGUE_BUTTON);
+	}	
 	
-	ROGUE_STYLE_APPLY(&canvasDefaultStyle);
+	ROGUE_NODE_DATA.p[0] = drawFunc;
+
+	ROGUE_NODE_DATA.c[2][0] = clearColor[0];
+	ROGUE_NODE_DATA.c[2][1] = clearColor[1];
+	ROGUE_NODE_DATA.c[2][2] = clearColor[2];
+	ROGUE_NODE_DATA.c[2][3] = clearColor[3];
+	
+	ROGUE_NODE_STYLE(&canvasDefaultStyle);
 }
 
 
 void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32 roundness, Color color)
 {
-	RenderContext_drawRectEx(window->renderContext,
-			x + current->layout.x, 
-			y + current->layout.y,
+	ROGUE_DRAW_RECT(
+			x + ROGUE_NODE_X, 
+			y + ROGUE_NODE_Y,
 			width,
 			height,
 			roundness,
@@ -75,9 +77,9 @@ void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32
 
 void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color)
 {
-	RenderContext_drawCircle(window->renderContext,
-			x + current->layout.x, 
-			y + current->layout.y,
+	ROGUE_DRAW_CIRCLE(
+			x + ROGUE_NODE_X, 
+			y + ROGUE_NODE_Y,
 			size,
 			color);
 }

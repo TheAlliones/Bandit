@@ -1,7 +1,8 @@
 #ifndef ROGUE_BUTTON_H
 #define ROGUE_BUTTON_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
 
 
 
@@ -27,34 +28,34 @@ rogue_Style buttonDefaultStyle =
 
 void Button_draw()
 {		
-	if(Window_isMouseButtonPressed(window, 0))
+	if(ROGUE_MOUSE_BUTTON_PRESSED)
 	{		
-		if((Window_getMouseX(window) >= current->layout.x) && 
-		   (Window_getMouseY(window) >= current->layout.y) &&
-	       (Window_getMouseX(window) <= current->layout.x + (int32) current->layout.width) &&
-		   (Window_getMouseY(window) <= current->layout.y + (int32) current->layout.height))
+		if((ROGUE_MOUSE_X >= ROGUE_NODE_X) && 
+		   (ROGUE_MOUSE_Y >= ROGUE_NODE_Y) &&
+	       (ROGUE_MOUSE_X <= ROGUE_NODE_XEND) &&
+		   (ROGUE_MOUSE_Y <= ROGUE_NODE_YEND))
 		{
-			current->data.b[0] = true;
-			current->data.b[1] = true;
+			ROGUE_NODE_DATA.b[0] = true;
+			ROGUE_NODE_DATA.b[1] = true;
 		}
 	}
 	else
 	{
-		current->data.b[1] = false;
+		ROGUE_NODE_DATA.b[1] = false;
 	}
 
-	if(Window_isMouseButtonUp(window, 0))
+	if(ROGUE_MOUSE_BUTTON_UP)
 	{
-		current->data.b[0] = false;
+		ROGUE_NODE_DATA.b[0] = false;
 	}
 
-	RenderContext_drawRectEx(window->renderContext,
-			current->layout.x,
-			current->layout.y,
-			current->layout.width,
-			current->layout.height,
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
 			5,
-			(current->data.b[0] ?
+			(ROGUE_NODE_DATA.b[0] ?
 				ROGUE_COLOR_BORDER : 
 				ROGUE_COLOR_HIGHLIGHT));
 }
@@ -63,21 +64,21 @@ void Button_draw()
 
 bool32 rogue_Button_begin()
 {
-	if(!currentParent) return false;
+	if(ROGUE_NODE_NOPARENT) return false;
 
 	ROGUE_NODE_MAKE_NEXT();
 	
-	if(current->type != ROGUE_BUTTON)
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
 	{
-		current->type = ROGUE_BUTTON;
+		ROGUE_NODE_RESET(ROGUE_BUTTON);
 		
-		current->data.b[0] = false;
-		current->data.b[1] = false;
+		ROGUE_NODE_DATA.b[0] = false;
+		ROGUE_NODE_DATA.b[1] = false;
 	}
 
-	bool32 value = 	current->data.b[1];
+	bool32 value = 	ROGUE_NODE_DATA.b[1];
 	
-	ROGUE_STYLE_APPLY(&buttonDefaultStyle);
+	ROGUE_NODE_STYLE(&buttonDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 	
@@ -86,11 +87,8 @@ bool32 rogue_Button_begin()
 
 void rogue_Button_end()
 {	
-	if(!currentParent) return;
+	if(ROGUE_NODE_INVALIDPARENT(ROGUE_BUTTON)) return;
 
-	if(currentParent->type != ROGUE_BUTTON) return;
-	if(!currentParent->relation.parent) return;
-	
 	ROGUE_NODE_GOTO_PARENT();
 }
 

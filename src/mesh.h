@@ -41,7 +41,7 @@ static const float vertices[] =
 
 Mesh* Mesh_createQuad(MemArena* arena)
 {
-	Mesh* mesh = MemArena_push(arena,sizeof(Mesh),false);
+	Mesh* mesh = MemArena_pushZ(arena,sizeof(Mesh),false);
 	
 	glGenVertexArrays(1,&mesh->vao);		
 	glGenBuffers(1,&mesh->vbo);

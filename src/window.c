@@ -55,7 +55,7 @@ void GLFW_terminate()
 
 Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* name, bool32 decorated)
 {
-	Window* window = MemArena_push(arena, sizeof(Window), false);
+	Window* window = MemArena_pushZ(arena, sizeof(Window), false);
 	window->width = width;
 	window->height = height;
 	window->input = (WindowInput) {0};

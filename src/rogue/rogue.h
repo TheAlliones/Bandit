@@ -3,60 +3,32 @@
 
 #include "../base.h"
 
-typedef struct Window Window;
 
 
-
-#define ROGUE_SIZE_GROW						0
-#define ROGUE_SIZE_PIXEL					1
-#define ROGUE_SIZE_PERCENT_WINDOW			2
-#define ROGUE_SIZE_RELATIVE					3
-
-typedef struct rogue_Size
+//CONTEXT
+typedef struct rogue_Context rogue_Context;
+typedef struct rogue_ContextUpdate
 {
-	uint32 value;
-	uint16 type;
-	bool16 wrap;
-} rogue_Size;
+	uint32 width;
+	uint32 height;
+	int32 mouseX;
+	int32 mouseY;
+	bool32 leftMouseDown;
+} rogue_ContextUpdate;
+
+typedef void* (*rogue_Context_mallocFunc)(void* mallocCtx, uint64 size);
+typedef void (*rogue_Context_updateFunc)(void* updateCtx, rogue_ContextUpdate* update);
+rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc mallocFunc, void* updateCtx, rogue_Context_updateFunc updateFunc);
 
 
 
-#define ROGUE_STYLE_DIRECTION_HORIZONTAL	0
-#define ROGUE_STYLE_DIRECTION_VERTICAL		1
-
-#define ROGUE_STYLE_LAYOUT_FRONT			0
-#define ROGUE_STYLE_LAYOUT_BACK				1
-#define ROGUE_STYLE_LAYOUT_CENTER			2
-#define ROGUE_STYLE_LAYOUT_SPACED			3
-#define ROGUE_STYLE_LAYOUT_PADDED			4
-
-#define ROGUE_STYLE_ARRANGEMENT_FRONT		0
-#define ROGUE_STYLE_ARRANGEMENT_BACK		1
-#define ROGUE_STYLE_ARRANGEMENT_CENTER		2
-
-typedef struct rogue_Style
-{
-	rogue_Size width;
-	rogue_Size height;
-	uint32 grow;
-	uint32 padding;
-	uint32 direction;
-	uint32 spacing;
-	uint32 layout;
-	uint32 arrangment;
-} rogue_Style;
-
-
-
-void rogue_begin(Window* window);
+//ROGUE
+void rogue_begin(rogue_Context* context);
 void rogue_end();
 
 
 
-void rogue_Style_apply(rogue_Style* style);
-
-
-
+//WIDGETS
 void rogue_Panel_begin();
 void rogue_Panel_end();
 
@@ -78,9 +50,53 @@ float rogue_Slider();
 bool32 rogue_Button_begin();
 void rogue_Button_end();
 
+
 typedef void (*rogue_CanvasDrawFunc)(uint32 width, uint32 height);
 void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor);
 void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32 roundness, Color color);
 void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color);
+
+
+
+//STYLE
+#define ROGUE_SIZE_GROW						0
+#define ROGUE_SIZE_PIXEL					1
+#define ROGUE_SIZE_PERCENT_WINDOW			2
+#define ROGUE_SIZE_RELATIVE					3
+
+typedef struct rogue_Size
+{
+	const uint32 value;
+	const uint16 type;
+	const bool16 wrap;
+} rogue_Size;
+
+
+#define ROGUE_STYLE_DIRECTION_HORIZONTAL	0
+#define ROGUE_STYLE_DIRECTION_VERTICAL		1
+
+#define ROGUE_STYLE_LAYOUT_FRONT			0
+#define ROGUE_STYLE_LAYOUT_BACK				1
+#define ROGUE_STYLE_LAYOUT_CENTER			2
+#define ROGUE_STYLE_LAYOUT_SPACED			3
+#define ROGUE_STYLE_LAYOUT_PADDED			4
+
+#define ROGUE_STYLE_ARRANGEMENT_FRONT		0
+#define ROGUE_STYLE_ARRANGEMENT_BACK		1
+#define ROGUE_STYLE_ARRANGEMENT_CENTER		2
+
+typedef struct rogue_Style
+{
+	const rogue_Size width;
+	const rogue_Size height;
+	const uint32 grow;
+	const uint32 padding;
+	const uint32 direction;
+	const uint32 spacing;
+	const uint32 layout;
+	const uint32 arrangment;
+} rogue_Style;
+
+void rogue_Style_apply(rogue_Style* style);
 
 #endif /* ROGUE_H */

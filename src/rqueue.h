@@ -9,7 +9,7 @@ typedef struct RectRQueue RectRQueue;
 typedef struct TextRQueue TextRQueue;
 
 #define RQueue_create(arena, queue, queueType,instanceType, capactiy)do{\
-	queue = MemArena_push(arena, sizeof(queueType) + sizeof(instanceType) * capactiy, false);\
+	queue = MemArena_pushZ(arena, sizeof(queueType) + sizeof(instanceType) * capactiy, false);\
 	queue->capacity = capactiy;\
 	queue->size = 0;\
 	queue->lastSize = 0;\

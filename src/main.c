@@ -5,8 +5,15 @@
 #include "rogue/rogue.h"
 #include "keys.h"
 
-
 #include <stdio.h>
+
+
+
+MemArena* permArena;
+
+rogue_Context* rogue;
+
+
 
 Color clear   = { 51,  51,  51, 255};
 Color purple  = {160,  90, 220, 255};	
@@ -15,23 +22,27 @@ Color gold    = {240, 190,  50, 255};
 Color pink    = {230,  80, 160, 255};
 Color white    = {231,231, 231, 255};
 
-
-void init(Window* window)
-{
-	RenderContext_setClearColor(window->renderContext, clear);
-}
-
-void update(Window* window)
-{
-	if(Window_isKeyDown(window, KEY_ESCAPE))
-	{
-		Window_close(window);
-	}
-}
-
 extern rogue_Style upperStyle;
 extern rogue_Style lowerStyle;
 extern rogue_Style labelStyle;
+
+void* rogueMalloc(void* arena, uint64 size)
+{
+	return MemArena_push(arena, size);
+}
+
+
+void rogueUpdate(void* ctx, rogue_ContextUpdate* update)
+{
+	Window* window = (Window*) ctx;
+
+	update->width = window->width;
+	update->height = window->height;
+	update->mouseX = Window_getMouseX(window);
+	update->mouseY = Window_getMouseY(window);
+	update->leftMouseDown = Window_isMouseButtonDown(window, MOUSE_BUTTON_LEFT);
+
+}
 
 void canvasDraw (uint32 width, uint32 height)
 {
@@ -40,11 +51,27 @@ void canvasDraw (uint32 width, uint32 height)
 	rogue_Canvas_drawCircle(width/2, height/2, 50, gold);
 }
 
-bool32 render(Window* window)
+
+void windowInit(Window* window)
+{
+	RenderContext_setClearColor(window->renderContext, clear);
+
+	rogue = rogue_Context_create(permArena, rogueMalloc, window, rogueUpdate);
+}
+
+void windowUpdate(Window* window)
+{
+	if(Window_isKeyDown(window, KEY_ESCAPE))
+	{
+		Window_close(window);
+	}
+}
+
+bool32 windowRender(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
 	
-	rogue_begin(window);	
+	rogue_begin(rogue);	
 
 	rogue_HBox_begin();
 
@@ -106,13 +133,13 @@ bool32 render(Window* window)
 
 int main(void)
 {
-	MemArena* permArena = MemArena_create(MiB(16));
+	permArena = MemArena_create(MiB(16));
 	
 	GLFW_init();
 	
 	Window* window = Window_create(permArena, 800, 600, "Bandit", true);
 
-	Window_run(window, init, update, render);
+	Window_run(window, windowInit, windowUpdate, windowRender);
 	
 	Window_destroy(window);
 	

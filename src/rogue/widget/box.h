@@ -1,7 +1,8 @@
 #ifndef ROGUE_BOX_H
 #define ROGUE_BOX_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
 
 
 
@@ -41,47 +42,42 @@ rogue_Style vboxDefaultStyle =
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
 };
 
-
-
 void rogue_HBox_begin()
 {	
-	if(!currentParent) return;
+	if(ROGUE_NODE_NOPARENT) return;
 
 	ROGUE_NODE_MAKE_NEXT();
 	
-	if(current->type != ROGUE_BOX)
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_BOX))
 	{
-		current->type = ROGUE_BOX;	
-	}
+		ROGUE_NODE_RESET(ROGUE_BOX);
+    }
 
-	ROGUE_STYLE_APPLY(&hboxDefaultStyle);
+    ROGUE_NODE_STYLE(&hboxDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }
 
 void rogue_VBox_begin()
 {	
-	if(!currentParent) return;
+	if(ROGUE_NODE_NOPARENT) return;
 
 	ROGUE_NODE_MAKE_NEXT();
 	
-	if(current->type != ROGUE_BOX)
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_BOX))
 	{
-		current->type = ROGUE_BOX;	
-	}
+		ROGUE_NODE_RESET(ROGUE_BOX);
+    }
 
-	ROGUE_STYLE_APPLY(&vboxDefaultStyle);
+	ROGUE_NODE_STYLE(&vboxDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }
 
 void rogue_Box_end()
 {
-	if(!currentParent) return;
+	if(ROGUE_NODE_INVALIDPARENT(ROGUE_BOX)) return;
 
-	if(currentParent->type != ROGUE_BOX) return;
-	if(!currentParent->relation.parent) return;
-	
 	ROGUE_NODE_GOTO_PARENT();
 }
 #endif /* ROGUE_BOX_H */

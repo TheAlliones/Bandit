@@ -20,7 +20,7 @@ void MemArena_destroy(MemArena* arena)
 	free(arena);
 }
 
-void* MemArena_push(MemArena* arena, size_t size, bool32 zeroOut)
+void* MemArena_pushZ(MemArena* arena, size_t size, bool32 zeroOut)
 {
 	size_t alignedSize = ALIGN(size); 
 	size_t newPos = arena->pos + alignedSize;
@@ -37,6 +37,23 @@ void* MemArena_push(MemArena* arena, size_t size, bool32 zeroOut)
 		memset(result, 0, size);
 	}
 
+	arena->pos = newPos;
+
+	return result;
+}
+
+void* MemArena_push(MemArena* arena, size_t size)
+{
+	size_t alignedSize = ALIGN(size); 
+	size_t newPos = arena->pos + alignedSize;
+	
+	if(newPos >= arena->capacity)
+	{
+		return NULL;
+	}
+
+	void* result = ((uint8*) arena) + arena->pos;
+	
 	arena->pos = newPos;
 
 	return result;

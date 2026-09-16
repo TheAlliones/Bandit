@@ -1,0 +1,164 @@
+#ifndef ROGUE_INTERNAL_H
+#define ROGUE_INTERNAL_H
+
+#include "rogue.h"
+
+
+
+//COLORS
+#define ROGUE_COLOR_PRIMARY (Color) {22, 23, 33, 255}
+#define ROGUE_COLOR_BORDER (Color) {107, 107, 122, 255}
+#define ROGUE_COLOR_HIGHLIGHT (Color) {171, 168, 178, 255}
+#define ROGUE_COLOR_TEXT (Color) {231, 220, 220, 255}
+
+
+
+//WIDGET REGISTRY
+enum
+{
+	ROGUE_NONE		=		__COUNTER__,
+	ROGUE_PANEL		=		__COUNTER__,
+	ROGUE_BOX		=		__COUNTER__,
+	ROGUE_RECT		=  		__COUNTER__,
+	ROGUE_LABEL		= 		__COUNTER__,
+	ROGUE_SLIDER	=		__COUNTER__,
+	ROGUE_BUTTON	=		__COUNTER__,
+	ROGUE_CANVAS	= 		__COUNTER__,
+};
+
+#define ROGUE_DRAW_NODE_FUNCS {\
+	NULL,\
+	Panel_draw,\
+	NULL,\
+	Rect_draw,\
+	Label_draw,\
+	Slider_draw,\
+	Button_draw,\
+	Canvas_draw,\
+}
+
+
+
+//Context
+extern rogue_Context* rogueContext;
+
+
+typedef struct rogue_Node rogue_Node;
+typedef void (*rogue_NodeDrawFunc)();
+
+
+#define ROGUE_BUTTON_UP 0
+#define ROGUE_BUTTON_PRESSED 1
+#define ROGUE_BUTTON_DOWN 2
+#define ROGUE_BUTTON_RELEASED 3
+
+
+typedef struct rogue_Input
+{
+	//WINDOW
+	uint32 width;
+	uint32 height;
+	//MOUSE
+	int32 mouseX;
+	int32 mouseY;
+	uint32 leftMouseButton;
+}rogue_Input;
+
+
+typedef struct rogue_Context
+{
+	//User Data
+	void* mallocCtx;
+	rogue_Context_mallocFunc mallocFunc;
+	void* updateCtx;
+	rogue_Context_updateFunc updateFunc;
+	rogue_ContextUpdate updateValue;
+	//Internal Data
+	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
+	rogue_Input input;
+	//Node
+	rogue_Node* root;
+	rogue_Node* current;
+	rogue_Node* currentParent;
+	rogue_Style* userStyle;
+}rogue_Context;
+
+void rogue_Context_update();
+
+
+
+//NODE
+typedef uint8 rogue_NodeType;
+
+typedef struct rogue_NodeRelation
+{
+	rogue_Node* parent;
+	rogue_Node* firstChild;
+	rogue_Node* lastChild;
+	rogue_Node* next;
+	uint32 childrenCount;
+	uint32 childIndex;
+} rogue_NodeRelation;
+
+rogue_Style defaultStyle = 
+{
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.wrap = false,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.wrap = false,
+	
+	.grow = 10,
+	.padding = 15,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.spacing = 5,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
+typedef struct rogue_NodeStyleData
+{
+	uint32 relativeFactor;
+} rogue_NodeStyleData;
+
+typedef struct rogue_NodeLayout
+{
+	int32 x;
+	int32 y;
+	uint32 width;
+	uint32 height;
+	uint32 childrenWidth;
+	uint32 childrenHeight;
+	uint32 padding;
+	uint32 spacing;
+	uint32 totalGrow;
+	bool16 hgrows;
+	bool16 vgrows;
+} rogue_NodeLayout;
+
+
+typedef union rogue_NodeData
+{
+	void*   p[2];
+	float   f[4];
+	bool16  b[8];
+	int32   i[4];
+	uint32  u[4];
+	Color   c[4];
+} rogue_NodeData;
+
+typedef struct rogue_Node
+{
+	rogue_NodeRelation relation;
+	rogue_Style* style;
+	rogue_NodeStyleData styleData;
+	rogue_NodeLayout layout;
+	rogue_NodeData data;
+	rogue_NodeType type;
+} rogue_Node;
+
+rogue_Node* rogue_Node_create();
+
+#endif /* ROGUE_INTERNAL_H */

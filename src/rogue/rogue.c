@@ -1,45 +1,130 @@
 #include "rogue.h"
-#include "node.h"
-
-#include "../window.h"
-
-Window* window = NULL;
-rogue_Node* root = NULL;
-
-rogue_Node* current = NULL;
-rogue_Node* currentParent = NULL;
-
-rogue_Style* userStyle = NULL;
-
-
-#define ROGUE_WIDGET_IMPLEMENTATION
-#include "widgets.h"
+#include "internal.h"
+#include "helper.h"
 
 
 
-void rogue_begin(Window* win)
+//REGISTRY
+#include "widget/box.h"
+#include "widget/button.h"
+#include "widget/canvas.h"
+#include "widget/label.h"
+#include "widget/panel.h"
+#include "widget/rect.h"
+#include "widget/slider.h"
+
+
+
+//CONTEXT
+rogue_Context* rogueContext;
+
+rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc mallocFunc, void* updateCtx, rogue_Context_updateFunc updateFunc)
 {
-	window = win;
-	if(!root)
-	{
-		root = _Node_create();
-		current = root;
-		current->type = ROGUE_PANEL;
-		current->style = &panelDefaultStyle;
-	}
+	rogueContext = mallocFunc(mallocCtx, sizeof(rogue_Context));
 
-	currentParent = root;
-	root->relation.childrenCount = 0;
-	current = currentParent->relation.firstChild;
+	*rogueContext = (rogue_Context)
+	{
+		//User Data
+		.mallocCtx = mallocCtx,
+		.mallocFunc = mallocFunc,
+
+		.updateCtx = updateCtx,
+		.updateFunc = updateFunc,
+		
+		.updateValue = (rogue_ContextUpdate){0},
+		
+		//Internatl Data
+		.drawFuncs = ROGUE_DRAW_NODE_FUNCS,
+		.input = (rogue_Input)
+		{
+			.width = 0,
+			.height = 0,
+			.mouseX = 0,
+			.mouseY = 0,
+			.leftMouseButton = ROGUE_BUTTON_UP,
+		},
+
+		//NODE
+		.root = NULL,
+		.current = NULL,
+		.currentParent = NULL,
+		.userStyle = NULL,
+	};
+
+	rogue_Context_update();
+	rogueContext->root = rogue_Node_create();
+	rogueContext->root->type = ROGUE_PANEL;
+	rogueContext->root->style = &panelDefaultStyle;
+
+	return rogueContext;
+}
+
+void rogue_Context_update()
+{
+	rogueContext->updateFunc(rogueContext->updateCtx,&rogueContext->updateValue);
+
+	rogueContext->input.width = rogueContext->updateValue.width;
+	rogueContext->input.height = rogueContext->updateValue.height;
+
+	rogueContext->input.mouseX = rogueContext->updateValue.mouseX;
+	rogueContext->input.mouseY = rogueContext->updateValue.mouseY;	
+	
+	ROGUE_INPUT_BUTTON_UPDATE(rogueContext->input.leftMouseButton, rogueContext->updateValue.leftMouseDown);
+}
+
+
+
+//NODE
+rogue_Node* rogue_Node_create()
+{
+	rogue_Node* node = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node));
+
+	node->type = 0;
+	
+	node->relation.childrenCount = 0;
+	node->relation.parent = NULL;
+	node->relation.firstChild = NULL;
+	node->relation.lastChild = NULL;
+	node->relation.next = NULL;
+
+	node->style = &defaultStyle;
+
+	node->styleData.relativeFactor = 1000;
+
+	node->layout.width = 0;
+	node->layout.height = 0;	
+	node->layout.childrenWidth = 0;
+	node->layout.childrenHeight = 0;
+	node->layout.padding = 0;
+	node->layout.spacing = 0;
+	node->layout.totalGrow = 0;
+	node->layout.hgrows = false;
+	node->layout.vgrows = false;
+
+	node->data.p[0] = NULL;
+	node->data.p[1] = NULL;
+	return node;
+}
+
+
+
+//ROGUE
+void rogue_begin(rogue_Context* ctx)
+{
+	rogueContext = ctx;
+	if(!rogueContext) return;
+
+	rogueContext->currentParent = rogueContext->root;
+	rogueContext->root->relation.childrenCount = 0;
+	rogueContext->current = rogueContext->root->relation.firstChild;
 }
 
 void rogue_end()
 {
-	if(!root) return;
-	if(!window) return;
-
-	current = root;
-	currentParent = NULL;
+	if(!rogueContext) return;
+	
+	rogue_Node* current = rogueContext->root;
+	rogue_Node* currentParent = NULL;
 	
 	uint32 availableWidth;
 	uint32 availableHeight;
@@ -52,8 +137,8 @@ void rogue_end()
 	int32 minorFrontDifference;
 	int32 minorFrontSpace;
 
-	current->layout.width = window->width;
-	current->layout.height = window->height;
+	current->layout.width = rogueContext->input.width;
+	current->layout.height = rogueContext->input.height;
 grows_node:
 	current->layout.hgrows = false;
 	current->layout.vgrows = false;
@@ -99,7 +184,7 @@ grows_node_next:
 	goto grows_node_finished;
 
 grows_finished:
-	current = root;
+	current = rogueContext->root;
 	currentParent = NULL;
 	goto layout_root_start;
 
@@ -120,7 +205,7 @@ layout_firstloop_fixed:
 	}
 	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.width = window->width * (current->style->width.value / 1000.0f);
+		current->layout.width = rogueContext->input.width * (current->style->width.value / 1000.0f);
 	}
 	
 	if(current->style->height.type == ROGUE_SIZE_GROW)
@@ -133,7 +218,7 @@ layout_firstloop_fixed:
 	}	
 	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.height = window->height * (current->style->height.value / 1000.0f);
+		current->layout.height = rogueContext->input.height * (current->style->height.value / 1000.0f);
 	}
 
 	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
@@ -156,8 +241,8 @@ layout_firstloop_grow:
 	goto layout_firstloop_next_loop;
 
 layout_firstloop_same:
-	current->layout.padding = MIN(window->width, window->height) * (current->style->padding / 1000.0f);
-	current->layout.spacing = MIN(window->width, window->height) * (current->style->spacing / 1000.0f);
+	current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->spacing / 1000.0f);
 	current->layout.totalGrow = 0;
 
 	totalWidthSpacing  = 
@@ -217,7 +302,7 @@ layout_secondloop_grow_horizontal:
 	}
 	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.height = window->height * (current->style->height.value / 1000.0f);
+		current->layout.height = rogueContext->input.height * (current->style->height.value / 1000.0f);
 	}
 	
 	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
@@ -242,7 +327,7 @@ layout_secondloop_grow_vertical:
 	}
 	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		current->layout.width = window->width * (current->style->width.value / 1000.0f);
+		current->layout.width = rogueContext->input.width * (current->style->width.value / 1000.0f);
 	}
 
 	if(current->style->height.type == ROGUE_SIZE_GROW)
@@ -259,8 +344,8 @@ layout_secondloop_grow_vertical:
 layout_secondloop_same:
 	currentParent->layout.totalGrow -= current->style->grow;
 layout_root_start:
-	current->layout.padding = MIN(window->width, window->height) * (current->style->padding / 1000.0f);
-	current->layout.spacing = MIN(window->width, window->height) * (current->style->spacing / 1000.0f);
+	current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->spacing / 1000.0f);
 	
 	current->layout.totalGrow = 0;
 
@@ -370,7 +455,7 @@ layout_current_finished:
 	goto layout_firstloop_next_next;
 
 layout_finished:
-	current = root;
+	current = rogueContext->root;
 	currentParent = NULL;
 
 	current->layout.x = 0;
@@ -408,7 +493,8 @@ render_node:
 	if(currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) current->layout.x += minorFrontSpace;
 
 render_node_fromroot:
-	if(drawFuncs[current->type]) drawFuncs[current->type]();
+	rogue_NodeDrawFunc drawFunc = rogueContext->drawFuncs[current->type];
+	if(drawFunc) drawFunc();
 
 	if(current->relation.childrenCount > 0) goto render_next_firstchild;
 	if(current->relation.next) 				goto render_next_nextchild;
@@ -450,5 +536,5 @@ render_finished:
 
 void rogue_Style_apply(rogue_Style* style)
 {
-	userStyle = style;
+	rogueContext->userStyle = style;
 }

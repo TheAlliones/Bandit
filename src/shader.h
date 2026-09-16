@@ -30,7 +30,7 @@ void Shader_setProjection(Shader* shader, float* projection);
 
 Shader* Shader_create(MemArena* arena, const char* vertSrc, const char* fragSrc)
 {
-	Shader* shader = MemArena_push(arena,sizeof(Shader),false);
+	Shader* shader = MemArena_pushZ(arena,sizeof(Shader),false);
 
 	int32 success;
 

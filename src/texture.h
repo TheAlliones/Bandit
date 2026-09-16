@@ -34,7 +34,7 @@ void Texture_destroy(Texture* texture);
 
 Texture* Texture_createFromBitMap(MemArena* arena, uint32 width, uint32 height, uint8* data)
 {
-	Texture* texture = MemArena_push(arena, sizeof(Texture), false);
+	Texture* texture = MemArena_pushZ(arena, sizeof(Texture), false);
 
 	uint32 te;
 	glGenTextures(1, &te);
@@ -59,7 +59,7 @@ Texture* Texture_createFromBitMap(MemArena* arena, uint32 width, uint32 height, 
 Texture* Texture_createFromBitMapFile(MemArena* arena, uint32 width, uint32 height, const char* filePath)
 {
 
-	Texture* texture = MemArena_push(arena, sizeof(Texture), false);
+	Texture* texture = MemArena_pushZ(arena, sizeof(Texture), false);
 	
 	FILE* file = NULL;
 	fopen_s(&file, filePath, "rb");
@@ -74,7 +74,7 @@ Texture* Texture_createFromBitMapFile(MemArena* arena, uint32 width, uint32 heig
     rewind(file);
 
 	size_t mark = arena->pos;
-	uint8* buffer = MemArena_push(arena, size, false);
+	uint8* buffer = MemArena_pushZ(arena, size, false);
 
 	uint64 bytesRead = fread(buffer, 1, size, file);
 	if(bytesRead != width*height)

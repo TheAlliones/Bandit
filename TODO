@@ -1,4 +1,9 @@
-- Dynamic vs Static Draw Queue
 - Rogue:
-  - Widets HashCodes
-  - Persisten Data Storage
+	- rogue_end Cleanup
+	- NodePool
+	- Dynamic vs Static Draw Queue
+  	- Widets HashCodes
+	- Window
+	- TextInput
+	- ScrollPanels
+	- Label relation improvement

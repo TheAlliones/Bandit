@@ -14,7 +14,8 @@ typedef struct MemArena
 MemArena* MemArena_create(size_t capacity);
 void MemArena_destroy(MemArena* arena);
 
-void* MemArena_push(MemArena* arena, size_t size, bool32 zeroOut);
+void* MemArena_pushZ(MemArena* arena, size_t size, bool32 zeroOut);
+void* MemArena_push(MemArena* arena, size_t size);
 void MemArena_clear(MemArena* arena);
 
 

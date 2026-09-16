@@ -1,7 +1,8 @@
 #ifndef ROGUE_PANEL_H
 #define ROGUE_PANEL_H
 
-#include "../widgets.h"
+#include "../internal.h"
+#include "../helper.h"
 
 
 
@@ -27,49 +28,45 @@ rogue_Style panelDefaultStyle =
 
 void Panel_draw()
 {	
-	RenderContext_drawRectEx(window->renderContext,
-			current->layout.x, 
-			current->layout.y,
-			current->layout.width,
-			current->layout.height,
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
 			5,
 			ROGUE_COLOR_BORDER);
-	
-	RenderContext_drawRectEx(window->renderContext,
-			current->layout.x+2, 
-			current->layout.y+2,
-			current->layout.width-4,
-			current->layout.height-4,
+
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X + 2,
+			ROGUE_NODE_Y + 2,
+			ROGUE_NODE_WIDTH - 4,
+			ROGUE_NODE_HEIGHT - 4,
 			5,
 			ROGUE_COLOR_PRIMARY);
-
 }
 
 
 
 void rogue_Panel_begin()
 {	
-	if(!currentParent) return;
+	if(ROGUE_NODE_NOPARENT) return;
 
 	ROGUE_NODE_MAKE_NEXT();
-	
-	if(current->type != ROGUE_PANEL)
+		
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_PANEL))
 	{
-		current->type = ROGUE_PANEL;
+		ROGUE_NODE_RESET(ROGUE_PANEL);
 	}
 
-	ROGUE_STYLE_APPLY(&panelDefaultStyle);
+	ROGUE_NODE_STYLE(&panelDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }
 
 void rogue_Panel_end()
 {
-	if(!currentParent) return;
+	if(ROGUE_NODE_INVALIDPARENT(ROGUE_PANEL)) return;
 
-	if(currentParent->type != ROGUE_PANEL) return;
-	if(!currentParent->relation.parent) return;
-	
 	ROGUE_NODE_GOTO_PARENT();
 }
 
