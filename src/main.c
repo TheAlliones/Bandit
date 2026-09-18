@@ -15,12 +15,12 @@ rogue_Context* rogue;
 
 
 
-Color clear   = { 51,  51,  51, 255};
-Color purple  = {160,  90, 220, 255};	
-Color cyan    = { 50, 200, 220, 255};
-Color gold    = {240, 190,  50, 255};
-Color pink    = {230,  80, 160, 255};
-Color white    = {231,231, 231, 255};
+Color clear   = RGBA(51,  51,  51, 255);
+Color purple  = RGBA(160,  90, 220, 255);	
+Color cyan    = RGBA(50, 200, 220, 255);
+Color gold    = RGBA(240, 190,  50, 255);
+Color pink    = RGBA(230,  80, 160, 255);
+Color white   = RGBA(231,231, 231, 255);
 
 extern rogue_Style upperStyle;
 extern rogue_Style lowerStyle;
@@ -69,10 +69,13 @@ void windowUpdate(Window* window)
 
 bool32 windowRender(Window* window)
 {
-	RenderContext_beginDraw(window->renderContext);
 	
-	rogue_begin(rogue);	
+	RenderContext_beginDraw(window->renderContext);
+	RenderContext_drawRectEx(window->renderContext,20,200,200,200,4,cyan);
+	RenderContext_endDraw(window->renderContext);
 
+	rogue_begin(rogue);	
+	
 	rogue_HBox_begin();
 
 	rogue_VBox_begin();
@@ -125,10 +128,10 @@ bool32 windowRender(Window* window)
 	rogue_Panel_end();
 	
 	rogue_Box_end();
-
-	rogue_end();
 	
-	return RenderContext_endDraw(window->renderContext);
+	rogue_end();
+
+	return true;
 }
 
 int main(void)

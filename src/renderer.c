@@ -146,22 +146,9 @@ void RenderContext_beginDraw(RenderContext* ctx)
 
 bool32 RenderContext_endDraw(RenderContext* ctx)
 {
-	bool32 changed = false;
 	RectRQueue* rqueue = ctx->rectQueues;
 	TextRQueue* tqueue = ctx->textQueues;
 
-	while(rqueue)
-	{
-		if(RQueue_changed(rqueue)) changed = true;
-		rqueue = rqueue->next;
-	}
-	while(tqueue)
-	{
-		if(RQueue_changed(tqueue)) changed = true;
-		tqueue = tqueue->next;
-	}
-	if(!changed && !ctx->sizeChanged) return false;
-	
 	ctx->sizeChanged = false;
 
 	glClearDepth(0.0);
@@ -199,9 +186,9 @@ void RenderContext_setClearColor(RenderContext* ctx, Color color)
 {
 	(void) ctx;
 	float clearColor[3];
-	clearColor[0] = color[0] / 255.0f;
-	clearColor[1] = color[1] / 255.0f;
-	clearColor[2] = color[2] / 255.0f;
+	clearColor[0] = RGBA_R(color) / 255.0f;
+	clearColor[1] = RGBA_G(color) / 255.0f;
+	clearColor[2] = RGBA_B(color) / 255.0f;
 
 	glClearColor(clearColor[0],clearColor[1],clearColor[2], 1.0f);
 }

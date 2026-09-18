@@ -2,8 +2,7 @@
 #define BASE_H	
 
 #include <stdint.h>
-#include <stdio.h>
-
+#include <stdio.h> // IWYU pragma: keep
 
 #define DEBUG_PRINT printf("Debug at line %d in file %s\n",__LINE__,__FILE__); 
 
@@ -21,7 +20,7 @@ typedef uint8	   bool8;
 typedef uint16    bool16;
 typedef uint32    bool32;
 
-typedef uint8 Color[4];
+typedef uint32 Color;
 
 
 #define false 0
@@ -39,4 +38,14 @@ typedef uint8 Color[4];
 
 #define SQR(a) ((a)*(a))
 
+#define RGBA(r, g, b, a) \
+    ((((Color)(r) & 0xFFu) << 24) | \
+     (((Color)(g) & 0xFFu) << 16) | \
+     (((Color)(b) & 0xFFu) <<  8) | \
+     (((Color)(a) & 0xFFu) <<  0)) 
+
+#define RGBA_R(c) (((Color)(c) >> 24) & 0xFFu)
+#define RGBA_G(c) (((Color)(c) >> 16) & 0xFFu)
+#define RGBA_B(c) (((Color)(c) >>  8) & 0xFFu)
+#define RGBA_A(c) (((Color)(c) >>  0) & 0xFFu)
 #endif /* BASE	*/

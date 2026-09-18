@@ -50,10 +50,7 @@ void rogue_Rect(Color color)
 		ROGUE_NODE_RESET(ROGUE_BUTTON);
 	}
 	
-	ROGUE_NODE_DATA.c[0][0] = color[0];
-	ROGUE_NODE_DATA.c[0][1] = color[1];
-	ROGUE_NODE_DATA.c[0][2] = color[2];
-	ROGUE_NODE_DATA.c[0][3] = color[3];
+	ROGUE_NODE_DATA.c[0] = color;
 
 	ROGUE_NODE_STYLE(&rectDefaultStyle);
 }

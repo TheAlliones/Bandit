@@ -58,6 +58,14 @@ void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color);
 
 
 
+//COLORS
+#define ROGUE_COLOR_PRIMARY RGBA(22, 23, 33, 255)
+#define ROGUE_COLOR_BORDER RGBA(107, 107, 122, 255)
+#define ROGUE_COLOR_HIGHLIGHT RGBA(171, 168, 178, 255)
+#define ROGUE_COLOR_TEXT RGBA(231, 220, 220, 255)
+
+
+
 //STYLE
 #define ROGUE_SIZE_GROW						0
 #define ROGUE_SIZE_PIXEL					1

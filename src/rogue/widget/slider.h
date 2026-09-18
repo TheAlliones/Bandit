@@ -42,7 +42,7 @@ void Slider_draw()
 	
 	if(ROGUE_MOUSE_BUTTON_PRESSED)
 	{		
-		uint32 ds = SQR(ROGUE_MOUSE_X - knobX) + SQR(ROGUE_NODE_Y - knobY);
+		uint32 ds = SQR(ROGUE_MOUSE_X - knobX) + SQR(ROGUE_MOUSE_Y - knobY);
 		ROGUE_NODE_DATA.b[4] = MAX(ds <= knobRadius*knobRadius, ROGUE_NODE_DATA.b[4]);
 	}
 	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_NODE_DATA.b[4] = false;

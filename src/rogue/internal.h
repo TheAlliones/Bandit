@@ -5,14 +5,6 @@
 
 
 
-//COLORS
-#define ROGUE_COLOR_PRIMARY (Color) {22, 23, 33, 255}
-#define ROGUE_COLOR_BORDER (Color) {107, 107, 122, 255}
-#define ROGUE_COLOR_HIGHLIGHT (Color) {171, 168, 178, 255}
-#define ROGUE_COLOR_TEXT (Color) {231, 220, 220, 255}
-
-
-
 //WIDGET REGISTRY
 enum
 {
@@ -46,12 +38,11 @@ extern rogue_Context* rogueContext;
 typedef struct rogue_Node rogue_Node;
 typedef void (*rogue_NodeDrawFunc)();
 
-
+//Context - Input
 #define ROGUE_BUTTON_UP 0
 #define ROGUE_BUTTON_PRESSED 1
 #define ROGUE_BUTTON_DOWN 2
 #define ROGUE_BUTTON_RELEASED 3
-
 
 typedef struct rogue_Input
 {
@@ -64,7 +55,39 @@ typedef struct rogue_Input
 	uint32 leftMouseButton;
 }rogue_Input;
 
+//Context - Rendering
+typedef struct rogue_RenderInstance
+{
+	int16	x;
+	int16	y;
+	int16	z;
+	int16	w;
 
+	int16	mx;
+	int16	my;
+	int16	mz;
+	int16	mw;
+
+	uint16 rtl;
+	uint16 rtr;
+	uint16 rbl;
+	uint16 rbr;
+
+	uint32 depth;
+	Color	color;
+} rogue_RenderInstance;
+
+typedef struct rogue_RenderQueue
+{
+	uint32 capacity;
+	uint32 size;
+	bool32 changed;
+	uint32 ssbo;
+} rogue_RenderQueue;
+
+void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, uint32 rtl, uint32 rtr, uint32 rbl, uint32 rbr, Color color);
+
+//Context - Context
 typedef struct rogue_Context
 {
 	//User Data
@@ -76,6 +99,11 @@ typedef struct rogue_Context
 	//Internal Data
 	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
 	rogue_Input input;
+	//Rendering Data
+	uint32 vao;
+	uint32 depth;
+	uint32 rectShader;
+	rogue_RenderQueue* rectQueue;
 	//Node
 	rogue_Node* root;
 	rogue_Node* current;
@@ -83,6 +111,7 @@ typedef struct rogue_Context
 	rogue_Style* userStyle;
 }rogue_Context;
 
+void rogue_Context_createRenderData();
 void rogue_Context_update();
 
 

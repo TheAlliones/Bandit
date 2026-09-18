@@ -60,7 +60,7 @@ typedef struct RectInstance
 {
 	int32 translation[2];
 	uint32 scale[2];
-	uint8 color[4];
+	Color color;
 	uint32 roundness;
 	uint32 depth;
 } RectInstance;
@@ -96,12 +96,9 @@ typedef struct RectRQueue
 		instance->roundness = (r);\
 		(queue)->changed = true;\
 	}\
-	if(instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3])\
+	if(instance->color != (c))\
 	{\
-		instance->color[0] = (c)[0];\
-		instance->color[1] = (c)[1];\
-		instance->color[2] = (c)[2];\
-		instance->color[3] = (c)[3];\
+		instance->color = (c);\
 		(queue)->changed = true;\
 	}\
 	if(instance->depth != (d))\
@@ -116,7 +113,7 @@ typedef struct TextInstance
 {
 	int32 translation[2];
 	uint32 scale[2];
-	uint8 color[4];
+	Color color;
 	uint8 text[4];
 	uint32 depth;
 } TextInstance;
@@ -153,12 +150,9 @@ typedef struct TextRQueue
 			instance->scale[1] = (s);\
 			(queue)->changed = true;\
 		}\
-		if (instance->color[0] != (c)[0] || instance->color[1] != (c)[1] || instance->color[2] != (c)[2] || instance->color[3] != (c)[3]) \
+		if (instance->color != (c)) \
 		{\
-			instance->color[0] = (c)[0];\
-			instance->color[1] = (c)[1];\
-			instance->color[2] = (c)[2];\
-			instance->color[3] = (c)[3];\
+			instance->color = (c);\
 			(queue)->changed = true;\
 		}\
 		if(instance->depth != (d))\

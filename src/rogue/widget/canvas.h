@@ -35,6 +35,7 @@ void Canvas_draw()
 			ROGUE_NODE_HEIGHT,
 			5,
 			ROGUE_NODE_DATA.c[2]);
+	
 
 	if(ROGUE_NODE_DATA.p[0])
 		((rogue_CanvasDrawFunc) ROGUE_NODE_DATA.p[0])(ROGUE_NODE_WIDTH, ROGUE_NODE_HEIGHT);
@@ -48,17 +49,14 @@ void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor)
 
 	ROGUE_NODE_MAKE_NEXT();
 		
-	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_CANVAS))
 	{
-		ROGUE_NODE_RESET(ROGUE_BUTTON);
+		ROGUE_NODE_RESET(ROGUE_CANVAS);
 	}	
 	
 	ROGUE_NODE_DATA.p[0] = drawFunc;
 
-	ROGUE_NODE_DATA.c[2][0] = clearColor[0];
-	ROGUE_NODE_DATA.c[2][1] = clearColor[1];
-	ROGUE_NODE_DATA.c[2][2] = clearColor[2];
-	ROGUE_NODE_DATA.c[2][3] = clearColor[3];
+	ROGUE_NODE_DATA.c[2] = clearColor;
 	
 	ROGUE_NODE_STYLE(&canvasDefaultStyle);
 }

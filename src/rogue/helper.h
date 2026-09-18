@@ -23,9 +23,25 @@ switch(state)\
 
 
 
+//RENDERQUEUE
+#define ROGUE_RENDERQUEUE_VALUE(slot, value) \
+	if(instance->slot != value)\
+	{\
+		instance->slot = value;\
+		queue->changed = true;\
+	}\
+
+
 //DRAW
-#define ROGUE_DRAW_RECT(x,y,w,h,r,c) do{(void)(x);(void)(y);(void)(w);(void)(h);(void)(r);(void)(c);}while(0)
-#define ROGUE_DRAW_CIRCLE(x,y,r,c) do{(void)(x);(void)(y);(void)(r);(void)(c);}while(0)
+#define ROGUE_DRAW_RECT(x,y,w,h,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
+
+#define ROGUE_DRAW_RECTR(x,y,w,h,rtl,rtr,rbl,rbr,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x), (y), (x)+(w), (y)+(h), (rtl), (rtr), (rbl), (rbr), (c))
+
+#define ROGUE_DRAW_CIRCLE(x,y,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
+
 #define ROGUE_DRAW_TEXT(x,y,h,c,t) do{(void)(x);(void)(y);(void)(h);(void)(c);(void)(t);}while(0)
 
 

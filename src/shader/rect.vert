@@ -29,10 +29,10 @@ uniform mat4 u_projection;
 vec4 unpackColor(uint c)
 {
     return vec4(
-        float(c & 0xFFu),
-        float((c >> 8) & 0xFFu),
+        float((c >> 24) & 0xFFu),
         float((c >> 16) & 0xFFu),
-        float((c >> 24) & 0xFFu)
+        float((c >> 8) & 0xFFu),
+        float(c & 0xFFu)
     ) * (1.0 / 255.0);
 }
 
