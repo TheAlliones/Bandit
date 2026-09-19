@@ -56,7 +56,7 @@ typedef struct rogue_Input
 }rogue_Input;
 
 //Context - Rendering
-typedef struct rogue_RenderInstance
+typedef struct rogue_RenderInstance_Rect
 {
 	int16	x;
 	int16	y;
@@ -75,6 +75,31 @@ typedef struct rogue_RenderInstance
 
 	uint32 depth;
 	Color	color;
+} rogue_RenderInstance_Rect;
+
+typedef struct rogue_RenderInstance_Text
+{
+	int16	x;
+	int16	y;
+	int16	z;
+	int16	w;
+
+	int16	mx;
+	int16	my;
+	int16	mz;
+	int16	mw;
+	
+	uint64 text;
+
+	uint32 depth;
+	Color	color;
+} rogue_RenderInstance_Text;
+
+
+typedef union rogue_RenderInstance
+{
+	rogue_RenderInstance_Rect rect;
+	rogue_RenderInstance_Text text;
 } rogue_RenderInstance;
 
 typedef struct rogue_RenderQueue
@@ -86,6 +111,7 @@ typedef struct rogue_RenderQueue
 } rogue_RenderQueue;
 
 void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, uint32 rtl, uint32 rtr, uint32 rbl, uint32 rbr, Color color);
+void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text);
 
 //Context - Context
 typedef struct rogue_Context
@@ -102,8 +128,11 @@ typedef struct rogue_Context
 	//Rendering Data
 	uint32 vao;
 	uint32 depth;
+	uint32 fontTexture;
 	uint32 rectShader;
+	uint32 textShader;
 	rogue_RenderQueue* rectQueue;
+	rogue_RenderQueue* textQueue;
 	//Node
 	rogue_Node* root;
 	rogue_Node* current;

@@ -71,7 +71,7 @@ bool32 windowRender(Window* window)
 {
 	
 	RenderContext_beginDraw(window->renderContext);
-	RenderContext_drawRectEx(window->renderContext,20,200,200,200,4,cyan);
+	//RenderContext_drawRectEx(window->renderContext,20,200,200,200,4,cyan);
 	RenderContext_endDraw(window->renderContext);
 
 	rogue_begin(rogue);	
@@ -105,7 +105,7 @@ bool32 windowRender(Window* window)
 
 	if(rogue_Button_begin()) printf("Hello World!\n");
 	
-	rogue_Label("Click Me!");
+	rogue_Label("Click Me");
 	
 	rogue_Button_end();
 

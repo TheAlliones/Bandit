@@ -4,12 +4,6 @@
 
 
 #include <glad/glad.h>
-#include <math.h>
-
-
-
-#define ROGUE_RECTQUEUE_CAPACITY 256
-
 
 
 //REGISTRY
@@ -85,73 +79,60 @@ const char *rogue_rectFSource =
 #include "shader/rect.frag"
 ;
 
+const char *rogue_textVSource =
+#include "shader/text.vert"
+;
+
+const char *rogue_textFSource =
+#include "shader/text.frag"
+;
+
+const uint64 rogue_defaultFontSource[] = {
+#include "font/default.font"
+};
+
 void rogue_Context_createRenderData()
 {
 	//VAO
 	glCreateVertexArrays(1, &rogueContext->vao);
+
+	//Texture	
+	glGenTextures(1, &rogueContext->fontTexture);
+	glBindTexture(GL_TEXTURE_2D, rogueContext->fontTexture);
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	glGenerateMipmap(GL_TEXTURE_2D);
+
+	uint8 textureData[(16*4)*(16*8)];
+	memset(textureData, 0, sizeof(textureData));
+	uint8* texPtr = &textureData[(16*4)*(2*8)];
+	for(uint64 i = 0; i < sizeof(rogue_defaultFontSource)/sizeof(uint64); i++)
+	{
+		uint64 val = rogue_defaultFontSource[i];
+		for(int j = 0; j < 64; j++)
+		{
+			if(val & 0x8000000000000000) *texPtr = 255;
+			val = val << 1;
+			texPtr++;
+		}
+	}
+
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 64, 128, 0, GL_RED, GL_UNSIGNED_BYTE, textureData);
+	
+	glBindTexture(GL_TEXTURE_2D,0);
+	
+
 	//Shader
-	int32 success;
+	ROGUE_SHADER_CREATE(&rogue_rectVSource, &rogue_rectFSource, rogueContext->rectShader);
+	ROGUE_SHADER_CREATE(&rogue_textVSource, &rogue_textFSource, rogueContext->textShader);
 
-	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	glShaderSource(vertexShader,1,&rogue_rectVSource,NULL);
-	glCompileShader(vertexShader);
-	glGetShaderiv(vertexShader,GL_COMPILE_STATUS,&success);
-	if(!success)
-	{
-		char message[1024];
-		glGetShaderInfoLog(vertexShader,1024,NULL,message);
-		printf("Failed To Compile Vertex Shader!\n");
-		printf("%s\n",message);
-
-	}
-
-	uint32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader,1,&rogue_rectFSource,NULL);
-	glCompileShader(fragmentShader);	
-	glGetShaderiv(fragmentShader,GL_COMPILE_STATUS,&success);
-	if(!success)
-	{
-		char message[1024];
-		glGetShaderInfoLog(fragmentShader,1024,NULL,message);
-		printf("Failed To Compile Fragement Shader!\n");
-		printf("%s\n",message);
-	}
-
-	uint32 shaderProgram = glCreateProgram();
-	glAttachShader(shaderProgram,vertexShader);
-	glAttachShader(shaderProgram,fragmentShader);
-	glLinkProgram(shaderProgram);
-	glGetShaderiv(shaderProgram,GL_LINK_STATUS,&success);
-	if(!success)
-	{
-		printf("Failed To Link Shader Program!\n");
-	}	
-	
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
-	
-	rogueContext->rectShader = shaderProgram;
-	
 	//Queue
-	rogueContext->rectQueue = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_RenderQueue) + ROGUE_RECTQUEUE_CAPACITY * sizeof(rogue_RenderInstance));
-	*rogueContext->rectQueue = (rogue_RenderQueue)
-	{
-		.capacity = ROGUE_RECTQUEUE_CAPACITY,
-		.size = 0,
-		.changed = true,
-		.ssbo = 0,
-	};
 	
-	glGenBuffers(1, &rogueContext->rectQueue->ssbo);
-	glBindBuffer(GL_SHADER_STORAGE_BUFFER, rogueContext->rectQueue->ssbo);
-	glBufferData(
-    	GL_SHADER_STORAGE_BUFFER,
-    	ROGUE_RECTQUEUE_CAPACITY * sizeof(rogue_RenderInstance),
-		rogueContext->rectQueue+1,
-		GL_DYNAMIC_DRAW
-    );
-	glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
-
+	ROGUE_RENDERQUEUE_CREATE(rogueContext->rectQueue, 256);
+	ROGUE_RENDERQUEUE_CREATE(rogueContext->textQueue, 128);
 }
 
 void rogue_Context_update()
@@ -174,23 +155,43 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 
 	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
 
-	ROGUE_RENDERQUEUE_VALUE(x, x);
-	ROGUE_RENDERQUEUE_VALUE(y, y);
-	ROGUE_RENDERQUEUE_VALUE(z, z);
-	ROGUE_RENDERQUEUE_VALUE(w, w);
+	ROGUE_RENDERQUEUE_VALUE(rect, x, x);
+	ROGUE_RENDERQUEUE_VALUE(rect, y, y);
+	ROGUE_RENDERQUEUE_VALUE(rect, z, z);
+	ROGUE_RENDERQUEUE_VALUE(rect, w, w);
 
-	ROGUE_RENDERQUEUE_VALUE(rtl, rtl);
-	ROGUE_RENDERQUEUE_VALUE(rtr, rtr);
-	ROGUE_RENDERQUEUE_VALUE(rbl, rbl);
-	ROGUE_RENDERQUEUE_VALUE(rbr, rbr);
+	ROGUE_RENDERQUEUE_VALUE(rect, rtl, rtl);
+	ROGUE_RENDERQUEUE_VALUE(rect, rtr, rtr);
+	ROGUE_RENDERQUEUE_VALUE(rect, rbl, rbl);
+	ROGUE_RENDERQUEUE_VALUE(rect, rbr, rbr);
 	
-	ROGUE_RENDERQUEUE_VALUE(depth, rogueContext->depth);
-	ROGUE_RENDERQUEUE_VALUE(color, color);
+	ROGUE_RENDERQUEUE_VALUE(rect, depth, rogueContext->depth);
+	ROGUE_RENDERQUEUE_VALUE(rect, color, color);
 
 	queue->size++;
 	rogueContext->depth++;
 }
 
+void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text)
+{
+	if(queue->size >= queue->capacity) return;
+
+	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
+
+	ROGUE_RENDERQUEUE_VALUE(text, x, x);
+	ROGUE_RENDERQUEUE_VALUE(text, y, y);
+	ROGUE_RENDERQUEUE_VALUE(text, z, z);
+	ROGUE_RENDERQUEUE_VALUE(text, w, w);
+
+	ROGUE_RENDERQUEUE_VALUE(text, text, text);
+	
+	ROGUE_RENDERQUEUE_VALUE(text, depth, rogueContext->depth);
+	ROGUE_RENDERQUEUE_VALUE(text, color, color);
+
+	queue->size++;
+	rogueContext->depth++;
+
+}
 
 
 //NODE
@@ -243,6 +244,10 @@ void rogue_begin(rogue_Context* ctx)
 
 	rogueContext->rectQueue->size = 0;
 	rogueContext->rectQueue->changed = false;
+
+	rogueContext->textQueue->size = 0;
+	rogueContext->textQueue->changed = false;
+
 
 	glClearDepth(0.0);
 	glClear(GL_DEPTH_BUFFER_BIT);
@@ -671,17 +676,43 @@ render_finished:
 			);
 		glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 	}
-
+	
+	if(rogueContext->textQueue->changed)
+	{
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, rogueContext->textQueue->ssbo);
+		glBufferSubData(
+    		GL_SHADER_STORAGE_BUFFER,
+   			0,
+  		 	rogueContext->textQueue->size * sizeof(rogue_RenderInstance),
+ 		  	rogueContext->textQueue + 1
+			);
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+	}
+	
+	glBindVertexArray(rogueContext->vao);
+	
 	glUseProgram(rogueContext->rectShader);
 	glUniform2f(0, rogueContext->input.width/2.0f, rogueContext->input.height/2.0f);
 	
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, rogueContext->rectQueue->ssbo);
-	glBindVertexArray(rogueContext->vao);
 
 	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, rogueContext->rectQueue->size);
-	glBindVertexArray(0);
-	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);\
+
+
+	glUseProgram(rogueContext->textShader);
+	glUniform2f(0, rogueContext->input.width/2.0f, rogueContext->input.height/2.0f);
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindTexture(GL_TEXTURE_2D, rogueContext->fontTexture);
+
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, rogueContext->textQueue->ssbo);
+
+	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, rogueContext->textQueue->size);
 	
+	glBindVertexArray(0);
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
+	glBindTexture(GL_TEXTURE_2D, 0);
+
 	glDisable(GL_DEPTH_TEST);
 }
 

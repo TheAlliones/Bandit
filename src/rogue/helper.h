@@ -23,13 +23,75 @@ switch(state)\
 
 
 
-//RENDERQUEUE
-#define ROGUE_RENDERQUEUE_VALUE(slot, value) \
-	if(instance->slot != value)\
+//RenderData
+#define ROGUE_SHADER_CREATE(vertexSource, fragmentSource, dest) {\
+	int32 success;\
+	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);\
+	glShaderSource(vertexShader,1,(vertexSource),NULL);\
+	glCompileShader(vertexShader);\
+	glGetShaderiv(vertexShader,GL_COMPILE_STATUS,&success);\
+	if(!success)\
 	{\
-		instance->slot = value;\
+		char message[1024];\
+		glGetShaderInfoLog(vertexShader,1024,NULL,message);\
+		printf("Failed To Compile Vertex Shader!\n");\
+		printf("%s\n",message);\
+	}\
+	\
+	uint32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);\
+	glShaderSource(fragmentShader,1,(fragmentSource),NULL);\
+	glCompileShader(fragmentShader);\
+	glGetShaderiv(fragmentShader,GL_COMPILE_STATUS,&success);\
+	if(!success)\
+	{\
+		char message[1024];\
+		glGetShaderInfoLog(fragmentShader,1024,NULL,message);\
+		printf("Failed To Compile Fragement Shader!\n");\
+		printf("%s\n",message);\
+	}\
+	\
+	uint32 shaderProgram = glCreateProgram();\
+	glAttachShader(shaderProgram,vertexShader);\
+	glAttachShader(shaderProgram,fragmentShader);\
+	glLinkProgram(shaderProgram);\
+	glGetShaderiv(shaderProgram,GL_LINK_STATUS,&success);\
+	if(!success)\
+	{\
+		printf("Failed To Link Shader Program!\n");\
+	}\
+	\
+	glDeleteShader(vertexShader);\
+	glDeleteShader(fragmentShader);\
+	(dest) = shaderProgram;}
+
+#define ROGUE_RENDERQUEUE_CREATE(queue, cap) {\
+	(queue) = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_RenderQueue) + (cap) * sizeof(rogue_RenderInstance));\
+	*(queue) = (rogue_RenderQueue)\
+	{\
+		.capacity = (cap),\
+		.size = 0,\
+		.changed = true,\
+		.ssbo = 0,\
+	};\
+		\
+	glGenBuffers(1, &(queue)->ssbo);\
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, (queue)->ssbo);\
+	glBufferData(\
+    	GL_SHADER_STORAGE_BUFFER,\
+    	(cap) * sizeof(rogue_RenderInstance),\
+		(queue)+1,\
+		GL_DYNAMIC_DRAW\
+    );\
+	glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);}
+	
+
+#define ROGUE_RENDERQUEUE_VALUE(type, slot, value) \
+	if(instance->type.slot != value)\
+	{\
+		instance->type.slot = value;\
 		queue->changed = true;\
 	}\
+
 
 
 //DRAW
@@ -42,8 +104,19 @@ switch(state)\
 #define ROGUE_DRAW_CIRCLE(x,y,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
 
-#define ROGUE_DRAW_TEXT(x,y,h,c,t) do{(void)(x);(void)(y);(void)(h);(void)(c);(void)(t);}while(0)
-
+#define ROGUE_DRAW_TEXT(x,y,h,c,t,l) do{\
+	char* data = (t);\
+	uint32 leng = (l);\
+	while ((leng) > 0)\
+	{\
+		uint64 v = 0;\
+		uint32 count = leng >= 8 ? 8 : leng;\
+		memcpy(&v, data, count);\
+		rogue_Render_addTextToQueue(rogueContext->textQueue, (x), (y), (x) + (h) * 4.5, (y) + (h), (c), (v));\
+		data += count;\
+		leng -= count;\
+	}}while(0)
+	
 
 
 // NODE

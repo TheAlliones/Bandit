@@ -30,14 +30,13 @@ rogue_Style labelDefaultStyle =
 
 void Label_draw()
 {		
-	char* data = ROGUE_NODE_DATA.p[0];
-	
 	ROGUE_DRAW_TEXT(
 			ROGUE_NODE_X,
 			ROGUE_NODE_Y,
 			ROGUE_NODE_HEIGHT,
 			ROGUE_COLOR_TEXT,
-			data);
+			ROGUE_NODE_DATA.p[0],
+			ROGUE_NODE_DATA.u[2]);
 }
 
 void rogue_Label(char* text)
@@ -51,8 +50,12 @@ void rogue_Label(char* text)
 		ROGUE_NODE_RESET(ROGUE_LABEL);
 	}
 
+	uint32 leng = strlen(text);
+	
 	ROGUE_NODE_DATA.p[0] = text;
-	ROGUE_NODE_STYLEDATA.relativeFactor = 500 * strlen(text);
+	ROGUE_NODE_DATA.u[2] = leng;
+	
+	ROGUE_NODE_STYLEDATA.relativeFactor = 562 * leng;
 	
 	ROGUE_NODE_STYLE(&labelDefaultStyle);
 }
