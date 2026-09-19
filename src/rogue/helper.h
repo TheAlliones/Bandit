@@ -92,28 +92,75 @@ switch(state)\
 		queue->changed = true;\
 	}\
 
+#define ROGUE_RENDERQUEUE_RECT_DRAW(queue) {\
+	if((queue)->changed)\
+	{\
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, (queue)->ssbo);\
+		glBufferSubData(\
+    		GL_SHADER_STORAGE_BUFFER,\
+   			0,\
+  		 	(queue)->size * sizeof(rogue_RenderInstance),\
+ 		  	(queue) + 1\
+			);\
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);\
+	}\
+	glUseProgram(rogueContext->rectShader);\
+	glUniform2f(0, rogueContext->input.width/2.0f, rogueContext->input.height/2.0f);\
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, (queue)->ssbo);\
+	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, (queue)->size);}
+
+#define ROGUE_RENDERQUEUE_TEXT_DRAW(queue) {\
+	if((queue)->changed)\
+	{\
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, (queue)->ssbo);\
+		glBufferSubData(\
+    		GL_SHADER_STORAGE_BUFFER,\
+   			0,\
+  		 	(queue)->size * sizeof(rogue_RenderInstance),\
+ 		  	(queue) + 1\
+			);\
+		glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);\
+	}\
+	glUseProgram(rogueContext->textShader);\
+	glUniform2f(0, rogueContext->input.width/2.0f, rogueContext->input.height/2.0f);\
+	glActiveTexture(GL_TEXTURE0);\
+	glBindTexture(GL_TEXTURE_2D, rogueContext->fontTexture);\
+	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, (queue)->ssbo);\
+	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, (queue)->size);}
 
 
 //DRAW
 #define ROGUE_DRAW_RECT(x,y,w,h,r,c) \
-	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
+	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
 
-#define ROGUE_DRAW_RECTR(x,y,w,h,rtl,rtr,rbl,rbr,c) \
-	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x), (y), (x)+(w), (y)+(h), (rtl), (rtr), (rbl), (rbr), (c))
+#define ROGUE_DRAW_RECT_R(x,y,w,h,rtl,rtr,rbl,rbr,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x), (y), (x)+(w), (y)+(h), (rtl), (rtr), (rbl), (rbr), (c))
 
 #define ROGUE_DRAW_CIRCLE(x,y,r,c) \
-	rogue_Render_addRectToQueue(rogueContext->rectQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
+	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
+
+#define ROGUE_DRAW_RECT_D(x,y,w,h,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
+
+#define ROGUE_DRAW_RECT_DR(x,y,w,h,rtl,rtr,rbl,rbr,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x), (y), (x)+(w), (y)+(h), (rtl), (rtr), (rbl), (rbr), (c))
+
+#define ROGUE_DRAW_CIRCLE_D(x,y,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
+
 
 #define ROGUE_DRAW_TEXT(x,y,h,c,t,l) do{\
 	char* data = (t);\
 	uint32 leng = (l);\
+	uint32 blockId = 0;\
 	while ((leng) > 0)\
 	{\
 		uint64 v = 0;\
 		uint32 count = leng >= 8 ? 8 : leng;\
 		memcpy(&v, data, count);\
-		rogue_Render_addTextToQueue(rogueContext->textQueue, (x), (y), (x) + (h) * 4.5, (y) + (h), (c), (v));\
+		rogue_Render_addTextToQueue(rogueContext->textQueue, (x) + (h) * 4.5 * blockId, (y), (x) + (h) * 4.5 * (blockId+1), (y) + (h), (c), (v));\
 		data += count;\
+		blockId ++;\
 		leng -= count;\
 	}}while(0)
 	

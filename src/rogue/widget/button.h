@@ -49,7 +49,7 @@ void Button_draw()
 		ROGUE_NODE_DATA.b[0] = false;
 	}
 
-	ROGUE_DRAW_RECT(
+	ROGUE_DRAW_RECT_D(
 			ROGUE_NODE_X,
 			ROGUE_NODE_Y,
 			ROGUE_NODE_WIDTH,

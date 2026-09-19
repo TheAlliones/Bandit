@@ -131,7 +131,8 @@ typedef struct rogue_Context
 	uint32 fontTexture;
 	uint32 rectShader;
 	uint32 textShader;
-	rogue_RenderQueue* rectQueue;
+	rogue_RenderQueue* rectStaticQueue;
+	rogue_RenderQueue* rectDynamicQueue;
 	rogue_RenderQueue* textQueue;
 	//Node
 	rogue_Node* root;

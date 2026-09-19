@@ -89,23 +89,23 @@ bool32 windowRender(Window* window)
 	rogue_Box_end();
 	
 	rogue_HBox_begin();
-	rogue_Label("R:    ");
+	rogue_Label("r:    ");
 	rogue_Slider();
 	rogue_Box_end();
 		
 	rogue_HBox_begin();
-	rogue_Label("G:    ");
+	rogue_Label("g:    ");
 	rogue_Slider();
 	rogue_Box_end();
 
 	rogue_HBox_begin();
-	rogue_Label("B:    ");
+	rogue_Label("b:    ");
 	rogue_Slider();
 	rogue_Box_end();
 
 	if(rogue_Button_begin()) printf("Hello World!\n");
 	
-	rogue_Label("Click Me");
+	rogue_Label("Click Me!");
 	
 	rogue_Button_end();
 
@@ -115,7 +115,7 @@ bool32 windowRender(Window* window)
 	rogue_Panel_begin();
 
 	rogue_Style_apply(&labelStyle);
-	rogue_Label("Test");
+	rogue_Label("Hallo Das bricht ist ein Wirklich Guter Test!");
 	
 	rogue_Panel_end();
 

@@ -1,9 +1,7 @@
-- Rogue:
+- Rogue:	
+  	- TextInput
+	- ScrollPanels
 	- rogue_end Cleanup
 	- NodePool
-	- Dynamic vs Static Draw Queue
-  	- Widets HashCodes
 	- Window
-	- TextInput
-	- ScrollPanels
-	- Label relation improvement
+  	- Widets HashCodes

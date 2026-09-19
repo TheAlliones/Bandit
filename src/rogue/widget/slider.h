@@ -57,7 +57,7 @@ void Slider_draw()
 		scale,
 		ROGUE_COLOR_BORDER);
 
-	ROGUE_DRAW_CIRCLE(
+	ROGUE_DRAW_CIRCLE_D(
 		knobX,
 		knobY,
 		knobRadius,
