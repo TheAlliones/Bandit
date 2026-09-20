@@ -1,33 +1,33 @@
 R"GLSL(
 #version 460 core
 
-flat in vec4 v_color;
-in vec2 v_uv;
-flat in long v_data;
+
 
 layout(binding = 0) uniform sampler2D u_fontMap;
 
+in vec2 v_uv;
+flat in vec4 v_color;
+flat in long v_data;
+
 out vec4 FragColor;
+
+
 
 void main()
 {
-	int i = int(v_uv.x);
-	int c = int((v_data >> (i*8)) & 255);
+	int charIndex = int(v_uv.x);
 
-	float u = (v_uv.x - i);
-	float v = (v_uv.y);
+	int character = int((v_data >> (charIndex*8)) & 255);
 
-	if(u > (4.0/4.5)) discard;
+	vec2 uv = vec2((v_uv.x - charIndex)*(4.5/4.0),v_uv.y);
 
-	u = u* (4.5/4.0);
+	if(uv.x > 1.0) discard;
 
-	u = u*0.998 + 0.001;
-	v = v*0.998 + 0.001;
-
-	int y = c/16;
-	int x = c - (y * 16);
+	uv = uv*0.998 + 0.001;
 	
-	vec2 uv = (vec2(u,v)+vec2(x,y))/16;
+	vec2 atlas = vec2(character & 15, character >> 4);
+	
+	uv = (uv + atlas) * (1.0/16.0);
 
 	if(texture(u_fontMap,uv).r <= 0.0) discard;
 	

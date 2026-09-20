@@ -31,7 +31,7 @@ rogue_Style lowerStyle =
 	
 	.grow = 20,
 	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
 	.spacing = 5,
 	.layout = ROGUE_STYLE_LAYOUT_CENTER,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,

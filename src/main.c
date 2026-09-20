@@ -115,7 +115,10 @@ bool32 windowRender(Window* window)
 	rogue_Panel_begin();
 
 	rogue_Style_apply(&labelStyle);
-	rogue_Label("Hallo Das bricht ist ein Wirklich Guter Test!");
+	rogue_Label("Hallo Das bricht ist ein Wirklich Guter Test!");	
+	rogue_Style_apply(&labelStyle);
+	rogue_Label("DRUGS");
+
 	
 	rogue_Panel_end();
 
