@@ -191,7 +191,7 @@ switch(state)\
 	rogueContext->current->relation.parent = rogueContext->currentParent;\
 	rogueContext->current->relation.childrenCount = 0;\
 	rogueContext->current->relation.childIndex = rogueContext->currentParent->relation.childrenCount;\
-	rogueContext->current->style = &defaultStyle;\
+	rogueContext->current->style = &rogue_defaultStyle;\
 	rogueContext->currentParent->relation.childrenCount++;\
 }while(0)\
 
@@ -208,6 +208,12 @@ switch(state)\
 		(rogueContext->currentParent->type != (t)) ||\
 		(!rogueContext->currentParent->relation.parent))
 
+#define ROGUE_NODE_INVALIDPARENTPARENT(t)(\
+		(!rogueContext->currentParent->relation.parent) ||\
+		(rogueContext->currentParent->relation.parent->type != (t)) ||\
+		(!rogueContext->currentParent->relation.parent->relation.parent))
+
+
 #define ROGUE_NODE_RESET(t) do{\
 	rogueContext->current->type = (t);\
 	rogueContext->current->styleData.relativeFactor = 1000;\
@@ -219,7 +225,6 @@ switch(state)\
 	rogueContext->current->style = (rogueContext->userStyle) ? (rogueContext->userStyle) : (defaultStyle);\
 	rogueContext->userStyle = NULL;\
 }while(0)
-
 #define ROGUE_NODE_DATA (rogueContext->current->data)
 #define ROGUE_NODE_STYLEDATA (rogueContext->current->styleData)
 
@@ -229,5 +234,17 @@ switch(state)\
 #define ROGUE_NODE_YEND (rogueContext->current->layout.y + (int32)rogueContext->current->layout.height)
 #define ROGUE_NODE_WIDTH (rogueContext->current->layout.width)
 #define ROGUE_NODE_HEIGHT (rogueContext->current->layout.height)
+#define ROGUE_NODE_CWIDTH (rogueContext->current->layout.childrenWidth)
+#define ROGUE_NODE_CHEIGHT (rogueContext->current->layout.childrenHeight)
+#define ROGUE_NODE_PADDING (rogueContext->current->layout.padding)
+#define ROGUE_NODE_DIRECTION (rogueContext->current->style->direction)
+
+#define ROGUE_NODE_SIZE_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_WIDTH : ROGUE_NODE_HEIGHT)
+#define ROGUE_NODE_SIZE_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_HEIGHT : ROGUE_NODE_WIDTH)
+#define ROGUE_NODE_CSIZE_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_CWIDTH : ROGUE_NODE_CHEIGHT)
+#define ROGUE_NODE_CSIZE_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_CHEIGHT : ROGUE_NODE_CWIDTH)
+#define ROGUE_NODE_LOCATION_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_X : ROGUE_NODE_Y)
+#define ROGUE_NODE_LOCATION_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_Y : ROGUE_NODE_X)
+#define ROGUE_NODE_PS_CHOOSE(p,s) (!ROGUE_NODE_DIRECTION ? p : s)
 
 #endif /* ROGUE_HELPER_H */

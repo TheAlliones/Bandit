@@ -6,7 +6,7 @@
 
 
 
-rogue_Style canvasDefaultStyle =
+rogue_Style rogue_canvasDefaultStyle =
 {	
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -58,7 +58,7 @@ void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor)
 
 	ROGUE_NODE_DATA.c[2] = clearColor;
 	
-	ROGUE_NODE_STYLE(&canvasDefaultStyle);
+	ROGUE_NODE_STYLE(&rogue_canvasDefaultStyle);
 }
 
 

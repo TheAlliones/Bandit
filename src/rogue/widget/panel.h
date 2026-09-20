@@ -6,7 +6,7 @@
 
 
 
-rogue_Style panelDefaultStyle =
+rogue_Style rogue_panelDefaultStyle =
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -60,7 +60,7 @@ void rogue_Panel_begin()
 		ROGUE_NODE_RESET(ROGUE_PANEL);
 	}
 
-	ROGUE_NODE_STYLE(&panelDefaultStyle);
+	ROGUE_NODE_STYLE(&rogue_panelDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }

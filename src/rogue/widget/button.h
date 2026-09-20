@@ -6,7 +6,7 @@
 
 
 
-rogue_Style buttonDefaultStyle =
+rogue_Style rogue_buttonDefaultStyle =
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -78,7 +78,7 @@ bool32 rogue_Button_begin()
 
 	bool32 value = 	ROGUE_NODE_DATA.b[1];
 	
-	ROGUE_NODE_STYLE(&buttonDefaultStyle);
+	ROGUE_NODE_STYLE(&rogue_buttonDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 	

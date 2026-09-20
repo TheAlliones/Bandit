@@ -8,14 +8,15 @@
 //WIDGET REGISTRY
 enum
 {
-	ROGUE_NONE		=		__COUNTER__,
-	ROGUE_PANEL		=		__COUNTER__,
-	ROGUE_BOX		=		__COUNTER__,
-	ROGUE_RECT		=  		__COUNTER__,
-	ROGUE_LABEL		= 		__COUNTER__,
-	ROGUE_SLIDER	=		__COUNTER__,
-	ROGUE_BUTTON	=		__COUNTER__,
-	ROGUE_CANVAS	= 		__COUNTER__,
+	ROGUE_NONE			=		__COUNTER__,
+	ROGUE_PANEL			=		__COUNTER__,
+	ROGUE_BOX			=		__COUNTER__,
+	ROGUE_RECT			=  		__COUNTER__,
+	ROGUE_LABEL			= 		__COUNTER__,
+	ROGUE_SLIDER		=		__COUNTER__,
+	ROGUE_BUTTON		=		__COUNTER__,
+	ROGUE_CANVAS		= 		__COUNTER__,
+	ROGUE_SCROLL		= 		__COUNTER__,
 };
 
 #define ROGUE_DRAW_NODE_FUNCS {\
@@ -27,6 +28,7 @@ enum
 	Slider_draw,\
 	Button_draw,\
 	Canvas_draw,\
+	Scroll_draw,\
 }
 
 
@@ -159,7 +161,7 @@ typedef struct rogue_NodeRelation
 	uint32 childIndex;
 } rogue_NodeRelation;
 
-rogue_Style defaultStyle = 
+rogue_Style rogue_defaultStyle = 
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -190,6 +192,10 @@ typedef struct rogue_NodeLayout
 	uint32 height;
 	uint32 childrenWidth;
 	uint32 childrenHeight;
+	int32 clipX;
+	int32 clipY;
+	uint32 clipZ;
+	uint32 clipW;
 	uint32 padding;
 	uint32 spacing;
 	uint32 totalGrow;
@@ -200,12 +206,12 @@ typedef struct rogue_NodeLayout
 
 typedef union rogue_NodeData
 {
-	void*   p[2];
-	float   f[4];
-	bool16  b[8];
-	int32   i[4];
-	uint32  u[4];
-	Color   c[4];
+	void*   p[3];
+	float   f[6];
+	bool16  b[12];
+	int32   i[6];
+	uint32  u[6];
+	Color   c[6];
 } rogue_NodeData;
 
 typedef struct rogue_Node

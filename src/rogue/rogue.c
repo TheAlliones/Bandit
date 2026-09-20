@@ -14,6 +14,7 @@
 #include "widget/panel.h" // IWYU pragma: keep
 #include "widget/rect.h" // IWYU pragma: keep
 #include "widget/slider.h" // IWYU pragma: keep
+#include "widget/scroll.h" // IWYU pragma: keep
 
 
 
@@ -67,7 +68,7 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 	//Node
 	rogueContext->root = rogue_Node_create();
 	rogueContext->root->type = ROGUE_PANEL;
-	rogueContext->root->style = &panelDefaultStyle;
+	rogueContext->root->style = &rogue_panelDefaultStyle;
 
 	return rogueContext;
 }
@@ -161,10 +162,10 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	
 	if(rogueContext->currentParent)
 	{
-		mx = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.padding;
-		my = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.padding;
-		mz = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.width - rogueContext->currentParent->layout.padding;
-		mw = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.height - rogueContext->currentParent->layout.padding;
+		mx = rogueContext->currentParent->layout.clipX;
+		my = rogueContext->currentParent->layout.clipY;
+		mz = rogueContext->currentParent->layout.clipZ;
+		mw = rogueContext->currentParent->layout.clipW;
 	}
 
 	if(x > mz) return;
@@ -207,10 +208,10 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	
 	if(rogueContext->currentParent)
 	{
-		mx = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.padding;
-		my = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.padding;
-		mz = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.width - rogueContext->currentParent->layout.padding;
-		mw = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.height - rogueContext->currentParent->layout.padding;
+		mx = rogueContext->currentParent->layout.clipX;
+		my = rogueContext->currentParent->layout.clipY;
+		mz = rogueContext->currentParent->layout.clipZ;
+		mw = rogueContext->currentParent->layout.clipW;
 	}
 
 	if(x > mz) return;
@@ -254,7 +255,7 @@ rogue_Node* rogue_Node_create()
 	node->relation.lastChild = NULL;
 	node->relation.next = NULL;
 
-	node->style = &defaultStyle;
+	node->style = &rogue_defaultStyle;
 
 	node->styleData.relativeFactor = 1000;
 
@@ -284,6 +285,7 @@ void rogue_begin(rogue_Context* ctx)
 	rogueContext->currentParent = rogueContext->root;
 	rogueContext->root->relation.childrenCount = 0;
 	rogueContext->current = rogueContext->root->relation.firstChild;
+	rogueContext->root->style = &rogue_defaultStyle;
 	
 	rogueContext->depth = 0;
 		
@@ -647,6 +649,11 @@ layout_finished:
 
 	rogueContext->current->layout.x = 0;
 	rogueContext->current->layout.y = 0;
+	rogueContext->current->layout.clipX = rogueContext->current->layout.padding;
+	rogueContext->current->layout.clipY = rogueContext->current->layout.padding;
+	rogueContext->current->layout.clipZ = rogueContext->current->layout.width - rogueContext->current->layout.padding;
+	rogueContext->current->layout.clipW = rogueContext->current->layout.height - rogueContext->current->layout.padding;
+	
 	goto render_node_fromroot;
 
 render_node:
@@ -677,6 +684,23 @@ render_node:
 	
 	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) rogueContext->current->layout.y += minorFrontSpace;
 	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) rogueContext->current->layout.x += minorFrontSpace;
+
+	rogueContext->current->layout.clipX = MAX(
+			rogueContext->currentParent->layout.clipX,
+			rogueContext->current->layout.x + (int32)rogueContext->current->layout.padding
+			);
+	rogueContext->current->layout.clipY = MAX(
+			rogueContext->currentParent->layout.clipY,
+			rogueContext->current->layout.y + (int32)rogueContext->current->layout.padding
+			);
+	rogueContext->current->layout.clipZ = MIN(
+			rogueContext->currentParent->layout.clipZ,
+			rogueContext->current->layout.x + rogueContext->current->layout.width - (int32)rogueContext->current->layout.padding
+			);
+	rogueContext->current->layout.clipW = MIN(
+			rogueContext->currentParent->layout.clipW,
+			rogueContext->current->layout.y + rogueContext->current->layout.height - (int32)rogueContext->current->layout.padding
+			);
 
 render_node_fromroot:
 	rogue_NodeDrawFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
@@ -720,6 +744,10 @@ render_finished:
 	ROGUE_RENDERQUEUE_RECT_DRAW(rogueContext->rectStaticQueue);
 	ROGUE_RENDERQUEUE_RECT_DRAW(rogueContext->rectDynamicQueue);
 	ROGUE_RENDERQUEUE_TEXT_DRAW(rogueContext->textQueue);
+		
+	//printf("RectQueue Size = %u\n", rogueContext->rectStaticQueue->size);
+	//printf("DynamicQueue Size = %u\n", rogueContext->rectDynamicQueue->size);
+	//printf("TextQueue Size = %u\n", rogueContext->textQueue->size);
 
 	glBindVertexArray(0);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
@@ -733,4 +761,9 @@ render_finished:
 void rogue_Style_apply(rogue_Style* style)
 {
 	rogueContext->userStyle = style;
+}
+
+void rogue_Style_root(rogue_Style* style)
+{
+	rogueContext->root->style = style;
 }

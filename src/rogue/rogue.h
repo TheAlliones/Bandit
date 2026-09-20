@@ -45,6 +45,12 @@ void rogue_Label(char* text);
 
 
 float rogue_Slider();
+float rogue_Slider_V();
+float rogue_Slider_M(float min, float max);
+float rogue_Slider_VM(float min, float max);
+void  rogue_Slider_R(float* value, float min, float max);
+void  rogue_Slider_VR(float* value, float min, float max);
+
 
 
 bool32 rogue_Button_begin();
@@ -55,6 +61,11 @@ typedef void (*rogue_CanvasDrawFunc)(uint32 width, uint32 height);
 void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor);
 void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32 roundness, Color color);
 void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color);
+
+
+void rogue_VScroll_begin();
+void rogue_HScroll_begin();
+void rogue_Scroll_end();
 
 
 
@@ -106,5 +117,6 @@ typedef struct rogue_Style
 } rogue_Style;
 
 void rogue_Style_apply(rogue_Style* style);
+void rogue_Style_root(rogue_Style* style);
 
 #endif /* ROGUE_H */

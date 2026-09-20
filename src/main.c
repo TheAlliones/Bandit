@@ -13,7 +13,9 @@ MemArena* permArena;
 
 rogue_Context* rogue;
 
-
+extern rogue_Style rootStyle;
+extern rogue_Style panelStyle;
+extern rogue_Style rectStyle;
 
 Color clear   = RGBA(51,  51,  51, 255);
 Color purple  = RGBA(160,  90, 220, 255);	
@@ -22,9 +24,6 @@ Color gold    = RGBA(240, 190,  50, 255);
 Color pink    = RGBA(230,  80, 160, 255);
 Color white   = RGBA(231,231, 231, 255);
 
-extern rogue_Style upperStyle;
-extern rogue_Style lowerStyle;
-extern rogue_Style labelStyle;
 
 void* rogueMalloc(void* arena, uint64 size)
 {
@@ -44,14 +43,6 @@ void rogueUpdate(void* ctx, rogue_ContextUpdate* update)
 
 }
 
-void canvasDraw (uint32 width, uint32 height)
-{
-	rogue_Canvas_drawRect(20, 20, 30, 30, 2, pink);
-	rogue_Canvas_drawRect(width-50, 20, 30, 30, 2, purple);
-	rogue_Canvas_drawCircle(width/2, height/2, 50, gold);
-}
-
-
 void windowInit(Window* window)
 {
 	RenderContext_setClearColor(window->renderContext, clear);
@@ -67,71 +58,44 @@ void windowUpdate(Window* window)
 	}
 }
 
+float sliderMinValue = 0.0;
+char sliderMinChars[16] = {0};
+float sliderMaxValue = 100.0;
+char sliderMaxChars[16] = {0};
+float sliderValue = 15.0;
+char sliderChars[16] = {0};
+
 bool32 windowRender(Window* window)
 {
 	
 	RenderContext_beginDraw(window->renderContext);
-	//RenderContext_drawRectEx(window->renderContext,20,200,200,200,4,cyan);
 	RenderContext_endDraw(window->renderContext);
 
 	rogue_begin(rogue);	
-	
-	rogue_HBox_begin();
+	rogue_Style_root(&rootStyle);
 
-	rogue_VBox_begin();
-
-	rogue_Style_apply(&upperStyle);
+	rogue_Style_apply(&panelStyle);
 	rogue_Panel_begin();
-
-	rogue_HBox_begin();
-	rogue_Label("Count:");
-	rogue_Slider();
-	rogue_Box_end();
 	
-	rogue_HBox_begin();
-	rogue_Label("r:    ");
-	rogue_Slider();
-	rogue_Box_end();
-		
-	rogue_HBox_begin();
-	rogue_Label("g:    ");
-	rogue_Slider();
-	rogue_Box_end();
+	rogue_HScroll_begin();
+	for(int i = 0; i < 20; i++)
+	{
+		rogue_VScroll_begin();
 
-	rogue_HBox_begin();
-	rogue_Label("b:    ");
-	rogue_Slider();
-	rogue_Box_end();
+		for(int i = 0; i < 10; i++)
+		{
+			rogue_Style_apply(&rectStyle);
+			rogue_Rect(cyan);
+			rogue_Style_apply(&rectStyle);
+			rogue_Rect(gold);
+		}
 
-	if(rogue_Button_begin()) printf("Hello World!\n");
-	
-	rogue_Label("Click Me!");
-	
-	rogue_Button_end();
+		rogue_Scroll_end();
+
+	}
+	rogue_Scroll_end();
 
 	rogue_Panel_end();
-
-	rogue_Style_apply(&lowerStyle);
-	rogue_Panel_begin();
-
-	rogue_Style_apply(&labelStyle);
-	rogue_Label("Hallo Das bricht ist ein Wirklich Guter Test!");	
-	rogue_Style_apply(&labelStyle);
-	rogue_Label("DRUGS");
-
-	
-	rogue_Panel_end();
-
-	rogue_Box_end();
-
-	rogue_Panel_begin();
-
-	rogue_Canvas(canvasDraw, clear);
-	
-	rogue_Panel_end();
-	
-	rogue_Box_end();
-	
 	rogue_end();
 
 	return true;

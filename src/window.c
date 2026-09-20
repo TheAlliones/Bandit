@@ -108,11 +108,13 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 	GLFWwindow* glfwWindow = window->glfwWindow;
 	WindowInput* windowInput = &window->input;
 	initFunc(window);
+	const uint64 targetFPS = 20;
+	const double targetFrametime = 1.0/targetFPS;
 
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
 		double time_frameBegin = glfwGetTime();
-
+	
 		glfwPollEvents();
 		_WindowInput_Update(glfwWindow, windowInput);	
 		
@@ -125,8 +127,12 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 
 		double time_frameDelta = time_frameEnd - time_frameBegin;
 
-
-		//printf("Delta Time: %f\n", time_frameDelta);
+		double time_frameRemaining = (targetFrametime - time_frameDelta);
+		
+		if(time_frameRemaining > 0)
+		{
+			glfwWaitEventsTimeout(time_frameRemaining);
+		}
 	}
 }
 

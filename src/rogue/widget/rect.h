@@ -6,7 +6,7 @@
 
 
 
-rogue_Style rectDefaultStyle =
+rogue_Style rogue_rectDefaultStyle =
 {	
 	.width.value = 100,
 	.width.type = ROGUE_SIZE_PIXEL,
@@ -45,14 +45,14 @@ void rogue_Rect(Color color)
 
 	ROGUE_NODE_MAKE_NEXT();
 
-	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_RECT))
 	{
-		ROGUE_NODE_RESET(ROGUE_BUTTON);
+		ROGUE_NODE_RESET(ROGUE_RECT);
 	}
 	
 	ROGUE_NODE_DATA.c[0] = color;
 
-	ROGUE_NODE_STYLE(&rectDefaultStyle);
+	ROGUE_NODE_STYLE(&rogue_rectDefaultStyle);
 }
 
 

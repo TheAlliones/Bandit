@@ -6,7 +6,7 @@
 
 
 
-rogue_Style hboxDefaultStyle =
+rogue_Style rogue_hboxDefaultStyle =
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -24,7 +24,7 @@ rogue_Style hboxDefaultStyle =
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
 };
 
-rogue_Style vboxDefaultStyle =
+rogue_Style rogue_vboxDefaultStyle =
 {
 	.width.value = 0,
 	.width.type = ROGUE_SIZE_GROW,
@@ -53,7 +53,7 @@ void rogue_HBox_begin()
 		ROGUE_NODE_RESET(ROGUE_BOX);
     }
 
-    ROGUE_NODE_STYLE(&hboxDefaultStyle);
+    ROGUE_NODE_STYLE(&rogue_hboxDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }
@@ -69,7 +69,7 @@ void rogue_VBox_begin()
 		ROGUE_NODE_RESET(ROGUE_BOX);
     }
 
-	ROGUE_NODE_STYLE(&vboxDefaultStyle);
+	ROGUE_NODE_STYLE(&rogue_vboxDefaultStyle);
 
 	ROGUE_NODE_GOTO_CHILD();
 }

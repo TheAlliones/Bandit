@@ -1,6 +1,5 @@
 - Rogue:	
   	- TextInput
-	- ScrollPanels
 	- rogue_end Cleanup
 	- NodePool
 	- Window
