@@ -73,6 +73,7 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 		return NULL;
 	}
 	glfwMakeContextCurrent(window->glfwWindow);
+	glfwSwapInterval(0);
 
 	if(!gladLoadGLLoader((GLADloadproc) glfwGetProcAddress))
 	{
@@ -110,13 +111,22 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 
 	while(!glfwWindowShouldClose(glfwWindow))
 	{
-		//glfwWaitEvents();
+		double time_frameBegin = glfwGetTime();
+
 		glfwPollEvents();
-
 		_WindowInput_Update(glfwWindow, windowInput);	
+		
 		updateFunc(window);
+		renderFunc(window);
 
-		if(renderFunc(window)) glfwSwapBuffers(glfwWindow);
+		glfwSwapBuffers(glfwWindow);
+
+		double time_frameEnd = glfwGetTime();
+
+		double time_frameDelta = time_frameEnd - time_frameBegin;
+
+
+		//printf("Delta Time: %f\n", time_frameDelta);
 	}
 }
 

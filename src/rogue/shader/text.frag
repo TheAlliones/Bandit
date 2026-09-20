@@ -5,16 +5,23 @@ R"GLSL(
 
 layout(binding = 0) uniform sampler2D u_fontMap;
 
+in vec2 v_pos;
 in vec2 v_uv;
 flat in vec4 v_color;
 flat in long v_data;
+flat in vec4 v_mask;
 
 out vec4 FragColor;
 
 
 
 void main()
-{
+{	
+	if(v_pos.x > v_mask.z) discard;
+	if(v_pos.y > v_mask.w) discard;
+	if(v_pos.x < v_mask.x) discard;
+	if(v_pos.y < v_mask.y) discard;
+
 	int charIndex = int(v_uv.x);
 
 	int character = int((v_data >> (charIndex*8)) & 255);

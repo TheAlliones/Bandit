@@ -124,7 +124,6 @@ void rogue_Context_createRenderData()
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, 64, 128, 0, GL_RED, GL_UNSIGNED_BYTE, textureData);
 	
 	glBindTexture(GL_TEXTURE_2D,0);
-	
 
 	//Shader
 	ROGUE_SHADER_CREATE(&rogue_rectVSource, &rogue_rectFSource, rogueContext->rectShader);
@@ -154,6 +153,24 @@ void rogue_Context_update()
 void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, uint32 rtl, uint32 rtr, uint32 rbl, uint32 rbr, Color color)
 {
 	if(queue->size >= queue->capacity) return;
+	
+	int16 mx = 0;
+	int16 my = 0;
+	int16 mz = rogueContext->input.width;
+	int16 mw = rogueContext->input.height;
+	
+	if(rogueContext->currentParent)
+	{
+		mx = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.padding;
+		my = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.padding;
+		mz = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.width - rogueContext->currentParent->layout.padding;
+		mw = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.height - rogueContext->currentParent->layout.padding;
+	}
+
+	if(x > mz) return;
+	if(y > mw) return;
+	if(z < mx) return;
+	if(w < my) return;
 
 	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
 
@@ -161,6 +178,11 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	ROGUE_RENDERQUEUE_VALUE(rect, y, y);
 	ROGUE_RENDERQUEUE_VALUE(rect, z, z);
 	ROGUE_RENDERQUEUE_VALUE(rect, w, w);
+	
+	ROGUE_RENDERQUEUE_VALUE(rect, mx, mx);
+	ROGUE_RENDERQUEUE_VALUE(rect, my, my);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, mz);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, mw);
 
 	ROGUE_RENDERQUEUE_VALUE(rect, rtl, rtl);
 	ROGUE_RENDERQUEUE_VALUE(rect, rtr, rtr);
@@ -177,6 +199,24 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text)
 {
 	if(queue->size >= queue->capacity) return;
+	
+	int16 mx = 0;
+	int16 my = 0;
+	int16 mz = rogueContext->input.width;
+	int16 mw = rogueContext->input.height;
+	
+	if(rogueContext->currentParent)
+	{
+		mx = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.padding;
+		my = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.padding;
+		mz = rogueContext->currentParent->layout.x + rogueContext->currentParent->layout.width - rogueContext->currentParent->layout.padding;
+		mw = rogueContext->currentParent->layout.y + rogueContext->currentParent->layout.height - rogueContext->currentParent->layout.padding;
+	}
+
+	if(x > mz) return;
+	if(y > mw) return;
+	if(z < mx) return;
+	if(w < my) return;
 
 	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
 
@@ -184,6 +224,11 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	ROGUE_RENDERQUEUE_VALUE(text, y, y);
 	ROGUE_RENDERQUEUE_VALUE(text, z, z);
 	ROGUE_RENDERQUEUE_VALUE(text, w, w);
+	
+	ROGUE_RENDERQUEUE_VALUE(rect, mx, mx);
+	ROGUE_RENDERQUEUE_VALUE(rect, my, my);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, mz);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, mw);
 
 	ROGUE_RENDERQUEUE_VALUE(text, text, text);
 	
