@@ -80,7 +80,7 @@ bool32 windowRender(Window* window)
 	rogue_HBox_begin();
 	
 	rogue_Label("Render Scroll:");
-	bool32 renderScroll = rogue_CheckBox();
+	bool32 renderScroll = rogue_Toggle();
 	
 	rogue_hSpace();
 

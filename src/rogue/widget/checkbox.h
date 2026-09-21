@@ -51,7 +51,7 @@ void CheckBox_draw()
 			ROGUE_NODE_Y,
 			ROGUE_NODE_WIDTH,
 			ROGUE_NODE_HEIGHT,
-			2,
+			3,
 			ROGUE_COLOR_BORDER);
 	
 	if(ROGUE_NODE_DATA.b[4])

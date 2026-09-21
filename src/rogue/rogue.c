@@ -16,6 +16,7 @@
 #include "widget/slider.h" // IWYU pragma: keep
 #include "widget/scroll.h" // IWYU pragma: keep
 #include "widget/checkbox.h" // IWYU pragma: keep
+#include "widget/toggle.h" // IWYU pragma: keep
 #include "widget/space.h" // IWYU pragma: keep
 
 

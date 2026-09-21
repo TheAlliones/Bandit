@@ -1,0 +1,124 @@
+#ifndef ROGUE_TOGGLE_H
+#define ROGUE_TOGGLE_H
+
+#include "../internal.h"
+#include "../helper.h"
+
+
+
+rogue_Style rogue_toggleDefaultStyle =
+{
+	.width.value = 2000,
+	.width.type = ROGUE_SIZE_RELATIVE,
+	.width.wrap = false,
+	
+	.height.value = 30,
+	.height.type = ROGUE_SIZE_PERCENT_WINDOW,
+	.height.wrap = false,
+	
+	.grow = 10,
+	.padding = 5,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.spacing = 0,
+	.layout = ROGUE_STYLE_LAYOUT_CENTER,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
+};
+
+
+
+void Toggle_draw()
+{		
+	if(ROGUE_MOUSE_BUTTON_PRESSED)
+	{		
+		if((ROGUE_MOUSE_X >= ROGUE_NODE_X) && 
+		   (ROGUE_MOUSE_Y >= ROGUE_NODE_Y) &&
+	       (ROGUE_MOUSE_X <= ROGUE_NODE_XEND) &&
+		   (ROGUE_MOUSE_Y <= ROGUE_NODE_YEND))
+		{
+			if(ROGUE_NODE_DATA.b[4])
+			{
+				*((bool32*)ROGUE_NODE_DATA.p[0]) = !*((bool32*)ROGUE_NODE_DATA.p[0]);
+			}
+			else
+			{
+				ROGUE_NODE_DATA.b[0] = !ROGUE_NODE_DATA.b[0];
+			}
+		}
+	}
+
+	int32 x = ROGUE_NODE_X + ROGUE_NODE_PADDING;
+	Color bg = ROGUE_COLOR_BORDER;
+	
+	if(ROGUE_NODE_DATA.b[4])
+	{
+		if(*((bool32*)ROGUE_NODE_DATA.p[0]))
+		{
+			x += ROGUE_NODE_HEIGHT;
+			bg = ROGUE_COLOR_HIGHLIGHT;
+		}
+	}
+	else
+	{
+		if(ROGUE_NODE_DATA.b[0])
+		{
+			x += ROGUE_NODE_HEIGHT;
+			bg = ROGUE_COLOR_HIGHLIGHT;
+		}
+	}
+	
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
+			3,
+			bg);
+
+	
+	ROGUE_DRAW_CIRCLE_CD(
+					x,
+					ROGUE_NODE_Y + ROGUE_NODE_PADDING,
+					ROGUE_NODE_HEIGHT/2 - ROGUE_NODE_PADDING,
+					ROGUE_COLOR_TEXT);
+}
+
+
+
+bool32 rogue_Toggle()
+{
+	if(ROGUE_NODE_NOPARENT) return false;
+	
+	ROGUE_NODE_MAKE_NEXT();
+	
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_TOGGLE))
+	{
+		ROGUE_NODE_RESET(ROGUE_TOGGLE);
+		
+		ROGUE_NODE_DATA.b[0] = false;
+	}
+	
+	ROGUE_NODE_DATA.b[4] = false;
+	
+	ROGUE_NODE_STYLE(&rogue_toggleDefaultStyle);
+	return ROGUE_NODE_DATA.b[0];
+}
+
+void rogue_Toggle_R(bool32* value)
+{
+	if(ROGUE_NODE_NOPARENT) return;
+	
+	ROGUE_NODE_MAKE_NEXT();
+	
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_TOGGLE))
+	{
+		ROGUE_NODE_RESET(ROGUE_TOGGLE);
+	}
+
+	ROGUE_NODE_DATA.p[0] = value;
+	ROGUE_NODE_DATA.b[4] = true;
+	
+	ROGUE_NODE_STYLE(&rogue_toggleDefaultStyle);
+}
+
+
+#endif /* ROGUE_TOGGLE_H */

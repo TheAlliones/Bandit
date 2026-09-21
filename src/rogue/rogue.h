@@ -72,6 +72,11 @@ bool32 rogue_CheckBox();
 void rogue_CheckBox_R(bool32* value);
 
 
+bool32 rogue_Toggle();
+void rogue_Toggle_R(bool32* value);
+
+
+
 void rogue_hSpace();
 void rogue_vSpace();
 

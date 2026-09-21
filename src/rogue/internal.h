@@ -18,6 +18,7 @@ enum
 	ROGUE_CANVAS		= 		__COUNTER__,
 	ROGUE_SCROLL		= 		__COUNTER__,
 	ROGUE_CHECKBOX		= 		__COUNTER__,
+	ROGUE_TOGGLE		= 		__COUNTER__,
 	ROGUE_SPACE			= 		__COUNTER__,
 };
 
@@ -32,6 +33,7 @@ enum
 	Canvas_draw,\
 	Scroll_draw,\
 	CheckBox_draw,\
+	Toggle_draw,\
 	NULL,\
 }
 
