@@ -34,7 +34,7 @@ rogue_Style panelStyle =
 	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
 	.spacing = 10,
 	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_CENTER,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
 rogue_Style rectStyle = 

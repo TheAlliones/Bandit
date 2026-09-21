@@ -17,6 +17,8 @@ enum
 	ROGUE_BUTTON		=		__COUNTER__,
 	ROGUE_CANVAS		= 		__COUNTER__,
 	ROGUE_SCROLL		= 		__COUNTER__,
+	ROGUE_CHECKBOX		= 		__COUNTER__,
+	ROGUE_SPACE			= 		__COUNTER__,
 };
 
 #define ROGUE_DRAW_NODE_FUNCS {\
@@ -29,6 +31,8 @@ enum
 	Button_draw,\
 	Canvas_draw,\
 	Scroll_draw,\
+	CheckBox_draw,\
+	NULL,\
 }
 
 

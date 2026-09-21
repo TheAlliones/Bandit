@@ -110,6 +110,7 @@ void Slider_draw()
 		ROGUE_NODE_DATA.b[8] = false;\
 	}\
 	\
+	ROGUE_NODE_DATA.b[9] = false;\
 	ROGUE_NODE_DATA.f[2] = min;\
 	ROGUE_NODE_DATA.f[3] = max;\
 	\
@@ -127,9 +128,9 @@ void Slider_draw()
 		ROGUE_NODE_RESET(ROGUE_SLIDER);\
 		\
 		ROGUE_NODE_DATA.b[8] = false;\
-		ROGUE_NODE_DATA.b[9] = true;\
 	}\
 	\
+	ROGUE_NODE_DATA.b[9] = true;\
 	ROGUE_NODE_DATA.p[0] = value;\
 	ROGUE_NODE_DATA.f[2] = min;\
 	ROGUE_NODE_DATA.f[3] = max;\

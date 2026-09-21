@@ -139,6 +139,9 @@ switch(state)\
 #define ROGUE_DRAW_CIRCLE(x,y,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
 
+#define ROGUE_DRAW_CIRCLE_C(x,y,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x), (y), (x)+2*(r), (y)+2*(r), (r), (r), (r), (r), (c))
+
 #define ROGUE_DRAW_RECT_D(x,y,w,h,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
 
@@ -147,6 +150,10 @@ switch(state)\
 
 #define ROGUE_DRAW_CIRCLE_D(x,y,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x)-(r), (y)-(r), (x)+(r), (y)+(r), (r), (r), (r), (r), (c))
+
+#define ROGUE_DRAW_CIRCLE_CD(x,y,r,c) \
+	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x), (y), (x)+2*(r), (y)+2*(r), (r), (r), (r), (r), (c))
+
 
 
 #define ROGUE_DRAW_TEXT(x,y,h,c,t,l) do{\

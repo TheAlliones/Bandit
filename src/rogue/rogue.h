@@ -68,6 +68,14 @@ void rogue_HScroll_begin();
 void rogue_Scroll_end();
 
 
+bool32 rogue_CheckBox();
+void rogue_CheckBox_R(bool32* value);
+
+
+void rogue_hSpace();
+void rogue_vSpace();
+
+
 
 //COLORS
 #define ROGUE_COLOR_PRIMARY RGBA(22, 23, 33, 255)

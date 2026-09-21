@@ -50,20 +50,20 @@ void windowInit(Window* window)
 	rogue = rogue_Context_create(permArena, rogueMalloc, window, rogueUpdate);
 }
 
+bool32 killSwitch = true;
+
 void windowUpdate(Window* window)
 {
 	if(Window_isKeyDown(window, KEY_ESCAPE))
 	{
 		Window_close(window);
 	}
-}
 
-float sliderMinValue = 0.0;
-char sliderMinChars[16] = {0};
-float sliderMaxValue = 100.0;
-char sliderMaxChars[16] = {0};
-float sliderValue = 15.0;
-char sliderChars[16] = {0};
+	if(!killSwitch)
+	{
+		Window_close(window);
+	}
+}
 
 bool32 windowRender(Window* window)
 {
@@ -76,28 +76,41 @@ bool32 windowRender(Window* window)
 
 	rogue_Style_apply(&panelStyle);
 	rogue_Panel_begin();
+
+	rogue_HBox_begin();
 	
-	rogue_HScroll_begin();
-	for(int i = 0; i < 20; i++)
+	rogue_Label("Render Scroll:");
+	bool32 renderScroll = rogue_CheckBox();
+	
+	rogue_hSpace();
+
+	rogue_Label("KillSwitch:");
+	rogue_CheckBox_R(&killSwitch);
+	
+	rogue_Box_end();
+	
+	if(renderScroll)
 	{
-		rogue_VScroll_begin();
-
-		for(int i = 0; i < 10; i++)
+		rogue_HScroll_begin();
+		for(int i = 0; i < 20; i++)
 		{
-			rogue_Style_apply(&rectStyle);
-			rogue_Rect(cyan);
-			rogue_Style_apply(&rectStyle);
-			rogue_Rect(gold);
+			rogue_VScroll_begin();
+
+			for(int i = 0; i < 10; i++)
+			{
+				rogue_Style_apply(&rectStyle);
+				rogue_Rect(cyan);
+				rogue_Style_apply(&rectStyle);
+				rogue_Rect(gold);
+			}
+
+			rogue_Scroll_end();
+
 		}
-
 		rogue_Scroll_end();
-
 	}
-	rogue_Scroll_end();
-
 	rogue_Panel_end();
 	rogue_end();
-
 	return true;
 }
 

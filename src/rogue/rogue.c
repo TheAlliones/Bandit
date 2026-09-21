@@ -15,7 +15,8 @@
 #include "widget/rect.h" // IWYU pragma: keep
 #include "widget/slider.h" // IWYU pragma: keep
 #include "widget/scroll.h" // IWYU pragma: keep
-
+#include "widget/checkbox.h" // IWYU pragma: keep
+#include "widget/space.h" // IWYU pragma: keep
 
 
 //CONTEXT
@@ -299,13 +300,6 @@ void rogue_begin(rogue_Context* ctx)
 
 	rogueContext->textQueue->size = 0;
 	rogueContext->textQueue->changed = false;
-
-
-	glClearDepth(0.0);
-	glClear(GL_DEPTH_BUFFER_BIT);
-	
-	glEnable(GL_DEPTH_TEST);
-	glDepthFunc(GL_GEQUAL);
 }
 
 void rogue_end()
@@ -739,6 +733,12 @@ render_current_finished:
 	goto render_finished;
 
 render_finished:
+	glClearDepth(0.0);
+	glClear(GL_DEPTH_BUFFER_BIT);
+	
+	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_GEQUAL);
+
 	glBindVertexArray(rogueContext->vao);
 	
 	ROGUE_RENDERQUEUE_RECT_DRAW(rogueContext->rectStaticQueue);

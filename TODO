@@ -1,6 +1,7 @@
 - Rogue:	
+  	- FIX NODE CHILDRENCOUNT
+	- NodePool
   	- TextInput
 	- rogue_end Cleanup
-	- NodePool
 	- Window
   	- Widets HashCodes
