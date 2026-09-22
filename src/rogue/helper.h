@@ -174,10 +174,19 @@ switch(state)\
 
 
 // NODE
+#define ROGUE_NODEPOOL_GET(slot) do{\
+	if(rogueContext->nodePool.size < 1) rogue_NodePool_increase();\
+	rogue_Node* pool_get_node = rogueContext->nodePool.next;\
+	rogueContext->nodePool.size--;\
+	rogueContext->nodePool.next = pool_get_node->relation.next;\
+	pool_get_node->relation.next = NULL;\
+	slot = pool_get_node;\
+}while(0)
+
 #define ROGUE_NODE_MAKE_NEXT() do{\
 	if(!rogueContext->current)\
 	{\
-		rogueContext->current = rogue_Node_create();\
+		ROGUE_NODEPOOL_GET(rogueContext->current);\
 		rogueContext->currentParent->relation.firstChild = rogueContext->current;\
 		rogueContext->currentParent->relation.lastChild = rogueContext->current;\
 	}\
@@ -186,7 +195,8 @@ switch(state)\
 	}\
 	else if(!rogueContext->current->relation.next)\
 	{\
-		rogue_Node* n = rogue_Node_create();\
+		rogue_Node* n;\
+		ROGUE_NODEPOOL_GET(n);\
 		rogueContext->current->relation.next = n;\
 		rogueContext->currentParent->relation.lastChild = n;\
 		rogueContext->current = n;\

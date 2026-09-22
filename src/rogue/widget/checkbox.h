@@ -57,8 +57,7 @@ void CheckBox_draw()
 	if(ROGUE_NODE_DATA.b[4])
 	{
 		if(*((bool32*)ROGUE_NODE_DATA.p[0]))
-		{
-		
+		{	
 			ROGUE_DRAW_CIRCLE_CD(
 					ROGUE_NODE_X + ROGUE_NODE_PADDING,
 					ROGUE_NODE_Y + ROGUE_NODE_PADDING,
@@ -70,7 +69,6 @@ void CheckBox_draw()
 	{
 		if(ROGUE_NODE_DATA.b[0])
 		{
-		
 			ROGUE_DRAW_CIRCLE_CD(
 					ROGUE_NODE_X + ROGUE_NODE_PADDING,
 					ROGUE_NODE_Y + ROGUE_NODE_PADDING,

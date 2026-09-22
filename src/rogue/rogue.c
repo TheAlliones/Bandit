@@ -48,6 +48,12 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 			.mouseY = 0,
 			.leftMouseButton = ROGUE_BUTTON_UP,
 		},
+		.nodePool = (rogue_NodePool)
+		{
+			.next = NULL,
+			.size = 0,
+			.capacity = 32,
+		},
 		//Rendering Data
 		.vao = 0,
 		.rectShader = 0,
@@ -60,15 +66,19 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 		.currentParent = NULL,
 		.userStyle = NULL,
 	};
-
+		
 	//User Data
 	rogue_Context_update();
 	
 	//Rendering Data
 	rogue_Context_createRenderData();
 	
-	//Node
-	rogueContext->root = rogue_Node_create();
+	//Node	
+	rogue_NodePool_increase();
+	rogueContext->nodePool.capacity /= 2;
+
+	ROGUE_NODEPOOL_GET(rogueContext->root);
+
 	rogueContext->root->type = ROGUE_PANEL;
 	rogueContext->root->style = &rogue_panelDefaultStyle;
 
@@ -245,10 +255,8 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 
 
 //NODE
-rogue_Node* rogue_Node_create()
+void rogue_Node_reset(rogue_Node* node)
 {
-	rogue_Node* node = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node));
-
 	node->type = 0;
 	
 	node->relation.childrenCount = 0;
@@ -273,7 +281,23 @@ rogue_Node* rogue_Node_create()
 
 	node->data.p[0] = NULL;
 	node->data.p[1] = NULL;
-	return node;
+}
+
+
+void rogue_NodePool_increase()
+{	
+	rogue_Node* nodes = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node) * rogueContext->nodePool.capacity);
+	for(uint32 i = 0; i < rogueContext->nodePool.capacity-1; i++)
+	{
+		rogue_Node_reset(&nodes[i]);
+		nodes[i].relation.next = &nodes[i+1];
+	}
+	rogue_Node* last = &nodes[rogueContext->nodePool.capacity-1];
+	rogue_Node_reset(last);
+	last->relation.next = rogueContext->nodePool.next;
+	rogueContext->nodePool.next = nodes;
+	rogueContext->nodePool.size += rogueContext->nodePool.capacity;
+	rogueContext->nodePool.capacity *= 2;
 }
 
 
@@ -739,6 +763,9 @@ render_finished:
 	
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_GEQUAL);
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
 
 	glBindVertexArray(rogueContext->vao);
 	

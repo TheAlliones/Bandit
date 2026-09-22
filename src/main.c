@@ -58,11 +58,6 @@ void windowUpdate(Window* window)
 	{
 		Window_close(window);
 	}
-
-	if(!killSwitch)
-	{
-		Window_close(window);
-	}
 }
 
 bool32 windowRender(Window* window)

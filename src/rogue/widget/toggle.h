@@ -73,7 +73,6 @@ void Toggle_draw()
 			ROGUE_NODE_HEIGHT,
 			3,
 			bg);
-
 	
 	ROGUE_DRAW_CIRCLE_CD(
 					x,

@@ -39,11 +39,94 @@ enum
 
 
 
-//Context
-extern rogue_Context* rogueContext;
-
-
+//Context - Node
 typedef struct rogue_Node rogue_Node;
+typedef uint8 rogue_NodeType;
+
+typedef struct rogue_NodeRelation
+{
+	rogue_Node* parent;
+	rogue_Node* firstChild;
+	rogue_Node* lastChild;
+	rogue_Node* next;
+	uint32 childrenCount;
+	uint32 childIndex;
+} rogue_NodeRelation;
+
+rogue_Style rogue_defaultStyle = 
+{
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.wrap = false,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.wrap = false,
+	
+	.grow = 10,
+	.padding = 15,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.spacing = 5,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
+typedef struct rogue_NodeStyleData
+{
+	uint32 relativeFactor;
+} rogue_NodeStyleData;
+
+typedef struct rogue_NodeLayout
+{
+	int32 x;
+	int32 y;
+	uint32 width;
+	uint32 height;
+	uint32 childrenWidth;
+	uint32 childrenHeight;
+	int32 clipX;
+	int32 clipY;
+	uint32 clipZ;
+	uint32 clipW;
+	uint32 padding;
+	uint32 spacing;
+	uint32 totalGrow;
+	bool16 hgrows;
+	bool16 vgrows;
+} rogue_NodeLayout;
+
+typedef union rogue_NodeData
+{
+	void*   p[3];
+	float   f[6];
+	bool16  b[12];
+	int32   i[6];
+	uint32  u[6];
+	Color   c[6];
+} rogue_NodeData;
+
+typedef struct rogue_Node
+{
+	rogue_NodeRelation relation;
+	rogue_Style* style;
+	rogue_NodeStyleData styleData;
+	rogue_NodeLayout layout;
+	rogue_NodeData data;
+	rogue_NodeType type;
+} rogue_Node;
+
+void rogue_Node_reset(rogue_Node* node);
+
+//Context - NodePool
+typedef struct rogue_NodePool
+{
+	rogue_Node* next;
+	uint32 size;
+	uint32 capacity;
+} rogue_NodePool;
+
+void rogue_NodePool_increase();
+
 typedef void (*rogue_NodeDrawFunc)();
 
 //Context - Input
@@ -122,6 +205,8 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text);
 
 //Context - Context
+extern rogue_Context* rogueContext;
+
 typedef struct rogue_Context
 {
 	//User Data
@@ -133,6 +218,7 @@ typedef struct rogue_Context
 	//Internal Data
 	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
 	rogue_Input input;
+	rogue_NodePool nodePool;
 	//Rendering Data
 	uint32 vao;
 	uint32 depth;
@@ -153,83 +239,5 @@ void rogue_Context_createRenderData();
 void rogue_Context_update();
 
 
-
-//NODE
-typedef uint8 rogue_NodeType;
-
-typedef struct rogue_NodeRelation
-{
-	rogue_Node* parent;
-	rogue_Node* firstChild;
-	rogue_Node* lastChild;
-	rogue_Node* next;
-	uint32 childrenCount;
-	uint32 childIndex;
-} rogue_NodeRelation;
-
-rogue_Style rogue_defaultStyle = 
-{
-	.width.value = 0,
-	.width.type = ROGUE_SIZE_GROW,
-	.width.wrap = false,
-	
-	.height.value = 0,
-	.height.type = ROGUE_SIZE_GROW,
-	.height.wrap = false,
-	
-	.grow = 10,
-	.padding = 15,
-	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
-	.spacing = 5,
-	.layout = ROGUE_STYLE_LAYOUT_FRONT,
-	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
-};
-
-typedef struct rogue_NodeStyleData
-{
-	uint32 relativeFactor;
-} rogue_NodeStyleData;
-
-typedef struct rogue_NodeLayout
-{
-	int32 x;
-	int32 y;
-	uint32 width;
-	uint32 height;
-	uint32 childrenWidth;
-	uint32 childrenHeight;
-	int32 clipX;
-	int32 clipY;
-	uint32 clipZ;
-	uint32 clipW;
-	uint32 padding;
-	uint32 spacing;
-	uint32 totalGrow;
-	bool16 hgrows;
-	bool16 vgrows;
-} rogue_NodeLayout;
-
-
-typedef union rogue_NodeData
-{
-	void*   p[3];
-	float   f[6];
-	bool16  b[12];
-	int32   i[6];
-	uint32  u[6];
-	Color   c[6];
-} rogue_NodeData;
-
-typedef struct rogue_Node
-{
-	rogue_NodeRelation relation;
-	rogue_Style* style;
-	rogue_NodeStyleData styleData;
-	rogue_NodeLayout layout;
-	rogue_NodeData data;
-	rogue_NodeType type;
-} rogue_Node;
-
-rogue_Node* rogue_Node_create();
 
 #endif /* ROGUE_INTERNAL_H */
