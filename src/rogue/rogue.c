@@ -286,6 +286,7 @@ void rogue_Node_reset(rogue_Node* node)
 
 void rogue_NodePool_increase()
 {	
+	printf("Increase PoolSize\n");
 	rogue_Node* nodes = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node) * rogueContext->nodePool.capacity);
 	for(uint32 i = 0; i < rogueContext->nodePool.capacity-1; i++)
 	{
@@ -351,7 +352,15 @@ grows_node:
 	rogueContext->current->layout.hgrows = false;
 	rogueContext->current->layout.vgrows = false;
 
-	if(rogueContext->current->relation.firstChild) goto grows_next_firstChild;
+	if(rogueContext->current->relation.firstChild)
+	{
+		if(rogueContext->current->relation.childrenCount > 0) goto grows_next_firstChild;
+		rogueContext->current->relation.firstChild = NULL;
+		rogueContext->current->relation.lastChild = NULL;
+
+		ROGUE_NODEPOOL_READD(rogueContext->current->relation.firstChild);
+	}
+
 	goto grows_node_finished;
 
 grows_next_firstChild:
@@ -384,7 +393,17 @@ grows_node_finished:
 	if(rogueContext->current->layout.vgrows) rogueContext->currentParent->layout.vgrows = true;
 
 grows_node_next:
-	if(rogueContext->current->relation.next) goto grows_next_next;
+	if(rogueContext->current->relation.next)
+	{
+		if(!rogueContext->currentParent) goto grows_next_next;
+		if(rogueContext->current->relation.next->relation.childIndex < rogueContext->currentParent->relation.childrenCount) goto grows_next_next;
+
+		ROGUE_NODEPOOL_READD(rogueContext->current->relation.next);
+
+		rogueContext->current->relation.next = NULL;
+		rogueContext->currentParent->relation.lastChild = rogueContext->current;
+    }
+ 
 	if(!rogueContext->currentParent) goto grows_finished;
 
 	rogueContext->current = rogueContext->currentParent;

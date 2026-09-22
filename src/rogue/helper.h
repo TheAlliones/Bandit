@@ -183,6 +183,37 @@ switch(state)\
 	slot = pool_get_node;\
 }while(0)
 
+#define ROGUE_NODEPOOL_READD(node) {\
+	rogue_Node *rCurrent = node;\
+	rogue_Node *finalParent = rCurrent->relation.parent;\
+	while(rCurrent)\
+	{\
+		if (rCurrent -> relation.firstChild)\
+		{\
+			rCurrent = rCurrent->relation.firstChild;\
+			continue;\
+		}\
+		rogue_Node* next = rCurrent->relation.next;\
+		rogue_Node* parent = rCurrent->relation.parent;\
+		rogue_Node_reset(rCurrent);\
+		rCurrent->relation.next = rogueContext->nodePool.next;\
+		rogueContext->nodePool.next = rCurrent;\
+		rogueContext->nodePool.size ++;\
+		if(next)\
+		{\
+			rCurrent = next;\
+			continue;\
+		}\
+		if(parent != finalParent)\
+		{\
+			parent->relation.firstChild = NULL;\
+			rCurrent = parent;\
+			continue;\
+		}\
+		rCurrent = NULL;\
+	}\
+}\
+
 #define ROGUE_NODE_MAKE_NEXT() do{\
 	if(!rogueContext->current)\
 	{\

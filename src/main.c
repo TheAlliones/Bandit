@@ -65,7 +65,7 @@ bool32 windowRender(Window* window)
 	
 	RenderContext_beginDraw(window->renderContext);
 	RenderContext_endDraw(window->renderContext);
-
+	
 	rogue_begin(rogue);	
 	rogue_Style_root(&rootStyle);
 
@@ -90,7 +90,6 @@ bool32 windowRender(Window* window)
 		for(int i = 0; i < 20; i++)
 		{
 			rogue_VScroll_begin();
-
 			for(int i = 0; i < 10; i++)
 			{
 				rogue_Style_apply(&rectStyle);
@@ -98,12 +97,11 @@ bool32 windowRender(Window* window)
 				rogue_Style_apply(&rectStyle);
 				rogue_Rect(gold);
 			}
-
 			rogue_Scroll_end();
-
 		}
 		rogue_Scroll_end();
 	}
+
 	rogue_Panel_end();
 	rogue_end();
 	return true;
