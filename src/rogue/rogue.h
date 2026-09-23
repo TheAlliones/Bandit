@@ -28,6 +28,11 @@ void rogue_end();
 
 
 
+//WINDOW
+void rogue_Window_begin(uint64 id);
+void rogue_Window_end();
+
+
 //WIDGETS
 void rogue_Panel_begin();
 void rogue_Panel_end();
@@ -52,7 +57,6 @@ void  rogue_Slider_R(float* value, float min, float max);
 void  rogue_Slider_VR(float* value, float min, float max);
 
 
-
 bool32 rogue_Button_begin();
 void rogue_Button_end();
 
@@ -74,7 +78,6 @@ void rogue_CheckBox_R(bool32* value);
 
 bool32 rogue_Toggle();
 void rogue_Toggle_R(bool32* value);
-
 
 
 void rogue_hSpace();

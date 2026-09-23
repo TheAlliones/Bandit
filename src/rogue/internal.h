@@ -116,6 +116,7 @@ typedef struct rogue_Node
 } rogue_Node;
 
 void rogue_Node_reset(rogue_Node* node);
+void rogue_Node_drawFromRoot();
 
 //Context - NodePool
 typedef struct rogue_NodePool
@@ -127,7 +128,38 @@ typedef struct rogue_NodePool
 
 void rogue_NodePool_increase();
 
-typedef void (*rogue_NodeDrawFunc)();
+//Context - Window
+typedef struct rogue_Window rogue_Window;
+
+typedef struct rogue_Window
+{
+	//layout
+	int32 x;
+	int32 y;
+	uint32 width;
+	uint32 height;
+	//system
+	uint64 id;
+	bool32 alive;
+	//relation
+	rogue_Window* next;
+
+} rogue_Window;
+
+void rogue_Window_reset(rogue_Window* window);
+void rogue_Window_init(uint64 id);
+void rogue_Window_draw();
+
+//Context - WindowPool
+typedef struct rogue_WindowPool
+{
+	rogue_Window* next;
+	uint32 size;
+	uint32 capacity;
+} rogue_WindowPool;
+
+void rogue_WindowPool_increase();
+
 
 //Context - Input
 #define ROGUE_BUTTON_UP 0
@@ -206,6 +238,7 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 
 //Context - Context
 extern rogue_Context* rogueContext;
+typedef void (*rogue_NodeDrawFunc)();
 
 typedef struct rogue_Context
 {
@@ -218,6 +251,7 @@ typedef struct rogue_Context
 	//Internal Data
 	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
 	rogue_Input input;
+	rogue_WindowPool windowPool;
 	rogue_NodePool nodePool;
 	//Rendering Data
 	uint32 vao;
@@ -228,6 +262,9 @@ typedef struct rogue_Context
 	rogue_RenderQueue* rectStaticQueue;
 	rogue_RenderQueue* rectDynamicQueue;
 	rogue_RenderQueue* textQueue;
+	//Window
+	rogue_Window* rootWindow;
+	rogue_Window* currentWindow;
 	//Node
 	rogue_Node* root;
 	rogue_Node* current;

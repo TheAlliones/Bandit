@@ -170,7 +170,25 @@ switch(state)\
 		blockId ++;\
 		leng -= count;\
 	}}while(0)
-	
+
+
+
+//WINDOW
+#define ROGUE_WINODWPOOL_GET(slot) do{\
+	if(rogueContext->windowPool.size < 1) rogue_WindowPool_increase();\
+	rogue_Window* pool_get_window = rogueContext->windowPool.next;\
+	rogueContext->windowPool.size--;\
+	rogueContext->windowPool.next = pool_get_window->next;\
+	pool_get_window->next = NULL;\
+	slot = pool_get_window;\
+}while(0)
+
+#define ROGUE_WINDOWPOOL_READD(window) do{\
+	rogue_Window_reset(window);\
+	window->next = rogueContext->windowPool.next;\
+	rogueContext->windowPool.next = window;\
+	rogueContext->windowPool.size++;\
+}while(0)
 
 
 // NODE
@@ -183,7 +201,7 @@ switch(state)\
 	slot = pool_get_node;\
 }while(0)
 
-#define ROGUE_NODEPOOL_READD(node) {\
+#define ROGUE_NODEPOOL_READD(node) do{\
 	rogue_Node *rCurrent = node;\
 	rogue_Node *finalParent = rCurrent->relation.parent;\
 	while(rCurrent)\
@@ -212,7 +230,7 @@ switch(state)\
 		}\
 		rCurrent = NULL;\
 	}\
-}\
+}while(0)\
 
 #define ROGUE_NODE_MAKE_NEXT() do{\
 	if(!rogueContext->current)\

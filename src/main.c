@@ -64,45 +64,17 @@ bool32 windowRender(Window* window)
 {
 	
 	RenderContext_beginDraw(window->renderContext);
+
+	RenderContext_drawCircle(window->renderContext, 200, 300, 70, purple);
+	RenderContext_drawCircle(window->renderContext, 600, 500, 30, cyan);
+	RenderContext_drawRectEx(window->renderContext, 400, 50, 200, 200, 30, gold);
+	
 	RenderContext_endDraw(window->renderContext);
 	
 	rogue_begin(rogue);	
-	rogue_Style_root(&rootStyle);
 
-	rogue_Style_apply(&panelStyle);
-	rogue_Panel_begin();
 
-	rogue_HBox_begin();
-	
-	rogue_Label("Render Scroll:");
-	bool32 renderScroll = rogue_Toggle();
-	
-	rogue_hSpace();
 
-	rogue_Label("KillSwitch:");
-	rogue_CheckBox_R(&killSwitch);
-	
-	rogue_Box_end();
-	
-	if(renderScroll)
-	{
-		rogue_HScroll_begin();
-		for(int i = 0; i < 20; i++)
-		{
-			rogue_VScroll_begin();
-			for(int i = 0; i < 10; i++)
-			{
-				rogue_Style_apply(&rectStyle);
-				rogue_Rect(cyan);
-				rogue_Style_apply(&rectStyle);
-				rogue_Rect(gold);
-			}
-			rogue_Scroll_end();
-		}
-		rogue_Scroll_end();
-	}
-
-	rogue_Panel_end();
 	rogue_end();
 	return true;
 }

@@ -48,6 +48,12 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 			.mouseY = 0,
 			.leftMouseButton = ROGUE_BUTTON_UP,
 		},
+		.windowPool = (rogue_WindowPool)
+		{
+			.next = NULL,
+			.size = 0,
+			.capacity = 4,
+		},
 		.nodePool = (rogue_NodePool)
 		{
 			.next = NULL,
@@ -59,7 +65,9 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 		.rectShader = 0,
 		.rectStaticQueue = NULL,
 		.rectDynamicQueue = NULL,
-
+		//Window
+		.rootWindow = NULL,
+		.currentWindow = NULL,
 		//Node
 		.root = NULL,
 		.current = NULL,
@@ -73,6 +81,10 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 	//Rendering Data
 	rogue_Context_createRenderData();
 	
+	//Window
+	rogue_WindowPool_increase();
+	rogueContext->windowPool.capacity /= 2;
+
 	//Node	
 	rogue_NodePool_increase();
 	rogueContext->nodePool.capacity /= 2;
@@ -283,55 +295,8 @@ void rogue_Node_reset(rogue_Node* node)
 	node->data.p[1] = NULL;
 }
 
-
-void rogue_NodePool_increase()
-{	
-	printf("Increase PoolSize\n");
-	rogue_Node* nodes = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node) * rogueContext->nodePool.capacity);
-	for(uint32 i = 0; i < rogueContext->nodePool.capacity-1; i++)
-	{
-		rogue_Node_reset(&nodes[i]);
-		nodes[i].relation.next = &nodes[i+1];
-	}
-	rogue_Node* last = &nodes[rogueContext->nodePool.capacity-1];
-	rogue_Node_reset(last);
-	last->relation.next = rogueContext->nodePool.next;
-	rogueContext->nodePool.next = nodes;
-	rogueContext->nodePool.size += rogueContext->nodePool.capacity;
-	rogueContext->nodePool.capacity *= 2;
-}
-
-
-
-//ROGUE
-void rogue_begin(rogue_Context* ctx)
+void rogue_Node_drawFromRoot()
 {
-	rogueContext = ctx;
-	if(!rogueContext) return;
-
-	rogueContext->currentParent = rogueContext->root;
-	rogueContext->root->relation.childrenCount = 0;
-	rogueContext->current = rogueContext->root->relation.firstChild;
-	rogueContext->root->style = &rogue_defaultStyle;
-	
-	rogueContext->depth = 0;
-		
-	rogue_Context_update();
-
-	rogueContext->rectStaticQueue->size = 0;
-	rogueContext->rectStaticQueue->changed = false;
-
-	rogueContext->rectDynamicQueue->size = 0;
-	rogueContext->rectDynamicQueue->changed = false;
-
-	rogueContext->textQueue->size = 0;
-	rogueContext->textQueue->changed = false;
-}
-
-void rogue_end()
-{
-	if(!rogueContext) return;
-
 	rogueContext->currentParent = NULL;
 	rogueContext->current = rogueContext->root;
 	
@@ -748,7 +713,7 @@ render_node_fromroot:
 	if(rogueContext->current->relation.next) 				goto render_next_nextchild;
 	if(rogueContext->current->relation.parent)			goto render_current_finished;
 
-	goto render_finished;
+	return;
 
 render_next_firstchild:
 	rogueContext->currentParent = rogueContext->current;
@@ -774,9 +739,159 @@ render_current_finished:
 	if(rogueContext->current->relation.next) 				goto render_next_nextchild;
 	if(rogueContext->current->relation.parent)			goto render_current_finished;
 
-	goto render_finished;
+	return;
+}
 
-render_finished:
+
+
+//Node Pool
+void rogue_NodePool_increase()
+{	
+	rogue_Node* nodes = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Node) * rogueContext->nodePool.capacity);
+	for(uint32 i = 0; i < rogueContext->nodePool.capacity-1; i++)
+	{
+		rogue_Node_reset(&nodes[i]);
+		nodes[i].relation.next = &nodes[i+1];
+	}
+	rogue_Node* last = &nodes[rogueContext->nodePool.capacity-1];
+	rogue_Node_reset(last);
+	last->relation.next = rogueContext->nodePool.next;
+	rogueContext->nodePool.next = nodes;
+	rogueContext->nodePool.size += rogueContext->nodePool.capacity;
+	rogueContext->nodePool.capacity *= 2;
+}
+
+
+
+//Window
+void rogue_Window_begin(uint64 id)
+{
+	if(!rogueContext->rootWindow)
+	{
+		ROGUE_WINODWPOOL_GET(rogueContext->rootWindow);
+		rogueContext->currentWindow = rogueContext->currentWindow;
+		rogue_Window_init(id);
+		return;
+	}
+	if(rogueContext->currentWindow->id == id)
+	{
+		rogueContext->currentWindow->alive = true;
+		return;
+	}
+	rogue_Window* searchWindow = rogueContext->currentWindow;
+	do
+	{
+		searchWindow = searchWindow->next;
+		if(!searchWindow) searchWindow = rogueContext->rootWindow;
+	}
+	while(searchWindow->id != id && searchWindow->id != rogueContext->currentWindow->id);
+	if(searchWindow->id == id)
+	{
+		rogueContext->currentWindow->alive = true;
+		return;
+	}
+	
+	rogue_Window* newWindow;
+	ROGUE_WINODWPOOL_GET(newWindow);
+	rogue_Window_init(id);
+	newWindow->next = rogueContext->currentWindow->next;
+	rogueContext->currentWindow->next = newWindow;
+}
+
+void rogue_Window_end()
+{
+	rogueContext->currentWindow = rogueContext->currentWindow->next;
+	if(!rogueContext->currentWindow) rogueContext->currentWindow = rogueContext->rootWindow;
+}
+
+
+void rogue_Window_reset(rogue_Window* window)
+{
+	window->x = 0;
+	window->y = 0;
+	window->height = 0;
+	window->width = 0;
+	window->id = 0;
+	window->alive = false;
+	window->next = NULL;
+}
+
+void rogue_Window_init(uint64 id)
+{
+	rogueContext->currentWindow->id = id;
+	rogueContext->currentWindow->alive = true;
+	rogueContext->currentWindow->x = 100;
+	rogueContext->currentWindow->y = 100;
+	rogueContext->currentWindow->width = 400;
+	rogueContext->currentWindow->height = 300;
+}
+
+void rogue_Window_draw()
+{
+
+}
+
+
+
+//Window Pool
+void rogue_WindowPool_increase()
+{
+	rogue_Window* windows = rogueContext->mallocFunc(rogueContext->mallocCtx, sizeof(rogue_Window) * rogueContext->windowPool.capacity);
+	for(uint32 i = 0; i < rogueContext->windowPool.capacity-1; i++)
+	{
+		rogue_Window_reset(&windows[i]);
+		windows[i].next = &windows[i+1];
+	}
+	rogue_Window* last = &windows[rogueContext->windowPool.capacity-1];
+	rogue_Window_reset(last);
+	last->next = rogueContext->windowPool.next;
+	rogueContext->windowPool.next = windows;
+	rogueContext->windowPool.size += rogueContext->windowPool.capacity;
+	rogueContext->windowPool.capacity *= 2;
+}
+
+
+
+//ROGUE
+void rogue_begin(rogue_Context* ctx)
+{
+	rogueContext = ctx;
+	if(!rogueContext) return;
+
+	rogue_Context_update();
+
+	rogueContext->depth = 0;
+
+	rogueContext->rectStaticQueue->size = 0;
+	rogueContext->rectStaticQueue->changed = false;
+
+	rogueContext->rectDynamicQueue->size = 0;
+	rogueContext->rectDynamicQueue->changed = false;
+
+	rogueContext->textQueue->size = 0;
+	rogueContext->textQueue->changed = false;
+
+	//Window
+	rogueContext->currentWindow = rogueContext->rootWindow;
+
+	//Node
+	rogueContext->currentParent = rogueContext->root;
+	rogueContext->root->relation.childrenCount = 0;
+	rogueContext->current = rogueContext->root->relation.firstChild;
+	rogueContext->root->style = &rogue_defaultStyle;
+}
+
+void rogue_end()
+{
+	if(!rogueContext) return;
+	
+	if(!rogueContext->rootWindow) return;
+
+
+
+	//ROGUE_DRAW_RECT(100, 100, 600, 400, 5, ROGUE_COLOR_BORDER);
+	//ROGUE_DRAW_RECT_R(105, 130, 590, 365, 2, 2, 5, 5, ROGUE_COLOR_PRIMARY);
+
 	glClearDepth(0.0);
 	glClear(GL_DEPTH_BUFFER_BIT);
 	
