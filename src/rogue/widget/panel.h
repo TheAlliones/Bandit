@@ -28,14 +28,6 @@ rogue_Style rogue_panelDefaultStyle =
 
 void Panel_draw()
 {	
-	ROGUE_DRAW_RECT(
-			ROGUE_NODE_X,
-			ROGUE_NODE_Y,
-			ROGUE_NODE_WIDTH,
-			ROGUE_NODE_HEIGHT,
-			5,
-			ROGUE_COLOR_BORDER);
-
 #define ROGUE_PANEL_BORDER 5
 
 	ROGUE_DRAW_RECT(
@@ -45,6 +37,14 @@ void Panel_draw()
 			ROGUE_NODE_HEIGHT - ROGUE_PANEL_BORDER*2,
 			5,
 			ROGUE_COLOR_PRIMARY);
+
+	ROGUE_DRAW_RECT(
+			ROGUE_NODE_X,
+			ROGUE_NODE_Y,
+			ROGUE_NODE_WIDTH,
+			ROGUE_NODE_HEIGHT,
+			5,
+			ROGUE_COLOR_BORDER);
 }
 
 

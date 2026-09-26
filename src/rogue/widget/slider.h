@@ -82,6 +82,12 @@ void Slider_draw()
 		}
 	}
 
+	ROGUE_DRAW_CIRCLE_D(
+		ROGUE_NODE_PS_CHOOSE(knobPrim, knobSec),
+		ROGUE_NODE_PS_CHOOSE(knobSec, knobPrim),
+		knobRadius,
+		ROGUE_COLOR_HIGHLIGHT);	
+
 	ROGUE_DRAW_RECT(
 		ROGUE_NODE_PS_CHOOSE(barPrim, barSec),
 		ROGUE_NODE_PS_CHOOSE(barSec, barPrim),
@@ -90,11 +96,7 @@ void Slider_draw()
 		scale,
 		ROGUE_COLOR_BORDER);
 
-	ROGUE_DRAW_CIRCLE_D(
-		ROGUE_NODE_PS_CHOOSE(knobPrim, knobSec),
-		ROGUE_NODE_PS_CHOOSE(knobSec, knobPrim),
-		knobRadius,
-		ROGUE_COLOR_HIGHLIGHT);
+
 }
 
 #define ROGUE_SLIDER_SETUP(min,max,style) {\

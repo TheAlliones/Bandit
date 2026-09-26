@@ -95,6 +95,10 @@ void rogue_vSpace();
 
 
 
+//DEFINES
+#define ROGUE_WINDOW_BAR_SIZE 35
+
+
 //COLORS
 #define ROGUE_COLOR_PRIMARY RGBA(22, 23, 33, 255)
 #define ROGUE_COLOR_BORDER RGBA(107, 107, 122, 255)

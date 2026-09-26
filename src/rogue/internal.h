@@ -86,8 +86,8 @@ typedef struct rogue_NodeLayout
 	uint32 childrenHeight;
 	int32 clipX;
 	int32 clipY;
-	uint32 clipZ;
-	uint32 clipW;
+	int32 clipZ;
+	int32 clipW;
 	uint32 padding;
 	uint32 spacing;
 	uint32 totalGrow;
@@ -116,7 +116,7 @@ typedef struct rogue_Node
 } rogue_Node;
 
 void rogue_Node_reset(rogue_Node* node);
-void rogue_Node_drawFromRoot();
+void rogue_Node_draw();
 
 //Context - NodePool
 typedef struct rogue_NodePool
@@ -175,6 +175,8 @@ typedef struct rogue_Window
 	//relation
 	rogue_Window* next;
 	rogue_Window* prev;
+	//node
+	rogue_Node* root;
 
 } rogue_Window;
 
@@ -321,7 +323,6 @@ typedef struct rogue_Context
 	rogue_Window* rootWindow;
 	rogue_Window* currentWindow;
 	//Node
-	rogue_Node* root;
 	rogue_Node* current;
 	rogue_Node* currentParent;
 	rogue_Style* userStyle;

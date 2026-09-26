@@ -45,15 +45,7 @@ void CheckBox_draw()
 			}
 		}
 	}
-	
-	ROGUE_DRAW_RECT(
-			ROGUE_NODE_X,
-			ROGUE_NODE_Y,
-			ROGUE_NODE_WIDTH,
-			ROGUE_NODE_HEIGHT,
-			3,
-			ROGUE_COLOR_BORDER);
-	
+
 	if(ROGUE_NODE_DATA.b[4])
 	{
 		if(*((bool32*)ROGUE_NODE_DATA.p[0]))
@@ -76,7 +68,15 @@ void CheckBox_draw()
 					ROGUE_COLOR_TEXT);
 		}
 	}
-	
+
+	ROGUE_DRAW_RECT(
+		ROGUE_NODE_X,
+		ROGUE_NODE_Y,
+		ROGUE_NODE_WIDTH,
+		ROGUE_NODE_HEIGHT,
+		3,
+		ROGUE_COLOR_BORDER);
+
 }
 
 

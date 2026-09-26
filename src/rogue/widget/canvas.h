@@ -28,6 +28,9 @@ rogue_Style rogue_canvasDefaultStyle =
 
 void Canvas_draw()
 {
+	if(ROGUE_NODE_DATA.p[0])
+		((rogue_CanvasDrawFunc) ROGUE_NODE_DATA.p[0])(ROGUE_NODE_WIDTH, ROGUE_NODE_HEIGHT);
+
 	ROGUE_DRAW_RECT(	
 			ROGUE_NODE_X,
 			ROGUE_NODE_Y,
@@ -36,9 +39,6 @@ void Canvas_draw()
 			5,
 			ROGUE_NODE_DATA.c[2]);
 	
-
-	if(ROGUE_NODE_DATA.p[0])
-		((rogue_CanvasDrawFunc) ROGUE_NODE_DATA.p[0])(ROGUE_NODE_WIDTH, ROGUE_NODE_HEIGHT);
 }
 
 

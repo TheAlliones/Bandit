@@ -76,9 +76,9 @@ rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx
 		.rootWindow = NULL,
 		.currentWindow = NULL,
 		//Node
-		.root = NULL,
 		.current = NULL,
 		.currentParent = NULL,
+		//Style
 		.userStyle = NULL,
 	};
 		
@@ -95,11 +95,6 @@ rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx
 	//Node	
 	rogue_NodePool_increase();
 	rogueContext->nodePool.capacity /= 2;
-
-	ROGUE_NODEPOOL_GET(rogueContext->root);
-
-	rogueContext->root->type = ROGUE_PANEL;
-	rogueContext->root->style = &rogue_panelDefaultStyle;
 
 	return rogueContext;
 }
@@ -277,11 +272,9 @@ void rogue_Node_reset(rogue_Node* node)
 	node->data.p[1] = NULL;
 }
 
-void rogue_Node_drawFromRoot()
+void rogue_Node_draw()
 {
-	rogueContext->currentParent = NULL;
-	rogueContext->current = rogueContext->root;
-	
+	rogue_Node* root = ROGUE_NODE_CURRENT;
 	uint32 availableWidth;
 	uint32 availableHeight;
 	
@@ -293,8 +286,8 @@ void rogue_Node_drawFromRoot()
 	int32 minorFrontDifference;
 	int32 minorFrontSpace;
 
-	rogueContext->current->layout.width = rogueContext->input.width;
-	rogueContext->current->layout.height = rogueContext->input.height;
+	rogueContext->current->layout.width = ROGUE_WINDOW_WIDTH;
+	rogueContext->current->layout.height = ROGUE_WINDOW_HEIGHT;
 grows_node:
 	rogueContext->current->layout.hgrows = false;
 	rogueContext->current->layout.vgrows = false;
@@ -358,7 +351,7 @@ grows_node_next:
 	goto grows_node_finished;
 
 grows_finished:
-	rogueContext->current = rogueContext->root;
+	rogueContext->current = root;
 	rogueContext->currentParent = NULL;
 	goto layout_root_start;
 
@@ -629,11 +622,11 @@ layout_current_finished:
 	goto layout_firstloop_next_next;
 
 layout_finished:
-	rogueContext->current = rogueContext->root;
+	rogueContext->current = root;
 	rogueContext->currentParent = NULL;
 
-	rogueContext->current->layout.x = 0;
-	rogueContext->current->layout.y = 0;
+	rogueContext->current->layout.x = ROGUE_WINDOW_X;
+	rogueContext->current->layout.y = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
 	rogueContext->current->layout.clipX = rogueContext->current->layout.padding;
 	rogueContext->current->layout.clipY = rogueContext->current->layout.padding;
 	rogueContext->current->layout.clipZ = rogueContext->current->layout.width - rogueContext->current->layout.padding;
@@ -680,22 +673,16 @@ render_node:
 			);
 	rogueContext->current->layout.clipZ = MIN(
 			rogueContext->currentParent->layout.clipZ,
-			rogueContext->current->layout.x + rogueContext->current->layout.width - (int32)rogueContext->current->layout.padding
+			(int32)(rogueContext->current->layout.x + rogueContext->current->layout.width - (int32)rogueContext->current->layout.padding)
 			);
 	rogueContext->current->layout.clipW = MIN(
 			rogueContext->currentParent->layout.clipW,
-			rogueContext->current->layout.y + rogueContext->current->layout.height - (int32)rogueContext->current->layout.padding
+			(int32)(rogueContext->current->layout.y + rogueContext->current->layout.height - (int32)rogueContext->current->layout.padding)
 			);
 
 render_node_fromroot:
-	rogue_NodeDrawFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
-	if(drawFunc) drawFunc();
-
 	if(rogueContext->current->relation.childrenCount > 0) goto render_next_firstchild;
-	if(rogueContext->current->relation.next) 				goto render_next_nextchild;
-	if(rogueContext->current->relation.parent)			goto render_current_finished;
-
-	return;
+	goto render_current_finished;
 
 render_next_firstchild:
 	rogueContext->currentParent = rogueContext->current;
@@ -715,10 +702,17 @@ render_next_nextchild:
 	goto render_node;
 
 render_current_finished:
+	rogue_NodeDrawFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
+	if(drawFunc) drawFunc();
+
+	if(rogueContext->current->relation.next) goto render_next_nextchild;
+
+	if(!rogueContext->current->relation.parent) return;
+
 	rogueContext->current = rogueContext->currentParent;
 	rogueContext->currentParent = rogueContext->current->relation.parent;
 	
-	if(rogueContext->current->relation.next) 				goto render_next_nextchild;
+	if(rogueContext->current->relation.next) 			goto render_next_nextchild;
 	if(rogueContext->current->relation.parent)			goto render_current_finished;
 
 	return;
@@ -753,13 +747,13 @@ void rogue_Window_begin(uint64 id)
 		ROGUE_WINODWPOOL_GET(rogueContext->rootWindow);
 		rogueContext->currentWindow = rogueContext->rootWindow;
 		rogue_Window_init(id);
-		return;
+		goto rogue_Window_begin_root;
 	}
 
 	if(rogueContext->currentWindow->id == id)
 	{
 		rogueContext->currentWindow->alive = true;
-		return;
+		goto rogue_Window_begin_root;
 	}
 
 	rogue_Window* searchWindow = rogueContext->currentWindow;
@@ -773,7 +767,7 @@ void rogue_Window_begin(uint64 id)
 	if(searchWindow->id == id)
 	{
 		rogueContext->currentWindow->alive = true;
-		return;
+		goto rogue_Window_begin_root;
 	}
 		
 	rogue_Window* newWindow;
@@ -788,6 +782,11 @@ void rogue_Window_begin(uint64 id)
 	
 	rogueContext->currentWindow = newWindow;
 	rogue_Window_init(id);
+
+rogue_Window_begin_root:
+	ROGUE_WINDOW_ROOT->relation.childrenCount = 0;
+	ROGUE_NODE_CURRENTPARENT = ROGUE_WINDOW_ROOT;
+	ROGUE_NODE_CURRENT = ROGUE_WINDOW_ROOT->relation.firstChild;
 }
 
 void rogue_Window_end()
@@ -819,35 +818,18 @@ void rogue_Window_init(uint64 id)
 	rogueContext->currentWindow->y = 100;
 	rogueContext->currentWindow->width = 400;
 	rogueContext->currentWindow->height = 300;
+
+	ROGUE_NODEPOOL_GET(ROGUE_WINDOW_ROOT);
+
+	ROGUE_WINDOW_ROOT->type = ROGUE_BOX;
+	ROGUE_WINDOW_ROOT->style = &rogue_vboxDefaultStyle;
 }
 
 void rogue_Window_draw()
 {	
 	const int32 windowBorder = 3;
-	const int32 windowBar = 25;
 	const int32 windowResizeZone = 6;
-	
-	ROGUE_DRAW_RECT_R(
-			ROGUE_WINDOW_X + windowBorder,
-			ROGUE_WINDOW_Y + windowBar,
-			ROGUE_WINDOW_WIDTH - 2 * windowBorder,
-			ROGUE_WINDOW_HEIGHT - windowBorder - windowBar,
-			2,
-			2,
-			5,
-			5,
-			ROGUE_COLOR_PRIMARY
-			);
 
-	ROGUE_DRAW_RECT(
-			ROGUE_WINDOW_X,
-			ROGUE_WINDOW_Y,
-			ROGUE_WINDOW_WIDTH,
-			ROGUE_WINDOW_HEIGHT,
-			5,
-			ROGUE_COLOR_BORDER
-			);
-	
 	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;
 
 	ROGUE_WINDOW_UPDATE_HOVERED();
@@ -869,17 +851,58 @@ void rogue_Window_draw()
 	}
 
 rogue_Window_state_update:
-
-	if(!ROGUE_WINDOW_STATE) return;
 	
-	ROGUE_WINDOW_UPDATE_RECT();
+	if(ROGUE_WINDOW_STATE)
+	{
+		ROGUE_WINDOW_UPDATE_RECT();
 
-	if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
-	if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
-	if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
-	if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
-	if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
-	if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
+		if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
+		if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
+		if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
+		if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
+		if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
+		if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
+	}
+	
+//DRAW - NODES
+	rogueContext->maskX = ROGUE_WINDOW_X;
+	rogueContext->maskY = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
+	rogueContext->maskWidth = ROGUE_WINDOW_WIDTH;
+	rogueContext->maskHeight = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE;
+
+	rogueContext->currentParent = NULL;
+	rogueContext->current = ROGUE_WINDOW_ROOT;
+	
+	rogue_Node_draw();
+	
+	rogueContext->maskX = 0;
+	rogueContext->maskY = 0;
+	rogueContext->maskWidth = rogueContext->input.width;
+	rogueContext->maskHeight = rogueContext->input.height;
+
+//DRAW - Window
+	ROGUE_DRAW_RECT_R(
+			ROGUE_WINDOW_X + windowBorder,
+			ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE,
+			ROGUE_WINDOW_WIDTH - 2 * windowBorder,
+			ROGUE_WINDOW_HEIGHT - windowBorder - ROGUE_WINDOW_BAR_SIZE,
+			2,
+			2,
+			5,
+			5,
+			ROGUE_COLOR_PRIMARY
+			);
+
+	ROGUE_DRAW_RECT(
+			ROGUE_WINDOW_X,
+			ROGUE_WINDOW_Y,
+			ROGUE_WINDOW_WIDTH,
+			ROGUE_WINDOW_HEIGHT,
+			5,
+			ROGUE_COLOR_BORDER
+			);
+	
+
 }
 
 
@@ -924,12 +947,6 @@ void rogue_begin(rogue_Context* ctx)
 
 	//Window
 	rogueContext->currentWindow = rogueContext->rootWindow;
-
-	//Node
-	rogueContext->currentParent = rogueContext->root;
-	rogueContext->root->relation.childrenCount = 0;
-	rogueContext->current = rogueContext->root->relation.firstChild;
-	rogueContext->root->style = &rogue_defaultStyle;
 }
 
 void rogue_end()
@@ -1012,5 +1029,5 @@ void rogue_Style_apply(rogue_Style* style)
 
 void rogue_Style_root(rogue_Style* style)
 {
-	rogueContext->root->style = style;
+	(void) style;
 }

@@ -206,6 +206,7 @@ switch(state)\
 #define ROGUE_WINDOW_STATE (rogueContext->currentWindow->state)
 #define ROGUE_WINDOW_ZONE (rogueContext->currentWindow->hoveredZone)
 #define ROGUE_WINDOW_IS_HOVERED (ROGUE_INPUT_HOVEREDWINODW == ROGUE_WINDOW_ID)
+#define ROGUE_WINDOW_ROOT (rogueContext->currentWindow->root)
 
 #define ROGUE_WINDOW_UPDATE_HOVERED() do{\
 	if(!ROGUE_INPUT_HOVEREDWINODW &&\
@@ -265,7 +266,7 @@ switch(state)\
 			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 10);\
 			break;\
 		}\
-		if(ROGUE_MOUSE_Y < ROGUE_WINDOW_Y + windowBar)\
+		if(ROGUE_MOUSE_Y < ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE)\
 		{\
 			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_BAR;\
 			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_NORMAL, 10);\
@@ -531,6 +532,8 @@ switch(state)\
 #define ROGUE_NODE_DATA (rogueContext->current->data)
 #define ROGUE_NODE_STYLEDATA (rogueContext->current->styleData)
 
+#define ROGUE_NODE_CURRENT (rogueContext->current)
+#define ROGUE_NODE_CURRENTPARENT (rogueContext->currentParent)
 #define ROGUE_NODE_X (rogueContext->current->layout.x)
 #define ROGUE_NODE_Y (rogueContext->current->layout.y)
 #define ROGUE_NODE_XEND (rogueContext->current->layout.x + (int32)rogueContext->current->layout.width)
