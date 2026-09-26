@@ -131,6 +131,35 @@ void rogue_NodePool_increase();
 //Context - Window
 typedef struct rogue_Window rogue_Window;
 
+typedef enum rogue_WindowState
+{
+	ROGUE_WINDOWSTATE_NONE,
+	ROGUE_WINDOWSTATE_DRAGGED,
+	ROGUE_WINDOWSTATE_RESIZE_NORTH,
+	ROGUE_WINDOWSTATE_RESIZE_SOUTH,
+	ROGUE_WINDOWSTATE_RESIZE_EAST,
+	ROGUE_WINDOWSTATE_RESIZE_WEST,
+	ROGUE_WINDOWSTATE_RESIZE_NORTHEAST,
+	ROGUE_WINDOWSTATE_RESIZE_NORTHWEST,
+	ROGUE_WINDOWSTATE_RESIZE_SOUTHEAST,
+	ROGUE_WINDOWSTATE_RESIZE_SOUTHWEST,
+} rogue_WindowState;
+
+typedef enum rogue_WindowZone
+{
+	ROGUE_WINDOWZONE_NONE,
+	ROGUE_WINDOWZONE_BAR,
+	ROGUE_WINDOWZONE_NORTH,
+	ROGUE_WINDOWZONE_SOUTH,
+	ROGUE_WINDOWZONE_EAST,
+	ROGUE_WINDOWZONE_WEST,
+	ROGUE_WINDOWZONE_NORTHEAST,
+	ROGUE_WINDOWZONE_NORTHWEST,
+	ROGUE_WINDOWZONE_SOUTHEAST,
+	ROGUE_WINDOWZONE_SOUTHWEST,
+} rogue_WindowZone;
+
+
 typedef struct rogue_Window
 {
 	//layout
@@ -141,8 +170,11 @@ typedef struct rogue_Window
 	//system
 	uint64 id;
 	bool32 alive;
+	rogue_WindowZone hoveredZone;
+	rogue_WindowState state;
 	//relation
 	rogue_Window* next;
+	rogue_Window* prev;
 
 } rogue_Window;
 
@@ -176,6 +208,8 @@ typedef struct rogue_Input
 	int32 mouseX;
 	int32 mouseY;
 	uint32 leftMouseButton;
+	//INTERNAL
+	uint64 hoveredWindow;
 }rogue_Input;
 
 //Context - Rendering
@@ -236,6 +270,16 @@ typedef struct rogue_RenderQueue
 void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, uint32 rtl, uint32 rtr, uint32 rbl, uint32 rbr, Color color);
 void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text);
 
+//Context - General
+typedef enum rogue_Cursor
+{
+	ROGUE_CURSOR_NORMAL,
+	ROGUE_CURSOR_RESIZE_EW,
+	ROGUE_CURSOR_RESIZE_NS,
+	ROGUE_CURSOR_RESIZE_NESW,
+	ROGUE_CURSOR_RESIZE_NWSE,
+} rogue_Cursor;
+
 //Context - Context
 extern rogue_Context* rogueContext;
 typedef void (*rogue_NodeDrawFunc)();
@@ -243,16 +287,23 @@ typedef void (*rogue_NodeDrawFunc)();
 typedef struct rogue_Context
 {
 	//User Data
+	rogue_mallocFunc mallocFunc;
 	void* mallocCtx;
-	rogue_Context_mallocFunc mallocFunc;
+	rogue_updateFunc updateFunc;
 	void* updateCtx;
-	rogue_Context_updateFunc updateFunc;
-	rogue_ContextUpdate updateValue;
+	rogue_Update updateValue;
+	rogue_requestFunc requestFunc;
+	void* requestCtx;
 	//Internal Data
 	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
 	rogue_Input input;
 	rogue_WindowPool windowPool;
 	rogue_NodePool nodePool;
+	int32 mouseOffsetX;
+	int32 mouseOffsetY;
+	rogue_Cursor cursor;
+	rogue_Cursor lastCursor;
+	uint32 cursorPriority;
 	//Rendering Data
 	uint32 vao;
 	uint32 depth;
@@ -262,6 +313,10 @@ typedef struct rogue_Context
 	rogue_RenderQueue* rectStaticQueue;
 	rogue_RenderQueue* rectDynamicQueue;
 	rogue_RenderQueue* textQueue;
+	int32 maskX;
+	int32 maskY;
+	int32 maskWidth;
+	int32 maskHeight;
 	//Window
 	rogue_Window* rootWindow;
 	rogue_Window* currentWindow;

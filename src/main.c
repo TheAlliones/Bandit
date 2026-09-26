@@ -31,7 +31,7 @@ void* rogueMalloc(void* arena, uint64 size)
 }
 
 
-void rogueUpdate(void* ctx, rogue_ContextUpdate* update)
+void rogueUpdate(void* ctx, rogue_Update* update)
 {
 	Window* window = (Window*) ctx;
 
@@ -43,11 +43,23 @@ void rogueUpdate(void* ctx, rogue_ContextUpdate* update)
 
 }
 
+void rogueRequest(void* ctx, rogue_Request request)
+{
+	Window* window = (Window*) ctx;
+
+	if(request >= ROGUE_REQUEST_CURSOR_NORMAL && request <= ROGUE_REQUEST_CURSOR_RESIZE_NWSE)
+	{
+		Window_setCursor(window, request-ROGUE_REQUEST_CURSOR_NORMAL);
+	}
+}
+
+
+
 void windowInit(Window* window)
 {
 	RenderContext_setClearColor(window->renderContext, clear);
 
-	rogue = rogue_Context_create(permArena, rogueMalloc, window, rogueUpdate);
+	rogue = rogue_Context_create(rogueMalloc, permArena, rogueUpdate, window, rogueRequest, window);
 }
 
 bool32 killSwitch = true;
@@ -62,7 +74,6 @@ void windowUpdate(Window* window)
 
 bool32 windowRender(Window* window)
 {
-	
 	RenderContext_beginDraw(window->renderContext);
 
 	RenderContext_drawCircle(window->renderContext, 200, 300, 70, purple);
@@ -70,12 +81,19 @@ bool32 windowRender(Window* window)
 	RenderContext_drawRectEx(window->renderContext, 400, 50, 200, 200, 30, gold);
 	
 	RenderContext_endDraw(window->renderContext);
-	
-	rogue_begin(rogue);	
 
+	rogue_begin(rogue);
+	
+
+	rogue_Window_begin(1);
+
+	rogue_Window_end();
 
 
 	rogue_end();
+
+
+
 	return true;
 }
 

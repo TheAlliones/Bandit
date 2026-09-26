@@ -7,18 +7,28 @@
 
 //CONTEXT
 typedef struct rogue_Context rogue_Context;
-typedef struct rogue_ContextUpdate
+typedef struct rogue_Update
 {
 	uint32 width;
 	uint32 height;
 	int32 mouseX;
 	int32 mouseY;
 	bool32 leftMouseDown;
-} rogue_ContextUpdate;
+} rogue_Update;
 
-typedef void* (*rogue_Context_mallocFunc)(void* mallocCtx, uint64 size);
-typedef void (*rogue_Context_updateFunc)(void* updateCtx, rogue_ContextUpdate* update);
-rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc mallocFunc, void* updateCtx, rogue_Context_updateFunc updateFunc);
+typedef enum rogue_Request
+{
+	ROGUE_REQUEST_CURSOR_NORMAL,
+	ROGUE_REQUEST_CURSOR_RESIZE_EW,
+	ROGUE_REQUEST_CURSOR_RESIZE_NS,
+	ROGUE_REQUEST_CURSOR_RESIZE_NESW,
+	ROGUE_REQUEST_CURSOR_RESIZE_NWSE,
+} rogue_Request;
+
+typedef void* (*rogue_mallocFunc)(void* mallocCtx, uint64 size);
+typedef void (*rogue_updateFunc)(void* updateCtx, rogue_Update* update);
+typedef void (*rogue_requestFunc)(void* requestCtx, rogue_Request request);
+rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx, rogue_updateFunc updateFunc, void* updateCtx, rogue_requestFunc requestFunc, void* requestCtx);
 
 
 

@@ -20,7 +20,15 @@ switch(state)\
 
 #define ROGUE_MOUSE_X (rogueContext->input.mouseX)
 #define ROGUE_MOUSE_Y (rogueContext->input.mouseY)
+#define ROGUE_INPUT_HOVEREDWINODW (rogueContext->input.hoveredWindow)
 
+#define ROGUE_MOUSE_OFFSET_X (rogueContext->mouseOffsetX)
+#define ROGUE_MOUSE_OFFSET_Y (rogueContext->mouseOffsetY)
+
+#define ROGUE_CURSOR_CHANGE(t, p) (rogueContext->cursor = (p > rogueContext->cursorPriority) ? (t) : rogueContext->cursor)
+
+//REQUEST
+#define ROGUE_REQUEST(type) (rogueContext->requestFunc(rogueContext->requestCtx,type))
 
 
 //RenderData
@@ -190,6 +198,235 @@ switch(state)\
 	rogueContext->windowPool.size++;\
 }while(0)
 
+#define ROGUE_WINDOW_ID (rogueContext->currentWindow->id)
+#define ROGUE_WINDOW_X (rogueContext->currentWindow->x)
+#define ROGUE_WINDOW_Y (rogueContext->currentWindow->y)
+#define ROGUE_WINDOW_WIDTH (rogueContext->currentWindow->width)
+#define ROGUE_WINDOW_HEIGHT (rogueContext->currentWindow->height)
+#define ROGUE_WINDOW_STATE (rogueContext->currentWindow->state)
+#define ROGUE_WINDOW_ZONE (rogueContext->currentWindow->hoveredZone)
+#define ROGUE_WINDOW_IS_HOVERED (ROGUE_INPUT_HOVEREDWINODW == ROGUE_WINDOW_ID)
+
+#define ROGUE_WINDOW_UPDATE_HOVERED() do{\
+	if(!ROGUE_INPUT_HOVEREDWINODW &&\
+			ROGUE_MOUSE_X >= ROGUE_WINDOW_X &&\
+			ROGUE_MOUSE_X <= ROGUE_WINDOW_X + (int32)ROGUE_WINDOW_WIDTH &&\
+			ROGUE_MOUSE_Y >= ROGUE_WINDOW_Y && \
+			ROGUE_MOUSE_Y <= ROGUE_WINDOW_Y + (int32)ROGUE_WINDOW_HEIGHT) ROGUE_INPUT_HOVEREDWINODW = ROGUE_WINDOW_ID;\
+}while(0)
+
+
+#define ROGUE_WINDOW_UPDATE_ZONE() do{\
+		if(SQR(ROGUE_MOUSE_X - ROGUE_WINDOW_X) + SQR(ROGUE_MOUSE_Y - ROGUE_WINDOW_Y) < SQR(windowResizeZone))\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NORTHWEST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 10);\
+			break;\
+		}	\
+		if(SQR(ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH)) + SQR(ROGUE_MOUSE_Y - ROGUE_WINDOW_Y) < SQR(windowResizeZone))\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NORTHEAST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 10);\
+			break;\
+		}	\
+		if(SQR(ROGUE_MOUSE_X - ROGUE_WINDOW_X) + SQR(ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT)) < SQR(windowResizeZone))\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_SOUTHWEST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 10);\
+			break;\
+		}	\
+		if(SQR(ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH)) + SQR(ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT)) < SQR(windowResizeZone))\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_SOUTHEAST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 10);\
+			break;\
+		}\
+		if(ROGUE_MOUSE_X < ROGUE_WINDOW_X + windowResizeZone)\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_WEST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 10);\
+			break;\
+		}\
+		if(ROGUE_MOUSE_Y < ROGUE_WINDOW_Y + windowResizeZone)\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NORTH;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 10);\
+			break;\
+		}\
+		if(ROGUE_MOUSE_X > ROGUE_WINDOW_X + (int32)ROGUE_WINDOW_WIDTH - windowResizeZone)\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_EAST;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 10);\
+			break;\
+		}\
+		if(ROGUE_MOUSE_Y > ROGUE_WINDOW_Y + (int32)ROGUE_WINDOW_HEIGHT - windowResizeZone)\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_SOUTH;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 10);\
+			break;\
+		}\
+		if(ROGUE_MOUSE_Y < ROGUE_WINDOW_Y + windowBar)\
+		{\
+			ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_BAR;\
+			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_NORMAL, 10);\
+			break;\
+		}\
+		ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NONE;\
+	}while(0)
+
+
+#define ROGUE_WINDOW_UPDATE_STATE_MOUSEPRESSED() do{\
+	switch(ROGUE_WINDOW_ZONE)\
+	{\
+		case ROGUE_WINDOWZONE_NONE:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_BAR:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_DRAGGED;\
+				ROGUE_MOUSE_OFFSET_X = ROGUE_MOUSE_X - ROGUE_WINDOW_X;\
+				ROGUE_MOUSE_OFFSET_Y = ROGUE_MOUSE_Y - ROGUE_WINDOW_Y;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_NORTH:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_NORTH;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_SOUTH:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_SOUTH;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_EAST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_EAST;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_WEST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_WEST;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_NORTHEAST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_NORTHEAST;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_NORTHWEST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_NORTHWEST;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_SOUTHEAST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_SOUTHEAST;\
+				break;\
+			}\
+		case ROGUE_WINDOWZONE_SOUTHWEST:\
+			{\
+				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_RESIZE_SOUTHWEST;\
+				break;\
+			}\
+	}\
+}while(0)
+	
+#define ROGUE_WINDOW_UPDATE_RECT() do{\
+	switch(ROGUE_WINDOW_STATE)\
+		{\
+			case ROGUE_WINDOWSTATE_DRAGGED:\
+				{\
+					ROGUE_WINDOW_X = ROGUE_MOUSE_X - ROGUE_MOUSE_OFFSET_X;\
+					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y - ROGUE_MOUSE_OFFSET_Y;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_NORMAL, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_NORTH:\
+				{\
+					int32 distY = ROGUE_WINDOW_Y - ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_SOUTH:\
+				{\
+					int32 distY = ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT);\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_EAST:\
+				{\
+					int32 distX = ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH);\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_WEST:\
+				{\
+					int32 distX = ROGUE_WINDOW_X - ROGUE_MOUSE_X;\
+					ROGUE_WINDOW_X = ROGUE_MOUSE_X;\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_NORTHEAST:\
+				{\
+					int32 distX = ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH);\
+					int32 distY = ROGUE_WINDOW_Y - ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_NORTHWEST:\
+				{\
+					int32 distX = ROGUE_WINDOW_X - ROGUE_MOUSE_X;\
+					int32 distY = ROGUE_WINDOW_Y - ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_X = ROGUE_MOUSE_X;\
+					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_SOUTHEAST:\
+				{\
+					int32 distX = ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH);\
+					int32 distY = ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT);\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 20);\
+					break;\
+				}\
+			case ROGUE_WINDOWSTATE_RESIZE_SOUTHWEST:\
+				{\
+					int32 distX = ROGUE_WINDOW_X - ROGUE_MOUSE_X;\
+					int32 distY = ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT);\
+					ROGUE_WINDOW_X = ROGUE_MOUSE_X;\
+					ROGUE_WINDOW_WIDTH += distX;\
+					ROGUE_WINDOW_HEIGHT += distY;\
+					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 20);\
+					break;\
+				}\
+			default: break;\
+		}\
+}while(0)
+
+#define ROGUE_WINDOW_FOCUS() do{\
+	if(rogueContext->rootWindow != rogueContext->currentWindow)\
+	{\
+		if(rogueContext->currentWindow->prev) rogueContext->currentWindow->prev->next = rogueContext->currentWindow->next;\
+		if(rogueContext->currentWindow->next) rogueContext->currentWindow->next->prev = rogueContext->currentWindow->prev;\
+		rogueContext->rootWindow->prev = rogueContext->currentWindow;\
+		rogueContext->currentWindow->next = rogueContext->rootWindow;\
+		rogueContext->rootWindow = rogueContext->currentWindow;\
+	}\
+}while(0);
 
 // NODE
 #define ROGUE_NODEPOOL_GET(slot) do{\

@@ -86,6 +86,14 @@ Window* Window_create(MemArena* arena, uint32 width, uint32 height, const char* 
 	glfwSetFramebufferSizeCallback(window->glfwWindow,_framebufferSizeCallback);
 
 	window->renderContext = RenderContext_create(arena,width,height);
+
+	window->cursors[CURSOR_NORMAL] =  glfwCreateStandardCursor(GLFW_ARROW_CURSOR);
+	window->cursors[CURSOR_RESIZE_EW] =  glfwCreateStandardCursor(GLFW_RESIZE_EW_CURSOR);
+	window->cursors[CURSOR_RESIZE_NS] =  glfwCreateStandardCursor(GLFW_RESIZE_NS_CURSOR);
+	window->cursors[CURSOR_RESIZE_NESW] =  glfwCreateStandardCursor(GLFW_RESIZE_NESW_CURSOR);
+	window->cursors[CURSOR_RESIZE_NWSE] =  glfwCreateStandardCursor(GLFW_RESIZE_NWSE_CURSOR);
+
+	glfwSetCursor(window->glfwWindow, window->cursors[CURSOR_NORMAL]);
 	
 	return window;
 }
@@ -137,6 +145,10 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 }
 
 
+void Window_setCursor(Window* window, WindowCursor cursor)
+{
+	glfwSetCursor(window->glfwWindow, window->cursors[cursor]);
+}
 
 bool32 Window_isKeyDown(Window* window, int32 key)
 {

@@ -23,21 +23,23 @@
 //CONTEXT
 rogue_Context* rogueContext;
 
-rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc mallocFunc, void* updateCtx, rogue_Context_updateFunc updateFunc)
+rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx, rogue_updateFunc updateFunc, void* updateCtx, rogue_requestFunc requestFunc, void* requestCtx)
 {
 	rogueContext = mallocFunc(mallocCtx, sizeof(rogue_Context));
 
 	*rogueContext = (rogue_Context)
 	{
 		//User Data
-		.mallocCtx = mallocCtx,
 		.mallocFunc = mallocFunc,
+		.mallocCtx = mallocCtx,
 
-		.updateCtx = updateCtx,
 		.updateFunc = updateFunc,
+		.updateCtx = updateCtx,
+		.updateValue = (rogue_Update){0},
 		
-		.updateValue = (rogue_ContextUpdate){0},
-		
+		.requestFunc = requestFunc,
+		.requestCtx = requestCtx,
+
 		//Internatl Data
 		.drawFuncs = ROGUE_DRAW_NODE_FUNCS,
 		.input = (rogue_Input)
@@ -60,6 +62,11 @@ rogue_Context* rogue_Context_create(void* mallocCtx, rogue_Context_mallocFunc ma
 			.size = 0,
 			.capacity = 32,
 		},
+		.cursor = ROGUE_CURSOR_NORMAL,
+		.lastCursor = ROGUE_CURSOR_NORMAL,
+		.cursorPriority = 0,
+		.mouseOffsetX = 0,
+		.mouseOffsetY = 0,
 		//Rendering Data
 		.vao = 0,
 		.rectShader = 0,
@@ -172,6 +179,7 @@ void rogue_Context_update()
 	rogueContext->input.mouseY = rogueContext->updateValue.mouseY;	
 	
 	ROGUE_INPUT_BUTTON_UPDATE(rogueContext->input.leftMouseButton, rogueContext->updateValue.leftMouseDown);
+	ROGUE_INPUT_HOVEREDWINODW = 0;
 }
 
 //Render
@@ -179,23 +187,10 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 {
 	if(queue->size >= queue->capacity) return;
 	
-	int16 mx = 0;
-	int16 my = 0;
-	int16 mz = rogueContext->input.width;
-	int16 mw = rogueContext->input.height;
-	
-	if(rogueContext->currentParent)
-	{
-		mx = rogueContext->currentParent->layout.clipX;
-		my = rogueContext->currentParent->layout.clipY;
-		mz = rogueContext->currentParent->layout.clipZ;
-		mw = rogueContext->currentParent->layout.clipW;
-	}
-
-	if(x > mz) return;
-	if(y > mw) return;
-	if(z < mx) return;
-	if(w < my) return;
+	if(x > rogueContext->maskX + rogueContext->maskWidth) return;
+	if(y > rogueContext->maskY + rogueContext->maskHeight) return;
+	if(z < rogueContext->maskX) return;
+	if(w < rogueContext->maskY) return;
 
 	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
 
@@ -204,10 +199,10 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	ROGUE_RENDERQUEUE_VALUE(rect, z, z);
 	ROGUE_RENDERQUEUE_VALUE(rect, w, w);
 	
-	ROGUE_RENDERQUEUE_VALUE(rect, mx, mx);
-	ROGUE_RENDERQUEUE_VALUE(rect, my, my);
-	ROGUE_RENDERQUEUE_VALUE(rect, mz, mz);
-	ROGUE_RENDERQUEUE_VALUE(rect, mw, mw);
+	ROGUE_RENDERQUEUE_VALUE(rect, mx, rogueContext->maskX);
+	ROGUE_RENDERQUEUE_VALUE(rect, my, rogueContext->maskY);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskX + rogueContext->maskWidth);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskY + rogueContext->maskHeight);
 
 	ROGUE_RENDERQUEUE_VALUE(rect, rtl, rtl);
 	ROGUE_RENDERQUEUE_VALUE(rect, rtr, rtr);
@@ -224,24 +219,11 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int32 z, int32 w, Color color, uint64 text)
 {
 	if(queue->size >= queue->capacity) return;
-	
-	int16 mx = 0;
-	int16 my = 0;
-	int16 mz = rogueContext->input.width;
-	int16 mw = rogueContext->input.height;
-	
-	if(rogueContext->currentParent)
-	{
-		mx = rogueContext->currentParent->layout.clipX;
-		my = rogueContext->currentParent->layout.clipY;
-		mz = rogueContext->currentParent->layout.clipZ;
-		mw = rogueContext->currentParent->layout.clipW;
-	}
-
-	if(x > mz) return;
-	if(y > mw) return;
-	if(z < mx) return;
-	if(w < my) return;
+		
+	if(x > rogueContext->maskX + rogueContext->maskWidth) return;
+	if(y > rogueContext->maskY + rogueContext->maskHeight) return;
+	if(z < rogueContext->maskX) return;
+	if(w < rogueContext->maskY) return;
 
 	rogue_RenderInstance* instance = &((rogue_RenderInstance*) ((queue)+1))[(queue)->size];
 
@@ -249,11 +231,11 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	ROGUE_RENDERQUEUE_VALUE(text, y, y);
 	ROGUE_RENDERQUEUE_VALUE(text, z, z);
 	ROGUE_RENDERQUEUE_VALUE(text, w, w);
-	
-	ROGUE_RENDERQUEUE_VALUE(rect, mx, mx);
-	ROGUE_RENDERQUEUE_VALUE(rect, my, my);
-	ROGUE_RENDERQUEUE_VALUE(rect, mz, mz);
-	ROGUE_RENDERQUEUE_VALUE(rect, mw, mw);
+		
+	ROGUE_RENDERQUEUE_VALUE(rect, mx, rogueContext->maskX);
+	ROGUE_RENDERQUEUE_VALUE(rect, my, rogueContext->maskY);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskX + rogueContext->maskWidth);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskY + rogueContext->maskHeight);
 
 	ROGUE_RENDERQUEUE_VALUE(text, text, text);
 	
@@ -769,15 +751,17 @@ void rogue_Window_begin(uint64 id)
 	if(!rogueContext->rootWindow)
 	{
 		ROGUE_WINODWPOOL_GET(rogueContext->rootWindow);
-		rogueContext->currentWindow = rogueContext->currentWindow;
+		rogueContext->currentWindow = rogueContext->rootWindow;
 		rogue_Window_init(id);
 		return;
 	}
+
 	if(rogueContext->currentWindow->id == id)
 	{
 		rogueContext->currentWindow->alive = true;
 		return;
 	}
+
 	rogue_Window* searchWindow = rogueContext->currentWindow;
 	do
 	{
@@ -785,17 +769,25 @@ void rogue_Window_begin(uint64 id)
 		if(!searchWindow) searchWindow = rogueContext->rootWindow;
 	}
 	while(searchWindow->id != id && searchWindow->id != rogueContext->currentWindow->id);
+
 	if(searchWindow->id == id)
 	{
 		rogueContext->currentWindow->alive = true;
 		return;
 	}
-	
+		
 	rogue_Window* newWindow;
 	ROGUE_WINODWPOOL_GET(newWindow);
+
+	newWindow->prev = rogueContext->currentWindow->prev;
+	newWindow->next = rogueContext->currentWindow;
+
+	rogueContext->currentWindow->prev = newWindow;
+	if(newWindow->prev == NULL)rogueContext->rootWindow = newWindow;
+	else newWindow->prev->next = newWindow;
+	
+	rogueContext->currentWindow = newWindow;
 	rogue_Window_init(id);
-	newWindow->next = rogueContext->currentWindow->next;
-	rogueContext->currentWindow->next = newWindow;
 }
 
 void rogue_Window_end()
@@ -813,7 +805,10 @@ void rogue_Window_reset(rogue_Window* window)
 	window->width = 0;
 	window->id = 0;
 	window->alive = false;
+	window->hoveredZone = ROGUE_WINDOWZONE_NONE,
+	window->state = ROGUE_WINDOWSTATE_NONE,
 	window->next = NULL;
+	window->prev = NULL;
 }
 
 void rogue_Window_init(uint64 id)
@@ -827,8 +822,64 @@ void rogue_Window_init(uint64 id)
 }
 
 void rogue_Window_draw()
-{
+{	
+	const int32 windowBorder = 3;
+	const int32 windowBar = 25;
+	const int32 windowResizeZone = 6;
+	
+	ROGUE_DRAW_RECT_R(
+			ROGUE_WINDOW_X + windowBorder,
+			ROGUE_WINDOW_Y + windowBar,
+			ROGUE_WINDOW_WIDTH - 2 * windowBorder,
+			ROGUE_WINDOW_HEIGHT - windowBorder - windowBar,
+			2,
+			2,
+			5,
+			5,
+			ROGUE_COLOR_PRIMARY
+			);
 
+	ROGUE_DRAW_RECT(
+			ROGUE_WINDOW_X,
+			ROGUE_WINDOW_Y,
+			ROGUE_WINDOW_WIDTH,
+			ROGUE_WINDOW_HEIGHT,
+			5,
+			ROGUE_COLOR_BORDER
+			);
+	
+	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;
+
+	ROGUE_WINDOW_UPDATE_HOVERED();
+	
+	if(!ROGUE_WINDOW_IS_HOVERED)
+	{
+		ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NONE;
+		goto rogue_Window_state_update;
+	}	
+
+	ROGUE_WINDOW_UPDATE_ZONE();
+
+	if(!ROGUE_WINDOW_ZONE) goto rogue_Window_state_update;
+	
+	if(ROGUE_MOUSE_BUTTON_PRESSED)
+	{
+		ROGUE_WINDOW_FOCUS();
+		ROGUE_WINDOW_UPDATE_STATE_MOUSEPRESSED();
+	}
+
+rogue_Window_state_update:
+
+	if(!ROGUE_WINDOW_STATE) return;
+	
+	ROGUE_WINDOW_UPDATE_RECT();
+
+	if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
+	if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
+	if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
+	if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
+	if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
+	if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
 }
 
 
@@ -887,16 +938,48 @@ void rogue_end()
 	
 	if(!rogueContext->rootWindow) return;
 
+	rogueContext->cursor = ROGUE_CURSOR_NORMAL;
+	rogueContext->cursorPriority = 0;
 
+	rogueContext->maskX = 0;
+	rogueContext->maskY = 0;
+	rogueContext->maskWidth = rogueContext->input.width;
+	rogueContext->maskHeight = rogueContext->input.height;
 
-	//ROGUE_DRAW_RECT(100, 100, 600, 400, 5, ROGUE_COLOR_BORDER);
-	//ROGUE_DRAW_RECT_R(105, 130, 590, 365, 2, 2, 5, 5, ROGUE_COLOR_PRIMARY);
+	rogueContext->currentWindow = rogueContext->rootWindow;
 
-	glClearDepth(0.0);
+	while(rogueContext->currentWindow)
+	{
+		if(rogueContext->currentWindow->alive)
+		{
+			rogue_Window* next = rogueContext->currentWindow->next;
+
+			rogue_Window_draw();
+
+			rogueContext->currentWindow = next;
+			continue;
+		}
+		
+		if(rogueContext->currentWindow->prev) rogueContext->currentWindow->prev->next = rogueContext->currentWindow->next;
+		if(rogueContext->currentWindow->next) rogueContext->currentWindow->next->prev = rogueContext->currentWindow->prev;
+		
+		rogue_Window* nextWindow = rogueContext->currentWindow->next;
+		ROGUE_WINDOWPOOL_READD(rogueContext->currentWindow);
+
+		rogueContext->currentWindow = nextWindow;
+	}
+
+	if(rogueContext->cursor != rogueContext->lastCursor)
+	{
+		ROGUE_REQUEST(ROGUE_REQUEST_CURSOR_NORMAL + rogueContext->cursor);
+		rogueContext->lastCursor = rogueContext->cursor;
+	}
+
+	glClearDepth(1.0);
 	glClear(GL_DEPTH_BUFFER_BIT);
 	
 	glEnable(GL_DEPTH_TEST);
-	glDepthFunc(GL_GEQUAL);
+	glDepthFunc(GL_LEQUAL);
 
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
@@ -906,10 +989,12 @@ void rogue_end()
 	ROGUE_RENDERQUEUE_RECT_DRAW(rogueContext->rectStaticQueue);
 	ROGUE_RENDERQUEUE_RECT_DRAW(rogueContext->rectDynamicQueue);
 	ROGUE_RENDERQUEUE_TEXT_DRAW(rogueContext->textQueue);
-		
-	//printf("RectQueue Size = %u\n", rogueContext->rectStaticQueue->size);
-	//printf("DynamicQueue Size = %u\n", rogueContext->rectDynamicQueue->size);
-	//printf("TextQueue Size = %u\n", rogueContext->textQueue->size);
+	
+	/*
+	printf("RectQueue Size = %u\n", rogueContext->rectStaticQueue->size);
+	printf("DynamicQueue Size = %u\n", rogueContext->rectDynamicQueue->size);
+	printf("TextQueue Size = %u\n", rogueContext->textQueue->size);
+	*/
 
 	glBindVertexArray(0);
 	glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, 0);
