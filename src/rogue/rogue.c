@@ -286,8 +286,8 @@ void rogue_Node_draw()
 	int32 minorFrontDifference;
 	int32 minorFrontSpace;
 
-	rogueContext->current->layout.width = ROGUE_WINDOW_WIDTH;
-	rogueContext->current->layout.height = ROGUE_WINDOW_HEIGHT;
+	rogueContext->current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
+	rogueContext->current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
 grows_node:
 	rogueContext->current->layout.hgrows = false;
 	rogueContext->current->layout.vgrows = false;
@@ -625,7 +625,7 @@ layout_finished:
 	rogueContext->current = root;
 	rogueContext->currentParent = NULL;
 
-	rogueContext->current->layout.x = ROGUE_WINDOW_X;
+	rogueContext->current->layout.x = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;
 	rogueContext->current->layout.y = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
 	rogueContext->current->layout.clipX = rogueContext->current->layout.padding;
 	rogueContext->current->layout.clipY = rogueContext->current->layout.padding;
@@ -827,7 +827,6 @@ void rogue_Window_init(uint64 id)
 
 void rogue_Window_draw()
 {	
-	const int32 windowBorder = 3;
 	const int32 windowResizeZone = 6;
 
 	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;
@@ -865,27 +864,22 @@ rogue_Window_state_update:
 	}
 	
 //DRAW - NODES
-	rogueContext->maskX = ROGUE_WINDOW_X;
-	rogueContext->maskY = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
-	rogueContext->maskWidth = ROGUE_WINDOW_WIDTH;
-	rogueContext->maskHeight = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE;
+	
+	ROGUE_DRAW_MASK_WINDOW();
 
 	rogueContext->currentParent = NULL;
 	rogueContext->current = ROGUE_WINDOW_ROOT;
 	
 	rogue_Node_draw();
-	
-	rogueContext->maskX = 0;
-	rogueContext->maskY = 0;
-	rogueContext->maskWidth = rogueContext->input.width;
-	rogueContext->maskHeight = rogueContext->input.height;
+
+	ROGUE_DRAW_MASK_SCREEN();
 
 //DRAW - Window
 	ROGUE_DRAW_RECT_R(
-			ROGUE_WINDOW_X + windowBorder,
+			ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE,
 			ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE,
-			ROGUE_WINDOW_WIDTH - 2 * windowBorder,
-			ROGUE_WINDOW_HEIGHT - windowBorder - ROGUE_WINDOW_BAR_SIZE,
+			ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE,
+			ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE,
 			2,
 			2,
 			5,

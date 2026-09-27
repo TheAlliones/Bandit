@@ -179,6 +179,19 @@ switch(state)\
 		leng -= count;\
 	}}while(0)
 
+#define ROGUE_DRAW_MASK_SCREEN() do{\
+	rogueContext->maskX = 0;\
+	rogueContext->maskY = 0;\
+	rogueContext->maskWidth = rogueContext->input.width;\
+	rogueContext->maskHeight = rogueContext->input.height;\
+}while(0)
+
+#define ROGUE_DRAW_MASK_WINDOW() do{\
+	rogueContext->maskX = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;\
+	rogueContext->maskY = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;\
+	rogueContext->maskWidth = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;\
+	rogueContext->maskHeight = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;\
+}while(0)
 
 
 //WINDOW

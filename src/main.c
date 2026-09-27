@@ -83,11 +83,11 @@ bool32 windowRender(Window* window)
 	RenderContext_endDraw(window->renderContext);
 
 	rogue_begin(rogue);
-	
+
 	rogue_Window_begin(1);
-
+	
 	rogue_Slider_V();
-
+	
 	rogue_Slider();
 
 	rogue_Window_end();
