@@ -77,8 +77,8 @@ void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32
 void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color);
 
 
-void rogue_VScroll_begin();
-void rogue_HScroll_begin();
+void rogue_VScroll_begin(float scroll);
+void rogue_HScroll_begin(float scroll);
 void rogue_Scroll_end();
 
 

@@ -85,29 +85,20 @@ bool32 windowRender(Window* window)
 	rogue_begin(rogue);
 
 	rogue_Window_begin(1);
-	/*
-	rogue_Button_begin();
 
-	rogue_Label("Click");
+	float v = rogue_Slider_M(0,1);
 
-	rogue_Button_end();
-	
-	rogue_Label("Das ist ein beschissener Test!");
-	
-	rogue_Slider();
-
-	rogue_vSpace();
-	*/
-	rogue_HScroll_begin();
+	rogue_HScroll_begin(v);
 
 	for(int32 i = 0; i < 10; i++)
 	{
-		rogue_Rect(cyan);
-		rogue_Rect(gold);
+		rogue_Label("Das ist ein richtig lange Text, der Niemals in das Fenster reingeht. Vorallem nicht, weil er 10x wiederholt wird!");	
+	
 	}
 	
 	rogue_Scroll_end();
-	
+
+
 	rogue_Window_end();
 
 	rogue_end();

@@ -42,6 +42,7 @@ rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx
 
 		//Internatl Data
 		.drawFuncs = ROGUE_DRAW_NODE_FUNCS,
+		.preDrawFuncs = ROGUE_PREDRAW_NODE_FUNCS,
 		.input = (rogue_Input)
 		{
 			.width = 0,
@@ -182,8 +183,13 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 {
 	if(queue->size >= queue->capacity) return;
 	
-	if(x > rogueContext->maskX + rogueContext->maskWidth) return;
-	if(y > rogueContext->maskY + rogueContext->maskHeight) return;
+	if(x > z) return;
+	if(y > w) return;
+	if(rogueContext->maskX >= rogueContext->maskZ) return;
+	if(rogueContext->maskY >= rogueContext->maskW) return;
+
+	if(x > rogueContext->maskZ) return;
+	if(y > rogueContext->maskW) return;
 	if(z < rogueContext->maskX) return;
 	if(w < rogueContext->maskY) return;
 
@@ -196,8 +202,8 @@ void rogue_Render_addRectToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 	
 	ROGUE_RENDERQUEUE_VALUE(rect, mx, rogueContext->maskX);
 	ROGUE_RENDERQUEUE_VALUE(rect, my, rogueContext->maskY);
-	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskX + rogueContext->maskWidth);
-	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskY + rogueContext->maskHeight);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskZ);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskW);
 
 	ROGUE_RENDERQUEUE_VALUE(rect, rtl, rtl);
 	ROGUE_RENDERQUEUE_VALUE(rect, rtr, rtr);
@@ -215,8 +221,13 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 {
 	if(queue->size >= queue->capacity) return;
 		
-	if(x > rogueContext->maskX + rogueContext->maskWidth) return;
-	if(y > rogueContext->maskY + rogueContext->maskHeight) return;
+	if(x > z) return;
+	if(y > w) return;
+	if(rogueContext->maskX >= rogueContext->maskZ) return;
+	if(rogueContext->maskY >= rogueContext->maskW) return;
+
+	if(x > rogueContext->maskZ) return;
+	if(y > rogueContext->maskW) return;
 	if(z < rogueContext->maskX) return;
 	if(w < rogueContext->maskY) return;
 
@@ -229,8 +240,8 @@ void rogue_Render_addTextToQueue(rogue_RenderQueue* queue, int32 x, int32 y, int
 		
 	ROGUE_RENDERQUEUE_VALUE(rect, mx, rogueContext->maskX);
 	ROGUE_RENDERQUEUE_VALUE(rect, my, rogueContext->maskY);
-	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskX + rogueContext->maskWidth);
-	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskY + rogueContext->maskHeight);
+	ROGUE_RENDERQUEUE_VALUE(rect, mz, rogueContext->maskZ);
+	ROGUE_RENDERQUEUE_VALUE(rect, mw, rogueContext->maskW);
 
 	ROGUE_RENDERQUEUE_VALUE(text, text, text);
 	
@@ -627,10 +638,6 @@ layout_finished:
 
 	rogueContext->current->layout.x = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;
 	rogueContext->current->layout.y = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
-	rogueContext->current->layout.clipX = rogueContext->current->layout.padding;
-	rogueContext->current->layout.clipY = rogueContext->current->layout.padding;
-	rogueContext->current->layout.clipZ = rogueContext->current->layout.width - rogueContext->current->layout.padding;
-	rogueContext->current->layout.clipW = rogueContext->current->layout.height - rogueContext->current->layout.padding;
 
 	goto render_node_fromroot;
 
@@ -663,24 +670,12 @@ render_node:
 	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) rogueContext->current->layout.y += minorFrontSpace;
 	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) rogueContext->current->layout.x += minorFrontSpace;
 
-	rogueContext->current->layout.clipX = MAX(
-			rogueContext->currentParent->layout.clipX,
-			rogueContext->current->layout.x + (int32)rogueContext->current->layout.padding
-			);
-	rogueContext->current->layout.clipY = MAX(
-			rogueContext->currentParent->layout.clipY,
-			rogueContext->current->layout.y + (int32)rogueContext->current->layout.padding
-			);
-	rogueContext->current->layout.clipZ = MIN(
-			rogueContext->currentParent->layout.clipZ,
-			(int32)(rogueContext->current->layout.x + rogueContext->current->layout.width - (int32)rogueContext->current->layout.padding)
-			);
-	rogueContext->current->layout.clipW = MIN(
-			rogueContext->currentParent->layout.clipW,
-			(int32)(rogueContext->current->layout.y + rogueContext->current->layout.height - (int32)rogueContext->current->layout.padding)
-			);
+render_node_fromroot:	
+	rogue_NodeFunc preDrawFunc = rogueContext->preDrawFuncs[rogueContext->current->type];
+	if(preDrawFunc) preDrawFunc();
 
-render_node_fromroot:
+	ROGUE_NODE_MASK_CASH();
+	ROGUE_DRAW_MASK_NODE();
 	if(rogueContext->current->relation.childrenCount > 0) goto render_next_firstchild;
 	goto render_current_finished;
 
@@ -702,8 +697,11 @@ render_next_nextchild:
 	goto render_node;
 
 render_current_finished:
-	rogue_NodeDrawFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
+	ROGUE_DRAW_MASK_NODE_CASH();
+
+	rogue_NodeFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
 	if(drawFunc) drawFunc();
+
 
 	if(rogueContext->current->relation.next) goto render_next_nextchild;
 
@@ -809,6 +807,24 @@ void rogue_Window_reset(rogue_Window* window)
 	window->prev = NULL;
 }
 
+rogue_Style rogue_windowRootDefaultStyle =
+{
+	.width.value = 0,
+	.width.type = ROGUE_SIZE_GROW,
+	.width.wrap = true,
+	
+	.height.value = 0,
+	.height.type = ROGUE_SIZE_GROW,
+	.height.wrap = true,
+	
+	.grow = 10,
+	.padding = 5,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.spacing = 5,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
+	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
+};
+
 void rogue_Window_init(uint64 id)
 {
 	rogueContext->currentWindow->id = id;
@@ -821,7 +837,7 @@ void rogue_Window_init(uint64 id)
 	ROGUE_NODEPOOL_GET(ROGUE_WINDOW_ROOT);
 
 	ROGUE_WINDOW_ROOT->type = ROGUE_BOX;
-	ROGUE_WINDOW_ROOT->style = &rogue_vboxDefaultStyle;
+	ROGUE_WINDOW_ROOT->style = &rogue_windowRootDefaultStyle;
 }
 
 void rogue_Window_update()

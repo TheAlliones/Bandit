@@ -182,17 +182,30 @@ switch(state)\
 #define ROGUE_DRAW_MASK_SCREEN() do{\
 	rogueContext->maskX = 0;\
 	rogueContext->maskY = 0;\
-	rogueContext->maskWidth = rogueContext->input.width;\
-	rogueContext->maskHeight = rogueContext->input.height;\
+	rogueContext->maskZ = rogueContext->input.width;\
+	rogueContext->maskW = rogueContext->input.height;\
 }while(0)
 
 #define ROGUE_DRAW_MASK_WINDOW() do{\
 	rogueContext->maskX = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;\
 	rogueContext->maskY = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;\
-	rogueContext->maskWidth = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;\
-	rogueContext->maskHeight = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;\
+	rogueContext->maskZ = ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH - ROGUE_WINDOW_BORDER_SIZE;\
+	rogueContext->maskW = ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BORDER_SIZE;\
 }while(0)
 
+#define ROGUE_DRAW_MASK_NODE() do{\
+	rogueContext->maskX = MAX(rogueContext->maskX, ROGUE_NODE_X + (int32)ROGUE_NODE_PADDING);\
+	rogueContext->maskY = MAX(rogueContext->maskY, ROGUE_NODE_Y + (int32)ROGUE_NODE_PADDING);\
+	rogueContext->maskZ = MIN(rogueContext->maskZ, ROGUE_NODE_X + ROGUE_NODE_WIDTH - (int32)ROGUE_NODE_PADDING);\
+	rogueContext->maskW = MIN(rogueContext->maskW, ROGUE_NODE_Y + ROGUE_NODE_HEIGHT - (int32)ROGUE_NODE_PADDING);\
+}while(0)
+
+#define ROGUE_DRAW_MASK_NODE_CASH() do{\
+	rogueContext->maskX = ROGUE_NODE_CURRENT->layout.cashedMaskX;\
+	rogueContext->maskY = ROGUE_NODE_CURRENT->layout.cashedMaskY;\
+	rogueContext->maskZ = ROGUE_NODE_CURRENT->layout.cashedMaskZ;\
+	rogueContext->maskW = ROGUE_NODE_CURRENT->layout.cashedMaskW;\
+}while(0)
 
 //WINDOW
 #define ROGUE_WINODWPOOL_GET(slot) do{\
@@ -548,6 +561,15 @@ switch(state)\
 	rogueContext->current->style = (rogueContext->userStyle) ? (rogueContext->userStyle) : (defaultStyle);\
 	rogueContext->userStyle = NULL;\
 }while(0)
+
+
+#define ROGUE_NODE_MASK_CASH() do{\
+	ROGUE_NODE_CURRENT->layout.cashedMaskX = rogueContext->maskX;\
+	ROGUE_NODE_CURRENT->layout.cashedMaskY = rogueContext->maskY;\
+	ROGUE_NODE_CURRENT->layout.cashedMaskZ = rogueContext->maskZ;\
+	ROGUE_NODE_CURRENT->layout.cashedMaskW = rogueContext->maskW;\
+}while(0)
+
 #define ROGUE_NODE_DATA (rogueContext->current->data)
 #define ROGUE_NODE_STYLEDATA (rogueContext->current->styleData)
 
@@ -563,6 +585,7 @@ switch(state)\
 #define ROGUE_NODE_CHEIGHT (rogueContext->current->layout.childrenHeight)
 #define ROGUE_NODE_PADDING (rogueContext->current->layout.padding)
 #define ROGUE_NODE_DIRECTION (rogueContext->current->style->direction)
+#define ROGUE_NODE_CHILDRENCOUNT (rogueContext->current->relation.childrenCount)
 
 #define ROGUE_NODE_SIZE_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_WIDTH : ROGUE_NODE_HEIGHT)
 #define ROGUE_NODE_SIZE_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_HEIGHT : ROGUE_NODE_WIDTH)

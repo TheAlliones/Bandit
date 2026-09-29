@@ -114,13 +114,13 @@ void Slider_draw()
 	\
 	ROGUE_NODE_DATA.b[9] = false;\
 	ROGUE_NODE_DATA.f[2] = min;\
-	ROGUE_NODE_DATA.f[3] = max;\
+	ROGUE_NODE_DATA.f[3] = max - min;\
 	\
 	ROGUE_NODE_STYLE(style);\
 	return ROGUE_NODE_DATA.f[0];\
 }
 
-#define ROGUE_SLIDER_R_SETUP(style) {\
+#define ROGUE_SLIDER_R_SETUP(min,max,style) {\
 	if(ROGUE_NODE_NOPARENT) return;\
 	\
 	ROGUE_NODE_MAKE_NEXT();\
@@ -135,7 +135,7 @@ void Slider_draw()
 	ROGUE_NODE_DATA.b[9] = true;\
 	ROGUE_NODE_DATA.p[0] = value;\
 	ROGUE_NODE_DATA.f[2] = min;\
-	ROGUE_NODE_DATA.f[3] = max;\
+	ROGUE_NODE_DATA.f[3] = max - min;\
 	\
 	ROGUE_NODE_STYLE(style);\
 }
@@ -164,11 +164,11 @@ float rogue_Slider_VM(float min, float max)
 
 void rogue_Slider_R(float* value, float min, float max)
 {
-	ROGUE_SLIDER_R_SETUP(&rogue_sliderDefaultStyle);
+	ROGUE_SLIDER_R_SETUP(min,max,&rogue_sliderDefaultStyle);
 }
 
 void rogue_Slider_VR(float* value, float min, float max)
 {
-	ROGUE_SLIDER_R_SETUP(&rogue_sliderVDefaultStyle);
+	ROGUE_SLIDER_R_SETUP(min,max,&rogue_sliderVDefaultStyle);
 }
 #endif /* ROGUE_SLIDER_H */

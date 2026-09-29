@@ -8,18 +8,19 @@
 //WIDGET REGISTRY
 enum
 {
-	ROGUE_NONE			=		__COUNTER__,
-	ROGUE_PANEL			=		__COUNTER__,
-	ROGUE_BOX			=		__COUNTER__,
-	ROGUE_RECT			=  		__COUNTER__,
-	ROGUE_LABEL			= 		__COUNTER__,
-	ROGUE_SLIDER		=		__COUNTER__,
-	ROGUE_BUTTON		=		__COUNTER__,
-	ROGUE_CANVAS		= 		__COUNTER__,
-	ROGUE_SCROLL		= 		__COUNTER__,
-	ROGUE_CHECKBOX		= 		__COUNTER__,
-	ROGUE_TOGGLE		= 		__COUNTER__,
-	ROGUE_SPACE			= 		__COUNTER__,
+	ROGUE_NONE,
+	ROGUE_PANEL,
+	ROGUE_BOX,
+	ROGUE_RECT,
+	ROGUE_LABEL,
+	ROGUE_SLIDER,
+	ROGUE_BUTTON,
+	ROGUE_CANVAS,
+	ROGUE_SCROLL,
+	ROGUE_CHECKBOX,
+	ROGUE_TOGGLE,
+	ROGUE_SPACE,
+	ROGUE_WIDGET_COUNT,
 };
 
 #define ROGUE_DRAW_NODE_FUNCS {\
@@ -31,9 +32,24 @@ enum
 	Slider_draw,\
 	Button_draw,\
 	Canvas_draw,\
-	Scroll_draw,\
+	NULL,\
 	CheckBox_draw,\
 	Toggle_draw,\
+	NULL,\
+}
+
+#define ROGUE_PREDRAW_NODE_FUNCS {\
+	NULL,\
+	NULL,\
+	NULL,\
+	NULL,\
+	NULL,\
+	NULL,\
+	NULL,\
+	NULL,\
+	Scroll_preDraw,\
+	NULL,\
+	NULL,\
 	NULL,\
 }
 
@@ -80,19 +96,19 @@ typedef struct rogue_NodeLayout
 {
 	int32 x;
 	int32 y;
-	uint32 width;
-	uint32 height;
-	uint32 childrenWidth;
-	uint32 childrenHeight;
-	int32 clipX;
-	int32 clipY;
-	int32 clipZ;
-	int32 clipW;
+	int32 width;
+	int32 height;
+	int32 childrenWidth;
+	int32 childrenHeight;
 	uint32 padding;
 	uint32 spacing;
 	uint32 totalGrow;
 	bool16 hgrows;
 	bool16 vgrows;
+	int32 cashedMaskX;
+	int32 cashedMaskY;
+	int32 cashedMaskZ;
+	int32 cashedMaskW;
 } rogue_NodeLayout;
 
 typedef union rogue_NodeData
@@ -285,7 +301,7 @@ typedef enum rogue_Cursor
 
 //Context - Context
 extern rogue_Context* rogueContext;
-typedef void (*rogue_NodeDrawFunc)();
+typedef void (*rogue_NodeFunc)();
 
 typedef struct rogue_Context
 {
@@ -298,7 +314,8 @@ typedef struct rogue_Context
 	rogue_requestFunc requestFunc;
 	void* requestCtx;
 	//Internal Data
-	rogue_NodeDrawFunc drawFuncs[__COUNTER__];
+	rogue_NodeFunc drawFuncs[ROGUE_WIDGET_COUNT];
+	rogue_NodeFunc preDrawFuncs[ROGUE_WIDGET_COUNT];
 	rogue_Input input;
 	rogue_WindowPool windowPool;
 	rogue_NodePool nodePool;
@@ -318,8 +335,8 @@ typedef struct rogue_Context
 	rogue_RenderQueue* textQueue;
 	int32 maskX;
 	int32 maskY;
-	int32 maskWidth;
-	int32 maskHeight;
+	int32 maskZ;
+	int32 maskW;
 	//Window
 	rogue_Window* rootWindow;
 	rogue_Window* currentWindow;

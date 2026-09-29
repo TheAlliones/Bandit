@@ -18,9 +18,9 @@ rogue_Style rogue_hScrollDefaultStyle =
 	
 	.grow = 10,
 	.padding = 0,
-	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
+	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
 	.spacing = 5,
-	.layout = ROGUE_STYLE_LAYOUT_SPACED,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
@@ -36,86 +36,75 @@ rogue_Style rogue_vScrollDefaultStyle =
 	
 	.grow = 10,
 	.padding = 0,
-	.direction = ROGUE_STYLE_DIRECTION_HORIZONTAL,
+	.direction = ROGUE_STYLE_DIRECTION_VERTICAL,
 	.spacing = 5,
-	.layout = ROGUE_STYLE_LAYOUT_SPACED,
+	.layout = ROGUE_STYLE_LAYOUT_FRONT,
 	.arrangment = ROGUE_STYLE_ARRANGEMENT_FRONT,
 };
 
 
 
-void Scroll_draw()
+void Scroll_preDraw()
 {
-	int32 offset =  ROGUE_NODE_DATA.f[0] * (ROGUE_NODE_CSIZE_SECONDARY - ROGUE_NODE_SIZE_SECONDARY);
-	rogue_Node* content = rogueContext->current->relation.firstChild->relation.firstChild;
+	if(ROGUE_NODE_CHILDRENCOUNT < 1) return;
 
-	if(content && offset > 0)
+	int32 diff = ROGUE_NODE_CSIZE_PRIMARY - ROGUE_NODE_SIZE_PRIMARY;
+
+	if(diff <= 0) return;
+	
+	int32 offset = diff * ROGUE_NODE_DATA.f[0];
+
+	if(ROGUE_NODE_DIRECTION)
 	{
-		if(ROGUE_NODE_DIRECTION)
-		{
-			content->layout.x -= offset;
-		}
-		else
-		{
-			content->layout.y -= offset;
-		}
+		ROGUE_NODE_CURRENT->relation.firstChild->layout.y -= offset;
 	}
+	else
+	{
+		ROGUE_NODE_CURRENT->relation.firstChild->layout.x -= offset;
+	}
+
 }
 
 
+void rogue_HScroll_begin(float scroll)
+{		
+	if(ROGUE_NODE_NOPARENT) return;
 
-#define ROGUE_SCROLL_SETUP(style) {\
-	if(ROGUE_NODE_NOPARENT) return;\
-	\
-	ROGUE_NODE_MAKE_NEXT();\
-	\
-	if(ROGUE_NODE_WRONGTYPE(ROGUE_SCROLL))\
-	{\
-		ROGUE_NODE_RESET(ROGUE_SCROLL);\
-	}\
-	\
-	ROGUE_NODE_STYLE(style);\
-	\
-	float* value = &ROGUE_NODE_DATA.f[0];\
-	\
-	if(ROGUE_NODE_DIRECTION)\
-	{\
-		ROGUE_NODE_GOTO_CHILD();\
-		rogue_HBox_begin();\
-		rogue_Box_end();\
-		rogue_Slider_R(value,0.0,1.0);\
-	}\
-	else\
-	{\
-		ROGUE_NODE_GOTO_CHILD();\
-		rogue_VBox_begin();\
-		rogue_Box_end();\
-		rogue_Slider_VR(value,0.0,1.0);\
-	}\
-	\
-	ROGUE_NODE_GOTO_PARENT();\
-	\
-	ROGUE_NODE_GOTO_CHILD();\
-	ROGUE_NODE_GOTO_CHILD();\
+	ROGUE_NODE_MAKE_NEXT();
+	
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_SCROLL))
+	{
+		ROGUE_NODE_RESET(ROGUE_SCROLL);
+    }
+	ROGUE_NODE_DATA.f[0] = scroll;
+    
+	ROGUE_NODE_STYLE(&rogue_hScrollDefaultStyle);
+
+	ROGUE_NODE_GOTO_CHILD();
 }
 
-
-void rogue_HScroll_begin()
+void rogue_VScroll_begin(float scroll)
 {	
-	ROGUE_SCROLL_SETUP(&rogue_hScrollDefaultStyle);
-}
+	if(ROGUE_NODE_NOPARENT) return;
 
-void rogue_VScroll_begin()
-{	
-	ROGUE_SCROLL_SETUP(&rogue_vScrollDefaultStyle);
+	ROGUE_NODE_MAKE_NEXT();
+	
+	if(ROGUE_NODE_WRONGTYPE(ROGUE_SCROLL))
+	{
+		ROGUE_NODE_RESET(ROGUE_SCROLL);
+		
+    }
+	ROGUE_NODE_DATA.f[0] = scroll;
+
+	ROGUE_NODE_STYLE(&rogue_vScrollDefaultStyle);
+
+	ROGUE_NODE_GOTO_CHILD();
 }
 
 void rogue_Scroll_end()
 {
-	if(ROGUE_NODE_INVALIDPARENT(ROGUE_BOX)) return;
-	if(ROGUE_NODE_INVALIDPARENTPARENT(ROGUE_SCROLL)) return;
+	if(ROGUE_NODE_INVALIDPARENT(ROGUE_SCROLL)) return;
 
-	ROGUE_NODE_GOTO_PARENT();
 	ROGUE_NODE_GOTO_PARENT();
 }
 
