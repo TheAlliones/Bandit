@@ -14,8 +14,8 @@ rogue_Style labelDefaultStyle =
 	.width.type = ROGUE_SIZE_RELATIVE,
 	.width.wrap = false,
 	
-	.height.value = 30,
-	.height.type = ROGUE_SIZE_PERCENT_WINDOW,
+	.height.value = 16,
+	.height.type = ROGUE_SIZE_PIXEL,
 	.height.wrap = false,
 	
 	.grow = 10,

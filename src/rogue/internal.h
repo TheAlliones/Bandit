@@ -183,6 +183,7 @@ typedef struct rogue_Window
 void rogue_Window_reset(rogue_Window* window);
 void rogue_Window_init(uint64 id);
 void rogue_Window_draw();
+void rogue_Window_update();
 
 //Context - WindowPool
 typedef struct rogue_WindowPool

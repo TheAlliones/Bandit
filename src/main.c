@@ -85,11 +85,29 @@ bool32 windowRender(Window* window)
 	rogue_begin(rogue);
 
 	rogue_Window_begin(1);
+	/*
+	rogue_Button_begin();
+
+	rogue_Label("Click");
+
+	rogue_Button_end();
 	
-	rogue_Slider_V();
+	rogue_Label("Das ist ein beschissener Test!");
 	
 	rogue_Slider();
 
+	rogue_vSpace();
+	*/
+	rogue_HScroll_begin();
+
+	for(int32 i = 0; i < 10; i++)
+	{
+		rogue_Rect(cyan);
+		rogue_Rect(gold);
+	}
+	
+	rogue_Scroll_end();
+	
 	rogue_Window_end();
 
 	rogue_end();

@@ -631,7 +631,7 @@ layout_finished:
 	rogueContext->current->layout.clipY = rogueContext->current->layout.padding;
 	rogueContext->current->layout.clipZ = rogueContext->current->layout.width - rogueContext->current->layout.padding;
 	rogueContext->current->layout.clipW = rogueContext->current->layout.height - rogueContext->current->layout.padding;
-	
+
 	goto render_node_fromroot;
 
 render_node:
@@ -711,9 +711,8 @@ render_current_finished:
 
 	rogueContext->current = rogueContext->currentParent;
 	rogueContext->currentParent = rogueContext->current->relation.parent;
-	
-	if(rogueContext->current->relation.next) 			goto render_next_nextchild;
-	if(rogueContext->current->relation.parent)			goto render_current_finished;
+
+	goto render_current_finished;
 
 	return;
 }
@@ -825,46 +824,38 @@ void rogue_Window_init(uint64 id)
 	ROGUE_WINDOW_ROOT->style = &rogue_vboxDefaultStyle;
 }
 
-void rogue_Window_draw()
-{	
+void rogue_Window_update()
+{
 	const int32 windowResizeZone = 6;
 
 	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;
 
 	ROGUE_WINDOW_UPDATE_HOVERED();
 	
-	if(!ROGUE_WINDOW_IS_HOVERED)
-	{
-		ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NONE;
-		goto rogue_Window_state_update;
-	}	
-
 	ROGUE_WINDOW_UPDATE_ZONE();
 
-	if(!ROGUE_WINDOW_ZONE) goto rogue_Window_state_update;
-	
-	if(ROGUE_MOUSE_BUTTON_PRESSED)
+	if( ROGUE_WINDOW_ZONE && ROGUE_MOUSE_BUTTON_PRESSED)
 	{
 		ROGUE_WINDOW_FOCUS();
 		ROGUE_WINDOW_UPDATE_STATE_MOUSEPRESSED();
 	}
 
-rogue_Window_state_update:
-	
 	if(ROGUE_WINDOW_STATE)
 	{
 		ROGUE_WINDOW_UPDATE_RECT();
-
-		if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
-		if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
-		if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
-		if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
-		if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
-		if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
 	}
-	
-//DRAW - NODES
-	
+
+	if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
+	if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
+	if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
+	if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
+	if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
+	if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
+
+}
+
+void rogue_Window_draw()
+{	
 	ROGUE_DRAW_MASK_WINDOW();
 
 	rogueContext->currentParent = NULL;
@@ -874,7 +865,6 @@ rogue_Window_state_update:
 
 	ROGUE_DRAW_MASK_SCREEN();
 
-//DRAW - Window
 	ROGUE_DRAW_RECT_R(
 			ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE,
 			ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE,
@@ -895,8 +885,6 @@ rogue_Window_state_update:
 			5,
 			ROGUE_COLOR_BORDER
 			);
-	
-
 }
 
 
@@ -952,10 +940,7 @@ void rogue_end()
 	rogueContext->cursor = ROGUE_CURSOR_NORMAL;
 	rogueContext->cursorPriority = 0;
 
-	rogueContext->maskX = 0;
-	rogueContext->maskY = 0;
-	rogueContext->maskWidth = rogueContext->input.width;
-	rogueContext->maskHeight = rogueContext->input.height;
+	ROGUE_DRAW_MASK_SCREEN();
 
 	rogueContext->currentWindow = rogueContext->rootWindow;
 
@@ -964,7 +949,8 @@ void rogue_end()
 		if(rogueContext->currentWindow->alive)
 		{
 			rogue_Window* next = rogueContext->currentWindow->next;
-
+			
+			rogue_Window_update();
 			rogue_Window_draw();
 
 			rogueContext->currentWindow = next;
