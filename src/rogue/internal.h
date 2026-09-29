@@ -181,8 +181,8 @@ typedef struct rogue_Window
 	//layout
 	int32 x;
 	int32 y;
-	uint32 width;
-	uint32 height;
+	int32 width;
+	int32 height;
 	//system
 	uint64 id;
 	bool32 alive;

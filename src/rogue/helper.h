@@ -381,6 +381,18 @@ switch(state)\
 					int32 distY = ROGUE_WINDOW_Y - ROGUE_MOUSE_Y;\
 					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_Y -= ROGUE_WINDOW_MIN_HEIGHT - ROGUE_WINDOW_HEIGHT;\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if(ROGUE_WINDOW_Y < 0)\
+					{\
+						ROGUE_WINDOW_HEIGHT += ROGUE_WINDOW_Y;\
+						ROGUE_WINDOW_Y = 0;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 20);\
 					break;\
 				}\
@@ -388,6 +400,16 @@ switch(state)\
 				{\
 					int32 distY = ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT);\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if((ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT) > (int32)rogueContext->input.height)\
+					{\
+						ROGUE_WINDOW_HEIGHT = rogueContext->input.height - ROGUE_WINDOW_Y;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NS, 20);\
 					break;\
 				}\
@@ -395,6 +417,16 @@ switch(state)\
 				{\
 					int32 distX = ROGUE_MOUSE_X - (ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH);\
 					ROGUE_WINDOW_WIDTH += distX;\
+					\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if((ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH) > (int32)rogueContext->input.width)\
+					{\
+						ROGUE_WINDOW_WIDTH = rogueContext->input.width - ROGUE_WINDOW_X;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 20);\
 					break;\
 				}\
@@ -403,6 +435,18 @@ switch(state)\
 					int32 distX = ROGUE_WINDOW_X - ROGUE_MOUSE_X;\
 					ROGUE_WINDOW_X = ROGUE_MOUSE_X;\
 					ROGUE_WINDOW_WIDTH += distX;\
+					\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_X -= ROGUE_WINDOW_MIN_WIDTH - ROGUE_WINDOW_WIDTH;\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if(ROGUE_WINDOW_X < 0)\
+					{\
+						ROGUE_WINDOW_WIDTH += ROGUE_WINDOW_X;\
+						ROGUE_WINDOW_X = 0;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_EW, 20);\
 					break;\
 				}\
@@ -413,6 +457,26 @@ switch(state)\
 					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
 					ROGUE_WINDOW_WIDTH += distX;\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_Y -= ROGUE_WINDOW_MIN_HEIGHT - ROGUE_WINDOW_HEIGHT;\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if(ROGUE_WINDOW_Y < 0)\
+					{\
+						ROGUE_WINDOW_HEIGHT += ROGUE_WINDOW_Y;\
+						ROGUE_WINDOW_Y = 0;\
+					}\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if((ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH) > (int32)rogueContext->input.width)\
+					{\
+						ROGUE_WINDOW_WIDTH = rogueContext->input.width - ROGUE_WINDOW_X;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 20);\
 					break;\
 				}\
@@ -424,6 +488,28 @@ switch(state)\
 					ROGUE_WINDOW_Y = ROGUE_MOUSE_Y;\
 					ROGUE_WINDOW_WIDTH += distX;\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_Y -= ROGUE_WINDOW_MIN_HEIGHT - ROGUE_WINDOW_HEIGHT;\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if(ROGUE_WINDOW_Y < 0)\
+					{\
+						ROGUE_WINDOW_HEIGHT += ROGUE_WINDOW_Y;\
+						ROGUE_WINDOW_Y = 0;\
+					}\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_X -= ROGUE_WINDOW_MIN_WIDTH - ROGUE_WINDOW_WIDTH;\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if(ROGUE_WINDOW_X < 0)\
+					{\
+						ROGUE_WINDOW_WIDTH += ROGUE_WINDOW_X;\
+						ROGUE_WINDOW_X = 0;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 20);\
 					break;\
 				}\
@@ -433,6 +519,24 @@ switch(state)\
 					int32 distY = ROGUE_MOUSE_Y - (ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT);\
 					ROGUE_WINDOW_WIDTH += distX;\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if((ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT) > (int32)rogueContext->input.height)\
+					{\
+						ROGUE_WINDOW_HEIGHT = rogueContext->input.height - ROGUE_WINDOW_Y;\
+					}\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if((ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH) > (int32)rogueContext->input.width)\
+					{\
+						ROGUE_WINDOW_WIDTH = rogueContext->input.width - ROGUE_WINDOW_X;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NWSE, 20);\
 					break;\
 				}\
@@ -443,6 +547,26 @@ switch(state)\
 					ROGUE_WINDOW_X = ROGUE_MOUSE_X;\
 					ROGUE_WINDOW_WIDTH += distX;\
 					ROGUE_WINDOW_HEIGHT += distY;\
+					\
+					if(ROGUE_WINDOW_HEIGHT < ROGUE_WINDOW_MIN_HEIGHT)\
+					{\
+						ROGUE_WINDOW_HEIGHT = ROGUE_WINDOW_MIN_HEIGHT;\
+					}\
+					if((ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT) > (int32)rogueContext->input.height)\
+					{\
+						ROGUE_WINDOW_HEIGHT = rogueContext->input.height - ROGUE_WINDOW_Y;\
+					}\
+					if(ROGUE_WINDOW_WIDTH < ROGUE_WINDOW_MIN_WIDTH)\
+					{\
+						ROGUE_WINDOW_X -= ROGUE_WINDOW_MIN_WIDTH - ROGUE_WINDOW_WIDTH;\
+						ROGUE_WINDOW_WIDTH = ROGUE_WINDOW_MIN_WIDTH;\
+					}\
+					if(ROGUE_WINDOW_X < 0)\
+					{\
+						ROGUE_WINDOW_WIDTH += ROGUE_WINDOW_X;\
+						ROGUE_WINDOW_X = 0;\
+					}\
+					\
 					ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_RESIZE_NESW, 20);\
 					break;\
 				}\

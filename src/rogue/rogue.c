@@ -860,14 +860,11 @@ void rogue_Window_update()
 	{
 		ROGUE_WINDOW_UPDATE_RECT();
 	}
-
-	if(ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_WIDTH = rogueContext->input.width;
-	if(ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_HEIGHT = rogueContext->input.height;
+	
 	if(ROGUE_WINDOW_X < 0) ROGUE_WINDOW_X = 0;
 	if(ROGUE_WINDOW_Y < 0) ROGUE_WINDOW_Y = 0;
-	if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
-	if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
-
+	if(ROGUE_WINDOW_X + ROGUE_WINDOW_WIDTH > (int32)rogueContext->input.width) ROGUE_WINDOW_X = rogueContext->input.width - ROGUE_WINDOW_WIDTH;
+	if(ROGUE_WINDOW_Y + ROGUE_WINDOW_HEIGHT > (int32)rogueContext->input.height) ROGUE_WINDOW_Y =  rogueContext->input.height - ROGUE_WINDOW_HEIGHT;
 }
 
 void rogue_Window_draw()
