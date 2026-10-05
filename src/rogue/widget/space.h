@@ -46,10 +46,11 @@ rogue_Style rogue_vSpaceDefaultStyle =
 
 void rogue_hSpace()
 {
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
-
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
+	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SPACE))
 	{
 		ROGUE_NODE_RESET(ROGUE_SPACE);
@@ -60,10 +61,11 @@ void rogue_hSpace()
 
 void rogue_vSpace()
 {
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
-
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
+	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SPACE))
 	{
 		ROGUE_NODE_RESET(ROGUE_SPACE);

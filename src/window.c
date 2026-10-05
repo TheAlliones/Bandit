@@ -116,7 +116,7 @@ void Window_run(Window* window, InitPtr initFunc, UpdatePtr updateFunc, RenderPt
 	GLFWwindow* glfwWindow = window->glfwWindow;
 	WindowInput* windowInput = &window->input;
 	initFunc(window);
-	const uint64 targetFPS = 20;
+	const uint64 targetFPS = 60;
 	const double targetFrametime = 1.0/targetFPS;
 
 	while(!glfwWindowShouldClose(glfwWindow))

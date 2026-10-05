@@ -43,44 +43,50 @@ rogue_Style rogue_sliderVDefaultStyle =
 };
 
 
-void Slider_draw()
+void Slider_draw(rogue_Node* current)
 {
 	float value = (ROGUE_NODE_DATA.b[9] ? *((float*)ROGUE_NODE_DATA.p[0]) : ROGUE_NODE_DATA.f[0]);
-	uint32 scale = (ROGUE_NODE_SIZE_SECONDARY)/8;
+	int32 scale = (ROGUE_NODE_SIZE_SECONDARY)/8;
 	
-	uint32 knobRadius = scale*3;
+	int32 knobRadius = scale*3;
 	
-	uint32 barLength = ROGUE_NODE_SIZE_PRIMARY-2*knobRadius;
-	uint32 barSize = scale*2;
-	uint32 barPrim = ROGUE_NODE_LOCATION_PRIMARY + knobRadius;
-	uint32 barSec = ROGUE_NODE_LOCATION_SECONDARY+ scale*3;
+	int32 barLength = ROGUE_NODE_SIZE_PRIMARY-2*knobRadius;
+	int32 barSize = scale*2;
+	int32 barPrim = ROGUE_NODE_LOCATION_PRIMARY + knobRadius;
+	int32 barSec = ROGUE_NODE_LOCATION_SECONDARY+ scale*3;
 
-	uint32 knobPrim = barPrim + barLength * ((value - ROGUE_NODE_DATA.f[2])/ROGUE_NODE_DATA.f[3]);
-	uint32 knobSec = barSec + scale;
+	int32 knobPrim = barPrim + barLength * ((value - ROGUE_NODE_DATA.f[2])/ROGUE_NODE_DATA.f[3]);
+	int32 knobSec = barSec + scale;
 	
-	if(ROGUE_MOUSE_BUTTON_PRESSED)
-	{		
-		uint32 ds = SQR(ROGUE_MOUSE_X - ROGUE_NODE_PS_CHOOSE(knobPrim,knobSec)) + SQR(ROGUE_MOUSE_Y - ROGUE_NODE_PS_CHOOSE(knobSec, knobPrim));
-		ROGUE_NODE_DATA.b[8] = MAX(ds <= knobRadius*knobRadius, ROGUE_NODE_DATA.b[8]);
-	}
 	if(ROGUE_MOUSE_BUTTON_UP) ROGUE_NODE_DATA.b[8] = false;
 
-	value = MIN(MAX(ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_X,ROGUE_MOUSE_Y)-(int32)barPrim,0)/(float)barLength,1.0f) * ROGUE_NODE_DATA.f[3] + ROGUE_NODE_DATA.f[2];
+	if(ROGUE_MOUSE_BUTTON_PRESSED)
+	{		
+		if(ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_X, ROGUE_MOUSE_Y) >= barPrim - knobRadius &&
+			ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_Y, ROGUE_MOUSE_X) >= knobSec - knobRadius&&
+			ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_X, ROGUE_MOUSE_Y) <= barPrim + barLength + knobRadius &&
+			ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_Y, ROGUE_MOUSE_X) <= knobSec + knobRadius)
+		{
+			ROGUE_NODE_DATA.b[8] = true;
+		}
+	}
+	
+	if(ROGUE_NODE_DATA.b[8])
+	{
+		value = MIN(MAX(ROGUE_NODE_PS_CHOOSE(ROGUE_MOUSE_X,ROGUE_MOUSE_Y)-(int32)barPrim,0)/(float)barLength,1.0f) * ROGUE_NODE_DATA.f[3] + ROGUE_NODE_DATA.f[2];
+	}
 	
 	if(value < ROGUE_NODE_DATA.f[2]) value = ROGUE_NODE_DATA.f[2];
 	if(value > ROGUE_NODE_DATA.f[2] + ROGUE_NODE_DATA.f[3]) value = ROGUE_NODE_DATA.f[2] + ROGUE_NODE_DATA.f[3];
 	
-	if(ROGUE_NODE_DATA.b[8])
+	if(ROGUE_NODE_DATA.b[9])
 	{
-		if(ROGUE_NODE_DATA.b[9])
-		{
-			*((float*)ROGUE_NODE_DATA.p[0]) = value;
-		}
-		else
-		{
-			ROGUE_NODE_DATA.f[0] = value;
-		}
+		*((float*)ROGUE_NODE_DATA.p[0]) = value;
 	}
+	else
+	{
+		ROGUE_NODE_DATA.f[0] = value;
+	}	
 
 	ROGUE_DRAW_CIRCLE_D(
 		ROGUE_NODE_PS_CHOOSE(knobPrim, knobSec),
@@ -100,9 +106,10 @@ void Slider_draw()
 }
 
 #define ROGUE_SLIDER_SETUP(min,max,style) {\
-	if(ROGUE_NODE_NOPARENT) return 0;\
+	if(!ROGUE_WINDOW_NODE_PARENT) return min;\
 	\
-	ROGUE_NODE_MAKE_NEXT();\
+	rogue_Node* current;\
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);\
 	\
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SLIDER))\
 	{\
@@ -121,9 +128,10 @@ void Slider_draw()
 }
 
 #define ROGUE_SLIDER_R_SETUP(min,max,style) {\
-	if(ROGUE_NODE_NOPARENT) return;\
+	if(!ROGUE_WINDOW_NODE_PARENT) return;\
 	\
-	ROGUE_NODE_MAKE_NEXT();\
+	rogue_Node* current;\
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);\
 	\
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SLIDER))\
 	{\

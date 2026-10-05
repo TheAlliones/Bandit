@@ -27,11 +27,14 @@ switch(state)\
 
 #define ROGUE_CURSOR_CHANGE(t, p) (rogueContext->cursor = (p > rogueContext->cursorPriority) ? (t) : rogueContext->cursor)
 
+
+
 //REQUEST
 #define ROGUE_REQUEST(type) (rogueContext->requestFunc(rogueContext->requestCtx,type))
 
 
-//RenderData
+
+//DRAW
 #define ROGUE_SHADER_CREATE(vertexSource, fragmentSource, dest) {\
 	int32 success;\
 	uint32 vertexShader = glCreateShader(GL_VERTEX_SHADER);\
@@ -137,7 +140,7 @@ switch(state)\
 	glDrawArraysInstanced(GL_TRIANGLE_FAN, 0, 4, (queue)->size);}
 
 
-//DRAW
+//DRAW FUCNTIONS
 #define ROGUE_DRAW_RECT(x,y,w,h,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectStaticQueue, (x), (y), (x)+(w), (y)+(h), (r), (r), (r), (r), (c))
 
@@ -162,8 +165,6 @@ switch(state)\
 #define ROGUE_DRAW_CIRCLE_CD(x,y,r,c) \
 	rogue_Render_addRectToQueue(rogueContext->rectDynamicQueue, (x), (y), (x)+2*(r), (y)+2*(r), (r), (r), (r), (r), (c))
 
-
-
 #define ROGUE_DRAW_TEXT(x,y,h,c,t,l) do{\
 	char* data = (t);\
 	uint32 leng = (l);\
@@ -179,6 +180,8 @@ switch(state)\
 		leng -= count;\
 	}}while(0)
 
+
+//DRAW MASK
 #define ROGUE_DRAW_MASK_SCREEN() do{\
 	rogueContext->maskX = 0;\
 	rogueContext->maskY = 0;\
@@ -201,13 +204,15 @@ switch(state)\
 }while(0)
 
 #define ROGUE_DRAW_MASK_NODE_CASH() do{\
-	rogueContext->maskX = ROGUE_NODE_CURRENT->layout.cashedMaskX;\
-	rogueContext->maskY = ROGUE_NODE_CURRENT->layout.cashedMaskY;\
-	rogueContext->maskZ = ROGUE_NODE_CURRENT->layout.cashedMaskZ;\
-	rogueContext->maskW = ROGUE_NODE_CURRENT->layout.cashedMaskW;\
+	rogueContext->maskX = current->layout.cashedMaskX;\
+	rogueContext->maskY = current->layout.cashedMaskY;\
+	rogueContext->maskZ = current->layout.cashedMaskZ;\
+	rogueContext->maskW = current->layout.cashedMaskW;\
 }while(0)
 
-//WINDOW
+
+
+//WINDOW POOL
 #define ROGUE_WINODWPOOL_GET(slot) do{\
 	if(rogueContext->windowPool.size < 1) rogue_WindowPool_increase();\
 	rogue_Window* pool_get_window = rogueContext->windowPool.next;\
@@ -218,12 +223,15 @@ switch(state)\
 }while(0)
 
 #define ROGUE_WINDOWPOOL_READD(window) do{\
+	ROGUE_NODEPOOL_READD(window->root);\
 	rogue_Window_reset(window);\
 	window->next = rogueContext->windowPool.next;\
 	rogueContext->windowPool.next = window;\
 	rogueContext->windowPool.size++;\
 }while(0)
 
+
+//WINDOW
 #define ROGUE_WINDOW_ID (rogueContext->currentWindow->id)
 #define ROGUE_WINDOW_X (rogueContext->currentWindow->x)
 #define ROGUE_WINDOW_Y (rogueContext->currentWindow->y)
@@ -232,7 +240,10 @@ switch(state)\
 #define ROGUE_WINDOW_STATE (rogueContext->currentWindow->state)
 #define ROGUE_WINDOW_ZONE (rogueContext->currentWindow->hoveredZone)
 #define ROGUE_WINDOW_IS_HOVERED (ROGUE_INPUT_HOVEREDWINODW == ROGUE_WINDOW_ID)
-#define ROGUE_WINDOW_ROOT (rogueContext->currentWindow->root)
+
+#define ROGUE_WINDOW_NODE_ROOT (rogueContext->currentWindow->root)
+#define ROGUE_WINDOW_NODE_CURRENT (rogueContext->currentWindow->current)
+#define ROGUE_WINDOW_NODE_PARENT (rogueContext->currentWindow->parent)
 
 #define ROGUE_WINDOW_UPDATE_HOVERED() do{\
 	if(!ROGUE_INPUT_HOVEREDWINODW &&\
@@ -304,13 +315,16 @@ switch(state)\
 			ROGUE_CURSOR_CHANGE(ROGUE_CURSOR_NORMAL, 10);\
 			break;\
 		}\
-		ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_NONE;\
+		ROGUE_WINDOW_ZONE = ROGUE_WINDOWZONE_CONTENT;\
 	}while(0)
 
 
 #define ROGUE_WINDOW_UPDATE_STATE_MOUSEPRESSED() do{\
 	switch(ROGUE_WINDOW_ZONE)\
 	{\
+		case ROGUE_WINDOWZONE_CONTENT:\
+			{\
+			}\
 		case ROGUE_WINDOWZONE_NONE:\
 			{\
 				ROGUE_WINDOW_STATE = ROGUE_WINDOWSTATE_NONE;\
@@ -575,17 +589,65 @@ switch(state)\
 }while(0)
 
 #define ROGUE_WINDOW_FOCUS() do{\
-	if(rogueContext->rootWindow != rogueContext->currentWindow)\
+	if(rogueContext->drawRootWindow != rogueContext->currentWindow)\
 	{\
-		if(rogueContext->currentWindow->prev) rogueContext->currentWindow->prev->next = rogueContext->currentWindow->next;\
-		if(rogueContext->currentWindow->next) rogueContext->currentWindow->next->prev = rogueContext->currentWindow->prev;\
-		rogueContext->rootWindow->prev = rogueContext->currentWindow;\
-		rogueContext->currentWindow->next = rogueContext->rootWindow;\
-		rogueContext->rootWindow = rogueContext->currentWindow;\
+		rogue_Window* prevWindow = rogueContext->currentWindow->drawPrev;\
+		rogue_Window* nextWindow = rogueContext->currentWindow->drawNext;\
+		\
+		prevWindow->drawNext = nextWindow;\
+		if(nextWindow) nextWindow->drawPrev = prevWindow;\
+		\
+		rogueContext->currentWindow->drawNext = rogueContext->drawRootWindow;\
+		rogueContext->currentWindow->drawPrev = NULL;\
+		\
+		rogueContext->drawRootWindow->drawPrev = rogueContext->currentWindow;\
+		rogueContext->drawRootWindow = rogueContext->currentWindow;\
 	}\
 }while(0);
 
-// NODE
+
+#define ROGUE_WINDOW_NODE_MAKE_NEXT(slot) do{\
+	if(!ROGUE_WINDOW_NODE_CURRENT)\
+	{\
+		ROGUE_NODEPOOL_GET(ROGUE_WINDOW_NODE_CURRENT);\
+		ROGUE_WINDOW_NODE_PARENT->relation.firstChild = ROGUE_WINDOW_NODE_CURRENT;\
+		ROGUE_WINDOW_NODE_PARENT->relation.lastChild = ROGUE_WINDOW_NODE_CURRENT;\
+	}\
+	else if(ROGUE_WINDOW_NODE_PARENT->relation.childrenCount == 0)\
+	{\
+	}\
+	else if(!ROGUE_WINDOW_NODE_CURRENT->relation.next)\
+	{\
+		rogue_Node* n;\
+		ROGUE_NODEPOOL_GET(n);\
+		ROGUE_WINDOW_NODE_CURRENT->relation.next = n;\
+		ROGUE_WINDOW_NODE_PARENT->relation.lastChild = n;\
+		ROGUE_WINDOW_NODE_CURRENT = n;\
+	}\
+	else\
+	{\
+		ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_CURRENT->relation.next;\
+	}\
+	ROGUE_WINDOW_NODE_CURRENT->relation.parent = ROGUE_WINDOW_NODE_PARENT;\
+	ROGUE_WINDOW_NODE_CURRENT->relation.childrenCount = 0;\
+	ROGUE_WINDOW_NODE_CURRENT->relation.childIndex = ROGUE_WINDOW_NODE_PARENT->relation.childrenCount;\
+	ROGUE_WINDOW_NODE_CURRENT->style = &rogue_defaultStyle;\
+	ROGUE_WINDOW_NODE_PARENT->relation.childrenCount++;\
+	slot = ROGUE_WINDOW_NODE_CURRENT;\
+}while(0)\
+
+#define ROGUE_WINDOW_NODE_GOTO_CHILD() do{ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_CURRENT; ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_CURRENT->relation.firstChild;}while(0)
+
+#define ROGUE_WINDOW_NODE_GOTO_PARENT() do{ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_PARENT; ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_CURRENT->relation.parent;}while(0)
+
+#define ROGUE_WINDOW_NODE_INVALIDPARENT(t)(\
+		(!ROGUE_WINDOW_NODE_PARENT) ||\
+		(ROGUE_WINDOW_NODE_PARENT->type != (t)) ||\
+		(!ROGUE_WINDOW_NODE_PARENT->relation.parent))
+
+
+
+// NODE POOL
 #define ROGUE_NODEPOOL_GET(slot) do{\
 	if(rogueContext->nodePool.size < 1) rogue_NodePool_increase();\
 	rogue_Node* pool_get_node = rogueContext->nodePool.next;\
@@ -626,90 +688,21 @@ switch(state)\
 	}\
 }while(0)\
 
-#define ROGUE_NODE_MAKE_NEXT() do{\
-	if(!rogueContext->current)\
-	{\
-		ROGUE_NODEPOOL_GET(rogueContext->current);\
-		rogueContext->currentParent->relation.firstChild = rogueContext->current;\
-		rogueContext->currentParent->relation.lastChild = rogueContext->current;\
-	}\
-	else if(rogueContext->currentParent->relation.childrenCount == 0)\
-	{\
-	}\
-	else if(!rogueContext->current->relation.next)\
-	{\
-		rogue_Node* n;\
-		ROGUE_NODEPOOL_GET(n);\
-		rogueContext->current->relation.next = n;\
-		rogueContext->currentParent->relation.lastChild = n;\
-		rogueContext->current = n;\
-	}\
-	else\
-	{\
-		rogueContext->current = rogueContext->current->relation.next;\
-	}\
-	rogueContext->current->relation.parent = rogueContext->currentParent;\
-	rogueContext->current->relation.childrenCount = 0;\
-	rogueContext->current->relation.childIndex = rogueContext->currentParent->relation.childrenCount;\
-	rogueContext->current->style = &rogue_defaultStyle;\
-	rogueContext->currentParent->relation.childrenCount++;\
-}while(0)\
 
-#define ROGUE_NODE_GOTO_CHILD() do{rogueContext->currentParent = rogueContext->current; rogueContext->current = rogueContext->current->relation.firstChild;}while(0)
-
-#define ROGUE_NODE_GOTO_PARENT() do{rogueContext->current = rogueContext->currentParent; rogueContext->currentParent = rogueContext->current->relation.parent;}while(0)
-
-#define ROGUE_NODE_WRONGTYPE(t) (rogueContext->current->type != (t))
-
-#define ROGUE_NODE_NOPARENT (!rogueContext->currentParent)
-
-#define ROGUE_NODE_INVALIDPARENT(t)(\
-		(!rogueContext->currentParent) ||\
-		(rogueContext->currentParent->type != (t)) ||\
-		(!rogueContext->currentParent->relation.parent))
-
-#define ROGUE_NODE_INVALIDPARENTPARENT(t)(\
-		(!rogueContext->currentParent->relation.parent) ||\
-		(rogueContext->currentParent->relation.parent->type != (t)) ||\
-		(!rogueContext->currentParent->relation.parent->relation.parent))
-
-
-#define ROGUE_NODE_RESET(t) do{\
-	rogueContext->current->type = (t);\
-	rogueContext->current->styleData.relativeFactor = 1000;\
-	rogueContext->current->data.p[0] = NULL;\
-	rogueContext->current->data.p[1] = NULL;\
-}while(0)
-
-#define ROGUE_NODE_STYLE(defaultStyle) do{\
-	rogueContext->current->style = (rogueContext->userStyle) ? (rogueContext->userStyle) : (defaultStyle);\
-	rogueContext->userStyle = NULL;\
-}while(0)
-
-
-#define ROGUE_NODE_MASK_CASH() do{\
-	ROGUE_NODE_CURRENT->layout.cashedMaskX = rogueContext->maskX;\
-	ROGUE_NODE_CURRENT->layout.cashedMaskY = rogueContext->maskY;\
-	ROGUE_NODE_CURRENT->layout.cashedMaskZ = rogueContext->maskZ;\
-	ROGUE_NODE_CURRENT->layout.cashedMaskW = rogueContext->maskW;\
-}while(0)
-
-#define ROGUE_NODE_DATA (rogueContext->current->data)
-#define ROGUE_NODE_STYLEDATA (rogueContext->current->styleData)
-
-#define ROGUE_NODE_CURRENT (rogueContext->current)
-#define ROGUE_NODE_CURRENTPARENT (rogueContext->currentParent)
-#define ROGUE_NODE_X (rogueContext->current->layout.x)
-#define ROGUE_NODE_Y (rogueContext->current->layout.y)
-#define ROGUE_NODE_XEND (rogueContext->current->layout.x + (int32)rogueContext->current->layout.width)
-#define ROGUE_NODE_YEND (rogueContext->current->layout.y + (int32)rogueContext->current->layout.height)
-#define ROGUE_NODE_WIDTH (rogueContext->current->layout.width)
-#define ROGUE_NODE_HEIGHT (rogueContext->current->layout.height)
-#define ROGUE_NODE_CWIDTH (rogueContext->current->layout.childrenWidth)
-#define ROGUE_NODE_CHEIGHT (rogueContext->current->layout.childrenHeight)
-#define ROGUE_NODE_PADDING (rogueContext->current->layout.padding)
-#define ROGUE_NODE_DIRECTION (rogueContext->current->style->direction)
-#define ROGUE_NODE_CHILDRENCOUNT (rogueContext->current->relation.childrenCount)
+//NODE
+#define ROGUE_NODE_X (current->layout.x)
+#define ROGUE_NODE_Y (current->layout.y)
+#define ROGUE_NODE_XEND (current->layout.x + current->layout.width)
+#define ROGUE_NODE_YEND (current->layout.y + current->layout.height)
+#define ROGUE_NODE_WIDTH (current->layout.width)
+#define ROGUE_NODE_HEIGHT (current->layout.height)
+#define ROGUE_NODE_CWIDTH (current->layout.childrenWidth)
+#define ROGUE_NODE_CHEIGHT (current->layout.childrenHeight)
+#define ROGUE_NODE_PADDING (current->layout.padding)
+#define ROGUE_NODE_DIRECTION (current->style->direction)
+#define ROGUE_NODE_CHILDRENCOUNT (current->relation.childrenCount)
+#define ROGUE_NODE_DATA (current->data)
+#define ROGUE_NODE_STYLEDATA (current->styleData)
 
 #define ROGUE_NODE_SIZE_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_WIDTH : ROGUE_NODE_HEIGHT)
 #define ROGUE_NODE_SIZE_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_HEIGHT : ROGUE_NODE_WIDTH)
@@ -718,5 +711,28 @@ switch(state)\
 #define ROGUE_NODE_LOCATION_PRIMARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_X : ROGUE_NODE_Y)
 #define ROGUE_NODE_LOCATION_SECONDARY (!ROGUE_NODE_DIRECTION ? ROGUE_NODE_Y : ROGUE_NODE_X)
 #define ROGUE_NODE_PS_CHOOSE(p,s) (!ROGUE_NODE_DIRECTION ? p : s)
+
+#define ROGUE_NODE_WRONGTYPE(t) (current->type != (t))
+
+#define ROGUE_NODE_RESET(t) do{\
+	current->type = (t);\
+	current->styleData.relativeFactor = 1000;\
+	current->data.p[0] = NULL;\
+	current->data.p[1] = NULL;\
+}while(0)
+
+#define ROGUE_NODE_STYLE(defaultStyle) do{\
+	current->style = (rogueContext->userStyle) ? (rogueContext->userStyle) : (defaultStyle);\
+	rogueContext->userStyle = NULL;\
+}while(0)
+
+
+#define ROGUE_NODE_MASK_CASH() do{\
+	current->layout.cashedMaskX = rogueContext->maskX;\
+	current->layout.cashedMaskY = rogueContext->maskY;\
+	current->layout.cashedMaskZ = rogueContext->maskZ;\
+	current->layout.cashedMaskW = rogueContext->maskW;\
+}while(0)
+
 
 #endif /* ROGUE_HELPER_H */

@@ -26,7 +26,7 @@ rogue_Style rogue_buttonDefaultStyle =
 
 
 
-void Button_draw()
+void Button_draw(rogue_Node* current)
 {		
 	if(ROGUE_MOUSE_BUTTON_PRESSED)
 	{		
@@ -64,9 +64,10 @@ void Button_draw()
 
 bool32 rogue_Button_begin()
 {
-	if(ROGUE_NODE_NOPARENT) return false;
-
-	ROGUE_NODE_MAKE_NEXT();
+	if(!ROGUE_WINDOW_NODE_PARENT) return false;
+	
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_BUTTON))
 	{
@@ -80,16 +81,16 @@ bool32 rogue_Button_begin()
 	
 	ROGUE_NODE_STYLE(&rogue_buttonDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 	
 	return value;
 }
 
 void rogue_Button_end()
 {	
-	if(ROGUE_NODE_INVALIDPARENT(ROGUE_BUTTON)) return;
+	if(ROGUE_WINDOW_NODE_INVALIDPARENT(ROGUE_BUTTON)) return;
 
-	ROGUE_NODE_GOTO_PARENT();
+	ROGUE_WINDOW_NODE_GOTO_PARENT();
 }
 
 #endif /* ROGUE_BUTTON_H */

@@ -26,9 +26,9 @@ rogue_Style rogue_panelDefaultStyle =
 
 
 
-void Panel_draw()
+void Panel_draw(rogue_Node* current)
 {	
-#define ROGUE_PANEL_BORDER 5
+#define ROGUE_PANEL_BORDER 2
 
 	ROGUE_DRAW_RECT(
 			ROGUE_NODE_X + ROGUE_PANEL_BORDER,
@@ -51,9 +51,10 @@ void Panel_draw()
 
 void rogue_Panel_begin()
 {	
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 		
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_PANEL))
 	{
@@ -62,14 +63,14 @@ void rogue_Panel_begin()
 
 	ROGUE_NODE_STYLE(&rogue_panelDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 }
 
 void rogue_Panel_end()
 {
-	if(ROGUE_NODE_INVALIDPARENT(ROGUE_PANEL)) return;
+	if(ROGUE_WINDOW_NODE_INVALIDPARENT(ROGUE_PANEL)) return;
 
-	ROGUE_NODE_GOTO_PARENT();
+	ROGUE_WINDOW_NODE_GOTO_PARENT();
 }
 
 #endif /* ROGUE_PANEL_H */

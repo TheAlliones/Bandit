@@ -72,6 +72,8 @@ void windowUpdate(Window* window)
 	}
 }
 
+bool32 testWindowOpen = false;
+
 bool32 windowRender(Window* window)
 {
 	RenderContext_beginDraw(window->renderContext);
@@ -84,26 +86,51 @@ bool32 windowRender(Window* window)
 
 	rogue_begin(rogue);
 
-	rogue_Window_begin(1);
+	if(testWindowOpen)
+	{
+		rogue_Window_begin(16);
 
+		rogue_Rect(purple);
+
+		rogue_Window_end();
+	}
+
+	rogue_Window_begin(32);
+	
 	float v = rogue_Slider_M(0,1);
 
 	rogue_HScroll_begin(v);
 
-	for(int32 i = 0; i < 10; i++)
-	{
-		rogue_Label("Das ist ein richtig lange Text, der Niemals in das Fenster reingeht. Vorallem nicht, weil er 10x wiederholt wird!");	
-	
-	}
+	rogue_Label("Das ist ein richtig lange Text, der Niemals in das Fenster reingeht. Vorallem nicht, weil er 10x wiederholt wird!");	
 	
 	rogue_Scroll_end();
+
+	rogue_HBox_begin();
+	
+	rogue_VBox_begin();
+	rogue_Rect(pink);
+	rogue_Rect(cyan);
+	rogue_Rect(gold);
+	rogue_Box_end();
+
+	rogue_Panel_begin();
+	rogue_Label("{'John', 'Demon'}");
+
+	rogue_HBox_begin();
+	rogue_Label("Test Window : ");
+	rogue_Toggle_R(&testWindowOpen);
+	rogue_Box_end();
+
+	rogue_vSpace();
+	rogue_Slider();
+	rogue_Panel_end();
+	
+	rogue_Box_end();
 
 
 	rogue_Window_end();
 
 	rogue_end();
-
-
 
 	return true;
 }

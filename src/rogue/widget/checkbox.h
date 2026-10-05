@@ -26,7 +26,7 @@ rogue_Style rogue_checkBoxDefaultStyle =
 
 
 
-void CheckBox_draw()
+void CheckBox_draw(rogue_Node* current)
 {		
 	if(ROGUE_MOUSE_BUTTON_PRESSED)
 	{		
@@ -83,9 +83,10 @@ void CheckBox_draw()
 
 bool32 rogue_CheckBox()
 {
-	if(ROGUE_NODE_NOPARENT) return false;
+	if(!ROGUE_WINDOW_NODE_PARENT) return false;
 	
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_CHECKBOX))
 	{
@@ -102,9 +103,10 @@ bool32 rogue_CheckBox()
 
 void rogue_CheckBox_R(bool32* value)
 {
-	if(ROGUE_NODE_NOPARENT) return;
-	
-	ROGUE_NODE_MAKE_NEXT();
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
+		
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_CHECKBOX))
 	{

@@ -8,7 +8,7 @@
 //WIDGET REGISTRY
 enum
 {
-	ROGUE_NONE,
+	ROGUE_ROOT,
 	ROGUE_PANEL,
 	ROGUE_BOX,
 	ROGUE_RECT,
@@ -134,6 +134,8 @@ typedef struct rogue_Node
 void rogue_Node_reset(rogue_Node* node);
 void rogue_Node_draw();
 
+void rogue_NodeTree_draw();
+
 //Context - NodePool
 typedef struct rogue_NodePool
 {
@@ -165,6 +167,7 @@ typedef enum rogue_WindowZone
 {
 	ROGUE_WINDOWZONE_NONE,
 	ROGUE_WINDOWZONE_BAR,
+	ROGUE_WINDOWZONE_CONTENT,
 	ROGUE_WINDOWZONE_NORTH,
 	ROGUE_WINDOWZONE_SOUTH,
 	ROGUE_WINDOWZONE_EAST,
@@ -191,8 +194,12 @@ typedef struct rogue_Window
 	//relation
 	rogue_Window* next;
 	rogue_Window* prev;
+	rogue_Window* drawNext;
+	rogue_Window* drawPrev;
 	//node
 	rogue_Node* root;
+	rogue_Node* current;
+	rogue_Node* parent;
 
 } rogue_Window;
 
@@ -301,7 +308,7 @@ typedef enum rogue_Cursor
 
 //Context - Context
 extern rogue_Context* rogueContext;
-typedef void (*rogue_NodeFunc)();
+typedef void (*rogue_NodeFunc)(rogue_Node* current);
 
 typedef struct rogue_Context
 {
@@ -339,10 +346,9 @@ typedef struct rogue_Context
 	int32 maskW;
 	//Window
 	rogue_Window* rootWindow;
+	rogue_Window* rootEndWindow;
+	rogue_Window* drawRootWindow;
 	rogue_Window* currentWindow;
-	//Node
-	rogue_Node* current;
-	rogue_Node* currentParent;
 	rogue_Style* userStyle;
 }rogue_Context;
 

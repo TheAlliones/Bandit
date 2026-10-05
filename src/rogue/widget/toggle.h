@@ -26,7 +26,7 @@ rogue_Style rogue_toggleDefaultStyle =
 
 
 
-void Toggle_draw()
+void Toggle_draw(rogue_Node* current)
 {		
 	if(ROGUE_MOUSE_BUTTON_PRESSED)
 	{		
@@ -85,9 +85,10 @@ void Toggle_draw()
 
 bool32 rogue_Toggle()
 {
-	if(ROGUE_NODE_NOPARENT) return false;
+	if(!ROGUE_WINDOW_NODE_PARENT) return false;
 	
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_TOGGLE))
 	{
@@ -104,9 +105,10 @@ bool32 rogue_Toggle()
 
 void rogue_Toggle_R(bool32* value)
 {
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 	
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_TOGGLE))
 	{

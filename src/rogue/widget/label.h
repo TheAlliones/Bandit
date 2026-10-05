@@ -28,7 +28,7 @@ rogue_Style labelDefaultStyle =
 
 
 
-void Label_draw()
+void Label_draw(rogue_Node* current)
 {		
 	ROGUE_DRAW_TEXT(
 			ROGUE_NODE_X,
@@ -41,9 +41,10 @@ void Label_draw()
 
 void rogue_Label(char* text)
 {
-	if(ROGUE_NODE_NOPARENT) false;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_LABEL))
 	{

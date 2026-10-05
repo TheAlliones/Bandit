@@ -26,7 +26,7 @@ rogue_Style rogue_rectDefaultStyle =
 
 
 
-void Rect_draw()
+void Rect_draw(rogue_Node* current)
 {	
 	ROGUE_DRAW_RECT(
 			ROGUE_NODE_X,
@@ -41,10 +41,11 @@ void Rect_draw()
 
 void rogue_Rect(Color color)
 {
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
-
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
+	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_RECT))
 	{
 		ROGUE_NODE_RESET(ROGUE_RECT);

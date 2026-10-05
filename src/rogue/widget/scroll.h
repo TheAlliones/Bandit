@@ -44,7 +44,7 @@ rogue_Style rogue_vScrollDefaultStyle =
 
 
 
-void Scroll_preDraw()
+void Scroll_preDraw(rogue_Node* current)
 {
 	if(ROGUE_NODE_CHILDRENCOUNT < 1) return;
 
@@ -56,11 +56,11 @@ void Scroll_preDraw()
 
 	if(ROGUE_NODE_DIRECTION)
 	{
-		ROGUE_NODE_CURRENT->relation.firstChild->layout.y -= offset;
+		current->relation.firstChild->layout.y -= offset;
 	}
 	else
 	{
-		ROGUE_NODE_CURRENT->relation.firstChild->layout.x -= offset;
+		current->relation.firstChild->layout.x -= offset;
 	}
 
 }
@@ -68,9 +68,10 @@ void Scroll_preDraw()
 
 void rogue_HScroll_begin(float scroll)
 {		
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SCROLL))
 	{
@@ -80,14 +81,15 @@ void rogue_HScroll_begin(float scroll)
     
 	ROGUE_NODE_STYLE(&rogue_hScrollDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 }
 
 void rogue_VScroll_begin(float scroll)
 {	
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_SCROLL))
 	{
@@ -98,14 +100,14 @@ void rogue_VScroll_begin(float scroll)
 
 	ROGUE_NODE_STYLE(&rogue_vScrollDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 }
 
 void rogue_Scroll_end()
 {
-	if(ROGUE_NODE_INVALIDPARENT(ROGUE_SCROLL)) return;
+	if(ROGUE_WINDOW_NODE_INVALIDPARENT(ROGUE_SCROLL)) return;
 
-	ROGUE_NODE_GOTO_PARENT();
+	ROGUE_WINDOW_NODE_GOTO_PARENT();
 }
 
 #endif /* ROGUE_SCROLL_H */

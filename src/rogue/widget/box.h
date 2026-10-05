@@ -44,9 +44,10 @@ rogue_Style rogue_vboxDefaultStyle =
 
 void rogue_HBox_begin()
 {	
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_BOX))
 	{
@@ -55,14 +56,15 @@ void rogue_HBox_begin()
 
     ROGUE_NODE_STYLE(&rogue_hboxDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 }
 
 void rogue_VBox_begin()
 {	
-	if(ROGUE_NODE_NOPARENT) return;
-
-	ROGUE_NODE_MAKE_NEXT();
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
+	
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 	
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_BOX))
 	{
@@ -71,13 +73,13 @@ void rogue_VBox_begin()
 
 	ROGUE_NODE_STYLE(&rogue_vboxDefaultStyle);
 
-	ROGUE_NODE_GOTO_CHILD();
+	ROGUE_WINDOW_NODE_GOTO_CHILD();
 }
 
 void rogue_Box_end()
 {
-	if(ROGUE_NODE_INVALIDPARENT(ROGUE_BOX)) return;
+	if(ROGUE_WINDOW_NODE_INVALIDPARENT(ROGUE_BOX)) return;
 
-	ROGUE_NODE_GOTO_PARENT();
+	ROGUE_WINDOW_NODE_GOTO_PARENT();
 }
 #endif /* ROGUE_BOX_H */

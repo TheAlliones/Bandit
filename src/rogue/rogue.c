@@ -4,6 +4,7 @@
 
 
 #include <glad/glad.h>
+#include <stdlib.h>
 
 
 //REGISTRY
@@ -75,10 +76,8 @@ rogue_Context* rogue_Context_create(rogue_mallocFunc mallocFunc, void* mallocCtx
 		.rectDynamicQueue = NULL,
 		//Window
 		.rootWindow = NULL,
+		.drawRootWindow = NULL,
 		.currentWindow = NULL,
-		//Node
-		.current = NULL,
-		.currentParent = NULL,
 		//Style
 		.userStyle = NULL,
 	};
@@ -285,7 +284,8 @@ void rogue_Node_reset(rogue_Node* node)
 
 void rogue_Node_draw()
 {
-	rogue_Node* root = ROGUE_NODE_CURRENT;
+	rogue_Node* current = ROGUE_WINDOW_NODE_ROOT;
+	rogue_Node* parent = NULL;
 	uint32 availableWidth;
 	uint32 availableHeight;
 	
@@ -294,198 +294,196 @@ void rogue_Node_draw()
 	
 	int32 emptySpace;
 	int32 frontSpace;
-	int32 minorFrontDifference;
-	int32 minorFrontSpace;
 
-	rogueContext->current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
-	rogueContext->current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
+	current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
+	current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
 grows_node:
-	rogueContext->current->layout.hgrows = false;
-	rogueContext->current->layout.vgrows = false;
+	current->layout.hgrows = false;
+	current->layout.vgrows = false;
 
-	if(rogueContext->current->relation.firstChild)
+	if(current->relation.firstChild)
 	{
-		if(rogueContext->current->relation.childrenCount > 0) goto grows_next_firstChild;
-		rogueContext->current->relation.firstChild = NULL;
-		rogueContext->current->relation.lastChild = NULL;
+		if(current->relation.childrenCount > 0) goto grows_next_firstChild;
+		current->relation.firstChild = NULL;
+		current->relation.lastChild = NULL;
 
-		ROGUE_NODEPOOL_READD(rogueContext->current->relation.firstChild);
+		ROGUE_NODEPOOL_READD(current->relation.firstChild);
 	}
 
 	goto grows_node_finished;
 
 grows_next_firstChild:
-	rogueContext->currentParent = rogueContext->current;
-	rogueContext->current = rogueContext->currentParent->relation.firstChild;
+	parent = current;
+	current = parent->relation.firstChild;
 
 	goto grows_node;
 
 grows_next_next:
-	rogueContext->current = rogueContext->current->relation.next;
+	current = current->relation.next;
 
 	goto grows_node;
 
 grows_node_finished:
-	if(!rogueContext->currentParent)
+	if(!parent)
 	{
-		rogueContext->current->layout.hgrows = true;
-		rogueContext->current->layout.vgrows = true;
+		current->layout.hgrows = true;
+		current->layout.vgrows = true;
 		goto grows_node_next;
 	}
 
-	if(rogueContext->current->style->width.type) rogueContext->current->layout.hgrows = false;
-	if(!rogueContext->current->style->width.type && !rogueContext->current->style->width.wrap) rogueContext->current->layout.hgrows = true;
+	if(current->style->width.type) current->layout.hgrows = false;
+	if(!current->style->width.type && !current->style->width.wrap)	current->layout.hgrows = true;
 
-	if(rogueContext->current->layout.hgrows) rogueContext->currentParent->layout.hgrows = true;
+	if(current->layout.hgrows) parent->layout.hgrows = true;
 	
-	if(rogueContext->current->style->height.type) rogueContext->current->layout.vgrows = false;
-	if(!rogueContext->current->style->height.type && !rogueContext->current->style->height.wrap) rogueContext->current->layout.vgrows = true;
+	if(current->style->height.type) current->layout.vgrows = false;
+	if(!current->style->height.type && !current->style->height.wrap) current->layout.vgrows = true;
 
-	if(rogueContext->current->layout.vgrows) rogueContext->currentParent->layout.vgrows = true;
+	if(current->layout.vgrows) parent->layout.vgrows = true;
 
 grows_node_next:
-	if(rogueContext->current->relation.next)
+	if(current->relation.next)
 	{
-		if(!rogueContext->currentParent) goto grows_next_next;
-		if(rogueContext->current->relation.next->relation.childIndex < rogueContext->currentParent->relation.childrenCount) goto grows_next_next;
+		if(!parent) goto grows_next_next;
+		if(current->relation.next->relation.childIndex < parent->relation.childrenCount) goto grows_next_next;
 
-		ROGUE_NODEPOOL_READD(rogueContext->current->relation.next);
+		ROGUE_NODEPOOL_READD(current->relation.next);
 
-		rogueContext->current->relation.next = NULL;
-		rogueContext->currentParent->relation.lastChild = rogueContext->current;
+		current->relation.next = NULL;
+		parent->relation.lastChild = current;
     }
  
-	if(!rogueContext->currentParent) goto grows_finished;
+	if(!parent) goto grows_finished;
 
-	rogueContext->current = rogueContext->currentParent;
-	rogueContext->currentParent = rogueContext->current->relation.parent;
+	current = parent;
+	parent = current->relation.parent;
 	goto grows_node_finished;
 
 grows_finished:
-	rogueContext->current = root;
-	rogueContext->currentParent = NULL;
+	current = ROGUE_WINDOW_NODE_ROOT;
+	parent = NULL;
 	goto layout_root_start;
 
 layout_firstloop:
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && rogueContext->current->layout.hgrows) goto layout_firstloop_grow;
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && rogueContext->current->layout.vgrows) goto layout_firstloop_grow;
+	if(parent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && current->layout.hgrows) goto layout_firstloop_grow;
+	if(parent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && current->layout.vgrows) goto layout_firstloop_grow;
 
 	goto layout_firstloop_fixed;
 
 layout_firstloop_fixed:	
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_GROW)
+	if(current->style->width.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.width = rogueContext->currentParent->layout.width - (2 * rogueContext->currentParent->layout.padding);
+		current->layout.width = parent->layout.width - (2 * parent->layout.padding);
 	}
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_PIXEL)
+	if(current->style->width.type == ROGUE_SIZE_PIXEL)
 	{
-		rogueContext->current->layout.width = rogueContext->current->style->width.value;
+		current->layout.width = current->style->width.value;
 	}
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
+	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		rogueContext->current->layout.width = rogueContext->input.width * (rogueContext->current->style->width.value / 1000.0f);
+		current->layout.width = rogueContext->input.width * (current->style->width.value / 1000.0f);
 	}
 	
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_GROW)
+	if(current->style->height.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.height = rogueContext->currentParent->layout.height - (2 * rogueContext->currentParent->layout.padding);
+		current->layout.height = parent->layout.height - (2 * parent->layout.padding);
 	}
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_PIXEL)
+	if(current->style->height.type == ROGUE_SIZE_PIXEL)
 	{
-		rogueContext->current->layout.height = rogueContext->current->style->height.value;
+		current->layout.height = current->style->height.value;
 	}	
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
+	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		rogueContext->current->layout.height = rogueContext->input.height * (rogueContext->current->style->height.value / 1000.0f);
+		current->layout.height = rogueContext->input.height * (current->style->height.value / 1000.0f);
 	}
 
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_RELATIVE)
+	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
 	{
-		rogueContext->current->layout.width = rogueContext->current->layout.height * (rogueContext->current->styleData.relativeFactor / 1000.0f) * (rogueContext->current->style->width.value / 1000.0f);
+		current->layout.width = current->layout.height * (current->styleData.relativeFactor / 1000.0f) * (current->style->width.value / 1000.0f);
 	}
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_RELATIVE)
+	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
 	{
-		rogueContext->current->layout.height = rogueContext->current->layout.width * (1.0f/(rogueContext->current->styleData.relativeFactor / 1000.0f)) *(rogueContext->current->style->height.value / 1000.0f);
+		current->layout.height = current->layout.width * (1.0f/(current->styleData.relativeFactor / 1000.0f)) *(current->style->height.value / 1000.0f);
 	}
 
 	
 	goto layout_firstloop_same;
 
 layout_firstloop_grow:
-	rogueContext->currentParent->layout.totalGrow += rogueContext->current->style->grow;
+	parent->layout.totalGrow += current->style->grow;
 	
-	if(rogueContext->current->relation.next) goto layout_firstloop_next_next;
+	if(current->relation.next) goto layout_firstloop_next_next;
 	
 	goto layout_firstloop_next_loop;
 
 layout_firstloop_same:
-	rogueContext->current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (rogueContext->current->style->padding / 1000.0f);
-	rogueContext->current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (rogueContext->current->style->spacing / 1000.0f);
-	rogueContext->current->layout.totalGrow = 0;
+	current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->spacing / 1000.0f);
+	current->layout.totalGrow = 0;
 
 	totalWidthSpacing  = 
-		(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
-			(rogueContext->current->layout.spacing * (MAX(1, rogueContext->current->relation.childrenCount)-1)) :
+		(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
 		(0);
 	totalHeightSpacing = 
-		(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL ?
-			(rogueContext->current->layout.spacing * (MAX(1, rogueContext->current->relation.childrenCount)-1)) :
+		(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL ?
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
 		0);
 
-	rogueContext->current->layout.childrenWidth = totalWidthSpacing;
-	rogueContext->current->layout.childrenHeight = totalHeightSpacing;
+	current->layout.childrenWidth = totalWidthSpacing;
+	current->layout.childrenHeight = totalHeightSpacing;
 	
-	if(rogueContext->current->relation.childrenCount > 0) goto layout_firstloop_next_firstchild;
+	if(current->relation.childrenCount > 0) goto layout_firstloop_next_firstchild;
 	goto layout_current_finished;
 
 layout_firstloop_next_firstchild:
-	rogueContext->currentParent = rogueContext->current;
-	rogueContext->current = rogueContext->current->relation.firstChild;
+	parent = current;
+	current = current->relation.firstChild;
 	goto layout_firstloop;
 
 layout_firstloop_next_next:	
-	rogueContext->current = rogueContext->current->relation.next;
+	current = current->relation.next;
 	goto layout_firstloop;
 
 layout_firstloop_next_loop:
-	if(rogueContext->currentParent) rogueContext->current = rogueContext->currentParent->relation.firstChild;
+	if(parent) current = parent->relation.firstChild;
 	goto layout_secondloop;
 
 layout_secondloop:
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && rogueContext->current->layout.hgrows) goto layout_secondloop_grow_horizontal;
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && rogueContext->current->layout.vgrows) goto layout_secondloop_grow_vertical;
+	if(parent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && current->layout.hgrows) goto layout_secondloop_grow_horizontal;
+	if(parent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && current->layout.vgrows) goto layout_secondloop_grow_vertical;
 	
 	goto layout_secondloop_fixed;
 
 layout_secondloop_fixed:	
-	if(rogueContext->current->relation.next) goto layout_secondloop_next_next;
+	if(current->relation.next) goto layout_secondloop_next_next;
 	goto layout_secondloop_finished;
 
 layout_secondloop_grow_horizontal:	
 	availableWidth = 
-		rogueContext->currentParent->layout.width - ((2 * rogueContext->currentParent->layout.padding) + (rogueContext->currentParent->layout.childrenWidth));
+		parent->layout.width - ((2 * parent->layout.padding) + (parent->layout.childrenWidth));
 
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_GROW)
+	if(current->style->width.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.width = (availableWidth * rogueContext->current->style->grow) / rogueContext->currentParent->layout.totalGrow;
+		current->layout.width = (availableWidth * current->style->grow) / parent->layout.totalGrow;
 	}
 	
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_GROW)
+	if(current->style->height.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.height = rogueContext->currentParent->layout.height - (2 * rogueContext->currentParent->layout.padding);
+		current->layout.height = parent->layout.height - (2 * parent->layout.padding);
 	}
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_PIXEL)
+	if(current->style->height.type == ROGUE_SIZE_PIXEL)
 	{
-		rogueContext->current->layout.height = rogueContext->current->style->height.value;
+		current->layout.height = current->style->height.value;
 	}
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
+	if(current->style->height.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		rogueContext->current->layout.height = rogueContext->input.height * (rogueContext->current->style->height.value / 1000.0f);
+		current->layout.height = rogueContext->input.height * (current->style->height.value / 1000.0f);
 	}
 	
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_RELATIVE)
+	if(current->style->height.type == ROGUE_SIZE_RELATIVE)
 	{
-		rogueContext->current->layout.height = rogueContext->current->layout.width * (1.0f/(rogueContext->current->styleData.relativeFactor / 1000.0f)) *(rogueContext->current->style->height.value / 1000.0f);
+		current->layout.height = current->layout.width * (1.0f/(current->styleData.relativeFactor / 1000.0f)) *(current->style->height.value / 1000.0f);
 	}
 
 
@@ -493,226 +491,243 @@ layout_secondloop_grow_horizontal:
 
 layout_secondloop_grow_vertical:	
 	availableHeight = 
-		rogueContext->currentParent->layout.height - ((2 * rogueContext->currentParent->layout.padding) + (rogueContext->currentParent->layout.childrenHeight));
+		parent->layout.height - ((2 * parent->layout.padding) + (parent->layout.childrenHeight));
 
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_GROW)
+	if(current->style->width.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.width = rogueContext->currentParent->layout.width - (2 * rogueContext->currentParent->layout.padding);
+		current->layout.width = parent->layout.width - (2 * parent->layout.padding);
 	}
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_PIXEL)
+	if(current->style->width.type == ROGUE_SIZE_PIXEL)
 	{
-		rogueContext->current->layout.width = rogueContext->current->style->width.value;
+		current->layout.width = current->style->width.value;
 	}
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
+	if(current->style->width.type == ROGUE_SIZE_PERCENT_WINDOW)
 	{
-		rogueContext->current->layout.width = rogueContext->input.width * (rogueContext->current->style->width.value / 1000.0f);
+		current->layout.width = rogueContext->input.width * (current->style->width.value / 1000.0f);
 	}
 
-	if(rogueContext->current->style->height.type == ROGUE_SIZE_GROW)
+	if(current->style->height.type == ROGUE_SIZE_GROW)
 	{
-		rogueContext->current->layout.height = (availableHeight * rogueContext->current->style->grow) / rogueContext->currentParent->layout.totalGrow;
+		current->layout.height = (availableHeight * current->style->grow) / parent->layout.totalGrow;
 	}
 	
-	if(rogueContext->current->style->width.type == ROGUE_SIZE_RELATIVE)
+	if(current->style->width.type == ROGUE_SIZE_RELATIVE)
 	{
-		rogueContext->current->layout.width = rogueContext->current->layout.height * (rogueContext->current->styleData.relativeFactor / 1000.0f) *(rogueContext->current->style->width.value / 1000.0f);
+		current->layout.width = current->layout.height * (current->styleData.relativeFactor / 1000.0f) *(current->style->width.value / 1000.0f);
 	}
 	goto layout_secondloop_same;
 
 layout_secondloop_same:
-	rogueContext->currentParent->layout.totalGrow -= rogueContext->current->style->grow;
+	parent->layout.totalGrow -= current->style->grow;
 layout_root_start:
-	rogueContext->current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (rogueContext->current->style->padding / 1000.0f);
-	rogueContext->current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (rogueContext->current->style->spacing / 1000.0f);
+	current->layout.padding = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->padding / 1000.0f);
+	current->layout.spacing = MIN(rogueContext->input.width, rogueContext->input.height) * (current->style->spacing / 1000.0f);
 	
-	rogueContext->current->layout.totalGrow = 0;
+	current->layout.totalGrow = 0;
 
 	totalWidthSpacing  = 
-		(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
-			(rogueContext->current->layout.spacing * (MAX(1, rogueContext->current->relation.childrenCount)-1)) :
+		(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
 		(0);
 	totalHeightSpacing = 
-		(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL ?
-			(rogueContext->current->layout.spacing * (MAX(1, rogueContext->current->relation.childrenCount)-1)) :
+		(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL ?
+			(current->layout.spacing * (MAX(1, current->relation.childrenCount)-1)) :
 		0);
 
-	rogueContext->current->layout.childrenWidth = totalWidthSpacing;
-	rogueContext->current->layout.childrenHeight = totalHeightSpacing;
+	current->layout.childrenWidth = totalWidthSpacing;
+	current->layout.childrenHeight = totalHeightSpacing;
 
-	if(rogueContext->current->relation.childrenCount > 0) goto layout_secondloop_next_firstchild;
+	if(current->relation.childrenCount > 0) goto layout_secondloop_next_firstchild;
 	goto layout_current_finished;
 
 layout_secondloop_next_firstchild:
-	rogueContext->currentParent = rogueContext->current;
-	rogueContext->current = rogueContext->current->relation.firstChild;
+	parent = current;
+	current = current->relation.firstChild;
 	goto layout_firstloop;
 
 layout_secondloop_next_next:	
-	rogueContext->current = rogueContext->current->relation.next;
+	current = current->relation.next;
 	goto layout_secondloop;
 
 layout_secondloop_finished:
-	if(!rogueContext->currentParent) goto layout_finished;
-	rogueContext->current = rogueContext->currentParent;
-	rogueContext->currentParent = rogueContext->current->relation.parent;
+	if(!parent) goto layout_finished;
+	current = parent;
+	parent = current->relation.parent;
 	goto layout_current_finished;
 
 layout_current_finished:
-	if(rogueContext->currentParent)
+	if(parent)
 	{
-		if(rogueContext->current->style->height.wrap)
-			rogueContext->current->layout.height = rogueContext->current->layout.childrenHeight + 2 * rogueContext->current->layout.padding;
+		if(current->style->height.wrap)
+			current->layout.height = MIN(current->layout.height, current->layout.childrenHeight + 2 * (int32)current->layout.padding);
 
-		if(rogueContext->current->style->width.wrap)
-			rogueContext->current->layout.width = rogueContext->current->layout.childrenWidth + 2 * rogueContext->current->layout.padding;
+		if(current->style->width.wrap)
+			current->layout.width = MIN(current->layout.width,current->layout.childrenWidth + 2 * (int32)current->layout.padding);
 
-		rogueContext->currentParent->layout.childrenWidth = 
-			(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
-				(rogueContext->currentParent->layout.childrenWidth + rogueContext->current->layout.width) :
-			MAX(rogueContext->currentParent->layout.childrenWidth , rogueContext->current->layout.width);	
+		parent->layout.childrenWidth = 
+			(parent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ? 
+				(parent->layout.childrenWidth + current->layout.width) :
+			MAX(parent->layout.childrenWidth , current->layout.width);	
 
-		rogueContext->currentParent->layout.childrenHeight = 
-			(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
-				(rogueContext->currentParent->layout.childrenHeight + rogueContext->current->layout.height) :
-			MAX(rogueContext->currentParent->layout.childrenHeight , rogueContext->current->layout.height);
+		parent->layout.childrenHeight = 
+			(parent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ? 
+				(parent->layout.childrenHeight + current->layout.height) :
+			MAX(parent->layout.childrenHeight , current->layout.height);
 	}
 
-	if(rogueContext->current->relation.childrenCount > 0)
+	if(current->relation.childrenCount > 0)
 	{
 		emptySpace =
-			(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
-				(rogueContext->current->layout.width - (rogueContext->current->layout.childrenWidth + 2 * rogueContext->current->layout.padding)) :
-			(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
-				(rogueContext->current->layout.height - (rogueContext->current->layout.childrenHeight + 2 * rogueContext->current->layout.padding)) :
+			(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
+				(current->layout.width - (current->layout.childrenWidth + 2 * current->layout.padding)) :
+			(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
+				(current->layout.height - (current->layout.childrenHeight + 2 * current->layout.padding)) :
 			(0);
 
 		frontSpace =
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_FRONT) ?
+			(current->style->layout == ROGUE_STYLE_LAYOUT_FRONT) ?
 				(0) :
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_BACK) ?
+			(current->style->layout == ROGUE_STYLE_LAYOUT_BACK) ?
 				(emptySpace) :
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_CENTER) ?
+			(current->style->layout == ROGUE_STYLE_LAYOUT_CENTER) ?
 				(emptySpace / 2) :
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_SPACED) ?
-				((rogueContext->current->relation.childrenCount != 1 ? 
+			(current->style->layout == ROGUE_STYLE_LAYOUT_SPACED) ?
+				((current->relation.childrenCount != 1 ? 
 					(0) : 
 				(emptySpace / 2))):
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_PADDED) ?
-				(emptySpace / (rogueContext->current->relation.childrenCount + 1)) :
+			(current->style->layout == ROGUE_STYLE_LAYOUT_PADDED) ?
+				(emptySpace / (current->relation.childrenCount + 1)) :
 			(0);
 
-		rogueContext->current->relation.firstChild->layout.x = 
-			(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
+		current->relation.firstChild->layout.x = 
+			(current->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
 				(frontSpace):
 			(0);
 
-		rogueContext->current->relation.firstChild->layout.y = 
-			(rogueContext->current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
+		current->relation.firstChild->layout.y = 
+			(current->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
 				(frontSpace):
 			(0);
-		rogueContext->current->layout.spacing =
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_FRONT) ?
-				(rogueContext->current->layout.spacing):
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_BACK) ?
-				(rogueContext->current->layout.spacing):
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_CENTER) ?
-				(rogueContext->current->layout.spacing):
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_SPACED) ?
-				(rogueContext->current->layout.spacing + emptySpace / (((1) > (rogueContext->current->relation.childrenCount - 1)) ? (1) : (rogueContext->current->relation.childrenCount - 1))) :
-			(rogueContext->current->style->layout == ROGUE_STYLE_LAYOUT_PADDED) ?
-				(rogueContext->current->layout.spacing + emptySpace / (rogueContext->current->relation.childrenCount + 1))
+		current->layout.spacing =
+			(current->style->layout == ROGUE_STYLE_LAYOUT_FRONT) ?
+				(current->layout.spacing):
+			(current->style->layout == ROGUE_STYLE_LAYOUT_BACK) ?
+				(current->layout.spacing):
+			(current->style->layout == ROGUE_STYLE_LAYOUT_CENTER) ?
+				(current->layout.spacing):
+			(current->style->layout == ROGUE_STYLE_LAYOUT_SPACED) ?
+				(current->layout.spacing + emptySpace / (((1) > (current->relation.childrenCount - 1)) ? (1) : (current->relation.childrenCount - 1))) :
+			(current->style->layout == ROGUE_STYLE_LAYOUT_PADDED) ?
+				(current->layout.spacing + emptySpace / (current->relation.childrenCount + 1))
 			: (0);
 	}
-	if(!rogueContext->currentParent || (rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && rogueContext->current->layout.hgrows) ||
-			(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && rogueContext->current->layout.vgrows ))
+	if(!parent || (parent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL && current->layout.hgrows) ||
+			(parent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL && current->layout.vgrows ))
 	{
-		if(!rogueContext->current->relation.next) goto layout_secondloop_finished;
+		if(!current->relation.next) goto layout_secondloop_finished;
 		goto layout_secondloop_next_next;
 	}
-	if(!rogueContext->current->relation.next) goto layout_firstloop_next_loop;
+	if(!current->relation.next) goto layout_firstloop_next_loop;
 	goto layout_firstloop_next_next;
 
 layout_finished:
-	rogueContext->current = root;
-	rogueContext->currentParent = NULL;
 
-	rogueContext->current->layout.x = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;
-	rogueContext->current->layout.y = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
+	rogue_NodeTree_draw();
+}
 
-	goto render_node_fromroot;
+void rogue_NodeTree_draw()
+{
+	rogue_Node* current = ROGUE_WINDOW_NODE_ROOT;
+	if(current->relation.childrenCount < 1) return;
 
-render_node:
-	if(rogueContext->current->relation.next)
+	//Setup Root Node
+	current->layout.x = ROGUE_WINDOW_X + ROGUE_WINDOW_BORDER_SIZE;
+	current->layout.y = ROGUE_WINDOW_Y + ROGUE_WINDOW_BAR_SIZE;
+	current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
+	current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
+
+	current = current->relation.firstChild;
+
+	current->layout.x += current->relation.parent->layout.x + current->relation.parent->layout.padding;
+	current->layout.y += current->relation.parent->layout.y + current->relation.parent->layout.padding;
+
+	while(current)
 	{
-		rogueContext->current->relation.next->layout.x = rogueContext->current->layout.x;
-		if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) rogueContext->current->relation.next->layout.x += rogueContext->current->layout.width + rogueContext->currentParent->layout.spacing;
+		rogue_Node* parent = current->relation.parent;
+		rogue_Node* next = current->relation.next;
+	
+		//Setup Next Node
+		if(next)
+		{
+			next->layout.x = current->layout.x;
+			next->layout.y = current->layout.y;
+
+			if(parent->style->direction) next->layout.y += current->layout.height + parent->layout.spacing;
+			else next->layout.x += current->layout.width + parent->layout.spacing;
+		}
+
+		//Calculate Fornt Space
+		int32 minorDiff;
+		if(parent->style->direction) minorDiff = parent->layout.width - (current->layout.width + 2 * parent->layout.padding);
+		else minorDiff = parent->layout.height - (current->layout.height + 2 * parent->layout.padding);
+
+		int32 minorFrontSpace = 0;
 		
-		rogueContext->current->relation.next->layout.y = rogueContext->current->layout.y;
-		if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) rogueContext->current->relation.next->layout.y += rogueContext->current->layout.height + rogueContext->currentParent->layout.spacing;
+		if(parent->style->arrangment == ROGUE_STYLE_ARRANGEMENT_BACK) minorFrontSpace = minorDiff;
+		if(parent->style->arrangment == ROGUE_STYLE_ARRANGEMENT_CENTER) minorFrontSpace = minorDiff/2;
+	
+		if(parent->style->direction)current->layout.x += minorFrontSpace;
+		else current->layout.y += minorFrontSpace;
+
+		//Execute PreDraw Function 
+		rogue_NodeFunc preDrawFunc = rogueContext->preDrawFuncs[current->type];
+		if(preDrawFunc) preDrawFunc(current);
+		
+		ROGUE_NODE_MASK_CASH();
+		ROGUE_DRAW_MASK_NODE();
+		
+		//Draw Node If No Children
+		if(current->relation.childrenCount < 1)
+		{
+			do
+			{	
+				ROGUE_DRAW_MASK_NODE_CASH();
+				rogue_NodeFunc drawFunc = rogueContext->drawFuncs[current->type];
+				if(drawFunc) drawFunc(current);
+				
+				if(next)
+				{
+					//Goto Next And Break Loop
+					current = next;
+					next = current->relation.next;
+					break;
+				}
+				else
+				{
+					//Goto Parent
+					current = parent;
+					parent = current->relation.parent;
+					next = current->relation.next;
+				}
+			}
+			//If Parent Is Root Drawing Is Finished
+			while(current->type != ROGUE_ROOT);
+			if(current->type == ROGUE_ROOT) return;
+			continue;
+		}
+		else
+		{
+			//Goto Child
+			current = current->relation.firstChild;	
+			parent = current->relation.parent;
+			next = current->relation.next;
+
+
+			current->layout.x += parent->layout.x + parent->layout.padding;
+			current->layout.y += parent->layout.y + parent->layout.padding;
+			continue;
+		}
 	}
-
-	minorFrontDifference =
-		(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) ?
-			(rogueContext->currentParent->layout.height - (rogueContext->current->layout.height + 2 * rogueContext->currentParent->layout.padding)):
-		(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) ?
-			(rogueContext->currentParent->layout.width - (rogueContext->current->layout.width + 2 * rogueContext->currentParent->layout.padding)):
-		(0);
-
-	minorFrontSpace = 
-		(rogueContext->currentParent->style->arrangment == ROGUE_STYLE_ARRANGEMENT_FRONT) ?
-			(0):
-		(rogueContext->currentParent->style->arrangment == ROGUE_STYLE_ARRANGEMENT_BACK) ?
-			(minorFrontDifference):
-		(rogueContext->currentParent->style->arrangment == ROGUE_STYLE_ARRANGEMENT_CENTER) ?
-			(minorFrontDifference / 2):
-		(0);
-	
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_HORIZONTAL) rogueContext->current->layout.y += minorFrontSpace;
-	if(rogueContext->currentParent->style->direction == ROGUE_STYLE_DIRECTION_VERTICAL) rogueContext->current->layout.x += minorFrontSpace;
-
-render_node_fromroot:	
-	rogue_NodeFunc preDrawFunc = rogueContext->preDrawFuncs[rogueContext->current->type];
-	if(preDrawFunc) preDrawFunc();
-
-	ROGUE_NODE_MASK_CASH();
-	ROGUE_DRAW_MASK_NODE();
-	if(rogueContext->current->relation.childrenCount > 0) goto render_next_firstchild;
-	goto render_current_finished;
-
-render_next_firstchild:
-	rogueContext->currentParent = rogueContext->current;
-	rogueContext->current = rogueContext->current->relation.firstChild;
-
-	rogueContext->current->layout.x += rogueContext->currentParent->layout.x;
-	rogueContext->current->layout.y += rogueContext->currentParent->layout.y;
-
-	rogueContext->current->layout.x += rogueContext->currentParent->layout.padding;
-	rogueContext->current->layout.y += rogueContext->currentParent->layout.padding;
-	
-	goto render_node;
-
-render_next_nextchild:
-	rogueContext->current = rogueContext->current->relation.next;	
-
-	goto render_node;
-
-render_current_finished:
-	ROGUE_DRAW_MASK_NODE_CASH();
-
-	rogue_NodeFunc drawFunc = rogueContext->drawFuncs[rogueContext->current->type];
-	if(drawFunc) drawFunc();
-
-
-	if(rogueContext->current->relation.next) goto render_next_nextchild;
-
-	if(!rogueContext->current->relation.parent) return;
-
-	rogueContext->current = rogueContext->currentParent;
-	rogueContext->currentParent = rogueContext->current->relation.parent;
-
-	goto render_current_finished;
-
-	return;
 }
 
 
@@ -742,69 +757,127 @@ void rogue_Window_begin(uint64 id)
 	if(!rogueContext->rootWindow)
 	{
 		ROGUE_WINODWPOOL_GET(rogueContext->rootWindow);
+		rogueContext->rootEndWindow = rogueContext->rootWindow;
 		rogueContext->currentWindow = rogueContext->rootWindow;
-		rogue_Window_init(id);
-		goto rogue_Window_begin_root;
+		rogue_Window_init(id);	
+		return;
 	}
 
+	if(!rogueContext->currentWindow)
+	{
+		ROGUE_WINODWPOOL_GET(rogueContext->currentWindow);
+		rogueContext->rootEndWindow->next = rogueContext->currentWindow;
+		rogueContext->currentWindow->prev = rogueContext->rootEndWindow;
+		rogueContext->rootEndWindow = rogueContext->currentWindow;
+		rogue_Window_init(id);	
+		return;
+	}
+	
 	if(rogueContext->currentWindow->id == id)
 	{
-		rogueContext->currentWindow->alive = true;
-		goto rogue_Window_begin_root;
+		rogueContext->currentWindow->alive = true;	
+		ROGUE_WINDOW_NODE_ROOT->relation.childrenCount = 0;
+		ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_ROOT;
+		ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_ROOT->relation.firstChild;
+		return;
 	}
 
-	rogue_Window* searchWindow = rogueContext->currentWindow;
-	do
+	if(rogueContext->currentWindow->next && rogueContext->currentWindow->next->id == id)
+	{	
+
+		rogue_Window* currentWindow = rogueContext->currentWindow;
+		rogue_Window* swapWindow = rogueContext->currentWindow->next;
+		
+		rogue_Window* currentWindowPrev = currentWindow->prev;
+		
+		rogue_Window* swapWindowNext = swapWindow->next;
+
+		if(currentWindowPrev) currentWindowPrev->next = swapWindow;
+		else rogueContext->rootWindow = swapWindow;
+
+		swapWindow->prev = currentWindowPrev;
+
+		if(swapWindowNext) swapWindowNext->prev = currentWindow;
+		else rogueContext->rootEndWindow = currentWindow;
+
+		currentWindow->next = swapWindowNext;
+
+		swapWindow->next = currentWindow;
+		currentWindow->prev = swapWindow;
+
+		rogueContext->currentWindow = swapWindow;
+
+	
+		rogueContext->currentWindow->alive = true;	
+		ROGUE_WINDOW_NODE_ROOT->relation.childrenCount = 0;
+		ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_ROOT;
+		ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_ROOT->relation.firstChild;
+		return;
+	}
+
+	rogue_Window* searchWindow = rogueContext->currentWindow; 
+
+	while(searchWindow != NULL && searchWindow->id != id)
 	{
 		searchWindow = searchWindow->next;
-		if(!searchWindow) searchWindow = rogueContext->rootWindow;
 	}
-	while(searchWindow->id != id && searchWindow->id != rogueContext->currentWindow->id);
 
-	if(searchWindow->id == id)
+	if(searchWindow)
 	{
-		rogueContext->currentWindow->alive = true;
-		goto rogue_Window_begin_root;
-	}
+		rogue_Window* swapWindow = rogueContext->currentWindow;
 		
+		rogue_Window* searchWindowPrev = searchWindow->prev;
+		rogue_Window* searchWindowNext = searchWindow->next;
+		
+		rogue_Window* swapWindowPrev = swapWindow->prev;
+		rogue_Window* swapWindowNext = swapWindow->next;
+
+		if(swapWindowPrev) swapWindowPrev->next = searchWindow;
+		if(swapWindowNext) swapWindowNext->prev = searchWindow;
+
+		if(searchWindowPrev) searchWindowPrev->next = swapWindow;
+		if(searchWindowNext) searchWindowNext->prev = swapWindow;
+
+		if(rogueContext->rootWindow == swapWindow) rogueContext->rootWindow = searchWindow;
+		if(rogueContext->rootEndWindow == searchWindow) rogueContext->rootEndWindow = swapWindow;
+
+		swapWindow->next = searchWindowNext;
+		swapWindow->prev = searchWindowPrev;
+
+		searchWindow->next = swapWindowNext;
+		searchWindow->prev = swapWindowPrev;
+
+		rogueContext->currentWindow = searchWindow;
+
+		rogueContext->currentWindow->alive = true;	
+		ROGUE_WINDOW_NODE_ROOT->relation.childrenCount = 0;
+		ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_ROOT;
+		ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_ROOT->relation.firstChild;
+		return;
+	}
+
 	rogue_Window* newWindow;
 	ROGUE_WINODWPOOL_GET(newWindow);
 
-	newWindow->prev = rogueContext->currentWindow->prev;
-	newWindow->next = rogueContext->currentWindow;
-
-	rogueContext->currentWindow->prev = newWindow;
-	if(newWindow->prev == NULL)rogueContext->rootWindow = newWindow;
-	else newWindow->prev->next = newWindow;
+	rogue_Window* swapWindow = rogueContext->currentWindow;
 	
+	rogue_Window* swapWindowPrev = swapWindow->prev;
+
+	if(swapWindowPrev) swapWindowPrev->next = newWindow;
+	else rogueContext->rootWindow = newWindow;
+
+	newWindow->prev = swapWindowPrev;
+	newWindow->next = swapWindow;
+	swapWindow->prev = newWindow;
+
 	rogueContext->currentWindow = newWindow;
 	rogue_Window_init(id);
-
-rogue_Window_begin_root:
-	ROGUE_WINDOW_ROOT->relation.childrenCount = 0;
-	ROGUE_NODE_CURRENTPARENT = ROGUE_WINDOW_ROOT;
-	ROGUE_NODE_CURRENT = ROGUE_WINDOW_ROOT->relation.firstChild;
+	return;
 }
 
 void rogue_Window_end()
 {
 	rogueContext->currentWindow = rogueContext->currentWindow->next;
-	if(!rogueContext->currentWindow) rogueContext->currentWindow = rogueContext->rootWindow;
-}
-
-
-void rogue_Window_reset(rogue_Window* window)
-{
-	window->x = 0;
-	window->y = 0;
-	window->height = 0;
-	window->width = 0;
-	window->id = 0;
-	window->alive = false;
-	window->hoveredZone = ROGUE_WINDOWZONE_NONE,
-	window->state = ROGUE_WINDOWSTATE_NONE,
-	window->next = NULL;
-	window->prev = NULL;
 }
 
 rogue_Style rogue_windowRootDefaultStyle =
@@ -834,10 +907,40 @@ void rogue_Window_init(uint64 id)
 	rogueContext->currentWindow->width = 400;
 	rogueContext->currentWindow->height = 300;
 
-	ROGUE_NODEPOOL_GET(ROGUE_WINDOW_ROOT);
+	if(!rogueContext->drawRootWindow)
+	{
+		rogueContext->drawRootWindow = rogueContext->currentWindow;
+	}
+	else
+	{
+		rogueContext->currentWindow->drawNext = rogueContext->drawRootWindow;
+		rogueContext->drawRootWindow->drawPrev = rogueContext->currentWindow;
+		rogueContext->drawRootWindow = rogueContext->currentWindow;
+	}
+	
+	ROGUE_NODEPOOL_GET(ROGUE_WINDOW_NODE_ROOT);
+	
+	ROGUE_WINDOW_NODE_ROOT->type = ROGUE_ROOT;
+	ROGUE_WINDOW_NODE_ROOT->style = &rogue_windowRootDefaultStyle;
+	ROGUE_WINDOW_NODE_ROOT->relation.childrenCount = 0;
+	ROGUE_WINDOW_NODE_PARENT = ROGUE_WINDOW_NODE_ROOT;
+	ROGUE_WINDOW_NODE_CURRENT = ROGUE_WINDOW_NODE_ROOT->relation.firstChild;
+}
 
-	ROGUE_WINDOW_ROOT->type = ROGUE_BOX;
-	ROGUE_WINDOW_ROOT->style = &rogue_windowRootDefaultStyle;
+void rogue_Window_reset(rogue_Window* window)
+{
+	window->x = 0;
+	window->y = 0;
+	window->height = 0;
+	window->width = 0;
+	window->id = 0;
+	window->alive = false;
+	window->hoveredZone = ROGUE_WINDOWZONE_NONE,
+	window->state = ROGUE_WINDOWSTATE_NONE,
+	window->next = NULL;
+	window->prev = NULL;	
+	window->drawNext = NULL;
+	window->drawPrev = NULL;
 }
 
 void rogue_Window_update()
@@ -871,9 +974,6 @@ void rogue_Window_draw()
 {	
 	ROGUE_DRAW_MASK_WINDOW();
 
-	rogueContext->currentParent = NULL;
-	rogueContext->current = ROGUE_WINDOW_ROOT;
-	
 	rogue_Node_draw();
 
 	ROGUE_DRAW_MASK_SCREEN();
@@ -955,28 +1055,66 @@ void rogue_end()
 
 	ROGUE_DRAW_MASK_SCREEN();
 
+	//Clear Window List From Dead Windows
 	rogueContext->currentWindow = rogueContext->rootWindow;
 
 	while(rogueContext->currentWindow)
 	{
 		if(rogueContext->currentWindow->alive)
 		{
-			rogue_Window* next = rogueContext->currentWindow->next;
-			
-			rogue_Window_update();
-			rogue_Window_draw();
-
-			rogueContext->currentWindow = next;
+			rogueContext->currentWindow = rogueContext->currentWindow->next;
 			continue;
 		}
-		
-		if(rogueContext->currentWindow->prev) rogueContext->currentWindow->prev->next = rogueContext->currentWindow->next;
-		if(rogueContext->currentWindow->next) rogueContext->currentWindow->next->prev = rogueContext->currentWindow->prev;
-		
-		rogue_Window* nextWindow = rogueContext->currentWindow->next;
-		ROGUE_WINDOWPOOL_READD(rogueContext->currentWindow);
 
+		if(rogueContext->rootWindow == rogueContext->currentWindow)
+		{
+			rogueContext->rootWindow = NULL;
+			break;
+		}
+		
+		rogueContext->currentWindow->prev->next = NULL;
+		break;
+	}
+	//Clear Draw List From Dead Windows
+	rogueContext->currentWindow = rogueContext->drawRootWindow;
+	while(rogueContext->currentWindow)
+	{
+		if(rogueContext->currentWindow->alive)
+		{
+			rogueContext->currentWindow = rogueContext->currentWindow->drawNext;
+			continue;
+		}
+		rogue_Window* windowPrev = rogueContext->currentWindow->drawPrev;
+		rogue_Window* windowNext = rogueContext->currentWindow->drawNext;
+		
+		if(rogueContext->currentWindow->id == 0) exit(1);
+		
+		if(windowPrev)
+		{
+			windowPrev->drawNext = windowNext;
+		}
+		else
+		{
+			rogueContext->drawRootWindow = windowNext;
+		}
+		if(windowNext) windowNext->drawPrev = windowPrev;
+
+		ROGUE_WINDOWPOOL_READD(rogueContext->currentWindow);
+	
+		rogueContext->currentWindow = windowNext;
+
+	}
+	//Draw Windows
+	rogueContext->currentWindow = rogueContext->drawRootWindow;
+	while(rogueContext->currentWindow)
+	{
+		rogue_Window* nextWindow = rogueContext->currentWindow->drawNext;
+		rogue_Window_update();
+		rogue_Window_draw();
+		
+		rogueContext->currentWindow->alive = false;
 		rogueContext->currentWindow = nextWindow;
+		continue;
 	}
 
 	if(rogueContext->cursor != rogueContext->lastCursor)

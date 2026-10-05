@@ -26,7 +26,7 @@ rogue_Style rogue_canvasDefaultStyle =
 
 
 
-void Canvas_draw()
+void Canvas_draw(rogue_Node* current)
 {
 	if(ROGUE_NODE_DATA.p[0])
 		((rogue_CanvasDrawFunc) ROGUE_NODE_DATA.p[0])(ROGUE_NODE_WIDTH, ROGUE_NODE_HEIGHT);
@@ -45,9 +45,10 @@ void Canvas_draw()
 
 void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor)
 {
-	if(ROGUE_NODE_NOPARENT) return;
+	if(!ROGUE_WINDOW_NODE_PARENT) return;
 
-	ROGUE_NODE_MAKE_NEXT();
+	rogue_Node* current;
+	ROGUE_WINDOW_NODE_MAKE_NEXT(current);
 		
 	if(ROGUE_NODE_WRONGTYPE(ROGUE_CANVAS))
 	{
@@ -65,8 +66,8 @@ void rogue_Canvas(rogue_CanvasDrawFunc drawFunc, Color clearColor)
 void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32 roundness, Color color)
 {
 	ROGUE_DRAW_RECT(
-			x + ROGUE_NODE_X, 
-			y + ROGUE_NODE_Y,
+			x + 0, 
+			y + 0,
 			width,
 			height,
 			roundness,
@@ -76,8 +77,8 @@ void rogue_Canvas_drawRect(int32 x, int32 y, uint32 width, uint32 height, uint32
 void rogue_Canvas_drawCircle(int32 x, int32 y, uint32 size, Color color)
 {
 	ROGUE_DRAW_CIRCLE(
-			x + ROGUE_NODE_X, 
-			y + ROGUE_NODE_Y,
+			x + 0, 
+			y + 0,
 			size,
 			color);
 }
