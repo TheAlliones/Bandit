@@ -282,7 +282,79 @@ void rogue_Node_reset(rogue_Node* node)
 	node->data.p[1] = NULL;
 }
 
-void rogue_Node_draw()
+void rogue_NodeTree_grow()
+{	
+	rogue_Node* current = ROGUE_WINDOW_NODE_ROOT;
+	rogue_Node* parent = NULL;
+
+	current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
+	current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
+
+	while(current)
+	{
+		current->layout.hgrows = false;
+		current->layout.vgrows = false;
+		
+		if(current->relation.firstChild)
+		{
+			if(current->relation.childrenCount > 0)
+			{
+				parent = current;
+				current = parent->relation.firstChild;
+				continue;
+			}
+			
+			ROGUE_NODEPOOL_READD(current->relation.firstChild);
+			current->relation.firstChild = NULL;
+			current->relation.lastChild = NULL;
+		}
+	
+		do
+		{
+			if(!parent)
+			{
+				current->layout.hgrows = true;
+				current->layout.vgrows = true;
+			}
+			else
+			{
+				if(current->style->width.type) current->layout.hgrows = false;
+				if(!current->style->width.type && !current->style->width.wrap)	current->layout.hgrows = true;
+
+				if(current->layout.hgrows) parent->layout.hgrows = true;
+				
+				if(current->style->height.type) current->layout.vgrows = false;
+				if(!current->style->height.type && !current->style->height.wrap) current->layout.vgrows = true;
+
+				if(current->layout.vgrows) parent->layout.vgrows = true;
+			}
+
+			if(current->relation.next)
+			{
+				if(current->relation.next->relation.childIndex < parent->relation.childrenCount) 
+				{
+					current = current->relation.next;
+					break;
+				}
+				else
+				{
+					ROGUE_NODEPOOL_READD(current->relation.next);
+
+					current->relation.next = NULL;
+					parent->relation.lastChild = current;
+				}
+			}
+		 
+			if(!parent) return;
+
+			current = parent;
+			parent = current->relation.parent;
+
+		}while(true);
+	}
+}
+
+void rogue_NodeTree_layout()
 {
 	rogue_Node* current = ROGUE_WINDOW_NODE_ROOT;
 	rogue_Node* parent = NULL;
@@ -294,74 +366,9 @@ void rogue_Node_draw()
 	
 	int32 emptySpace;
 	int32 frontSpace;
-
-	current->layout.width = ROGUE_WINDOW_WIDTH - 2 * ROGUE_WINDOW_BORDER_SIZE;
-	current->layout.height = ROGUE_WINDOW_HEIGHT - ROGUE_WINDOW_BAR_SIZE - ROGUE_WINDOW_BORDER_SIZE;
-grows_node:
-	current->layout.hgrows = false;
-	current->layout.vgrows = false;
-
-	if(current->relation.firstChild)
-	{
-		if(current->relation.childrenCount > 0) goto grows_next_firstChild;
-		current->relation.firstChild = NULL;
-		current->relation.lastChild = NULL;
-
-		ROGUE_NODEPOOL_READD(current->relation.firstChild);
-	}
-
-	goto grows_node_finished;
-
-grows_next_firstChild:
-	parent = current;
-	current = parent->relation.firstChild;
-
-	goto grows_node;
-
-grows_next_next:
-	current = current->relation.next;
-
-	goto grows_node;
-
-grows_node_finished:
-	if(!parent)
-	{
-		current->layout.hgrows = true;
-		current->layout.vgrows = true;
-		goto grows_node_next;
-	}
-
-	if(current->style->width.type) current->layout.hgrows = false;
-	if(!current->style->width.type && !current->style->width.wrap)	current->layout.hgrows = true;
-
-	if(current->layout.hgrows) parent->layout.hgrows = true;
-	
-	if(current->style->height.type) current->layout.vgrows = false;
-	if(!current->style->height.type && !current->style->height.wrap) current->layout.vgrows = true;
-
-	if(current->layout.vgrows) parent->layout.vgrows = true;
-
-grows_node_next:
-	if(current->relation.next)
-	{
-		if(!parent) goto grows_next_next;
-		if(current->relation.next->relation.childIndex < parent->relation.childrenCount) goto grows_next_next;
-
-		ROGUE_NODEPOOL_READD(current->relation.next);
-
-		current->relation.next = NULL;
-		parent->relation.lastChild = current;
-    }
- 
-	if(!parent) goto grows_finished;
-
-	current = parent;
-	parent = current->relation.parent;
-	goto grows_node_finished;
-
-grows_finished:
 	current = ROGUE_WINDOW_NODE_ROOT;
 	parent = NULL;
+	
 	goto layout_root_start;
 
 layout_firstloop:
@@ -550,7 +557,7 @@ layout_secondloop_next_next:
 	goto layout_secondloop;
 
 layout_secondloop_finished:
-	if(!parent) goto layout_finished;
+	if(!parent) return;
 	current = parent;
 	parent = current->relation.parent;
 	goto layout_current_finished;
@@ -630,9 +637,7 @@ layout_current_finished:
 	if(!current->relation.next) goto layout_firstloop_next_loop;
 	goto layout_firstloop_next_next;
 
-layout_finished:
-
-	rogue_NodeTree_draw();
+	return;
 }
 
 void rogue_NodeTree_draw()
@@ -973,8 +978,10 @@ void rogue_Window_update()
 void rogue_Window_draw()
 {	
 	ROGUE_DRAW_MASK_WINDOW();
-
-	rogue_Node_draw();
+	
+	rogue_NodeTree_grow();
+	rogue_NodeTree_layout();
+	rogue_NodeTree_draw();
 
 	ROGUE_DRAW_MASK_SCREEN();
 

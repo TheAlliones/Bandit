@@ -132,8 +132,9 @@ typedef struct rogue_Node
 } rogue_Node;
 
 void rogue_Node_reset(rogue_Node* node);
-void rogue_Node_draw();
 
+void rogue_NodeTree_grow();
+void rogue_NodeTree_layout();
 void rogue_NodeTree_draw();
 
 //Context - NodePool
